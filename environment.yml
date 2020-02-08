@@ -1,0 +1,26 @@
+name: cleaning
+channels:
+    - intel
+    - conda-forge
+    - r
+dependencies:
+    - python=3
+    - pip
+    - numpy
+    - rpy2
+    - r-tidyverse
+    - pip:
+        - jupyter
+        - rise
+        - numexpr
+        - matplotlib
+        - pandas
+        - xlrd
+        - seaborn
+        - tables
+        - openpyxl
+        - xlrd
+        - requests
+        - sqlalchemy
+        - h5py
+        - xlrd
