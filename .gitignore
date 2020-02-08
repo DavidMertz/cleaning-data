@@ -1,0 +1,7 @@
+.ipynb_checkpoints/*
+**/.ropeproject/**
+**/.ipynb_checkpoints/**
+**/__pycache__/**
+.DS_STORE
+**/*.swp
+**/*.pyc
