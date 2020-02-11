@@ -9,18 +9,19 @@ dependencies:
     - numpy
     - rpy2
     - r-tidyverse
-    - pip:
-        - jupyter
-        - rise
-        - numexpr
-        - matplotlib
-        - pandas
-        - xlrd
-        - seaborn
-        - tables
-        - openpyxl
-        - xlrd
-        - requests
-        - sqlalchemy
-        - h5py
-        - xlrd
+    - tornado
+    - jupyter
+    - jupyterlab
+    - rise
+    - numexpr
+    - matplotlib
+    - pandas
+    - xlrd
+    - seaborn
+    - pytables
+    - openpyxl
+    - xlrd
+    - requests
+    - sqlalchemy
+    - h5py
+    - xlrd
