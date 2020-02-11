@@ -23,4 +23,4 @@ Student_No,Last_Name,First_Name,Favorite_Color,Age
 6,Robinson,Sophia,blue,12
 """
 
-cleaned = pd.read_csv(io.StringIO(clean))
+cleaned = pd.read_csv(io.StringIO(clean)).set_index('Student_No')
