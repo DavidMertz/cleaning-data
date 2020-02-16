@@ -26,3 +26,6 @@ dependencies:
     - h5py
     - xlrd
     - dask
+    - psycopg2
+    - pip:
+        - sqlalchemy-utils
