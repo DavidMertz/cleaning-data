@@ -1,5 +1,6 @@
 import os
-import datetime import date, timedelta
+from glob import glob
+from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 import dask
@@ -18,7 +19,7 @@ def make_temp_data():
     if not os.path.exists('data/dask'):
         os.mkdir('data/dask')
     df.to_csv('data/dask/*.csv', 
-              name_function=lamda i: str(date(2000, 1, 1) + 
+              name_function=lambda i: str(date(2000, 1, 1) + 
                                          i * timedelta(days=1)))
     
 
