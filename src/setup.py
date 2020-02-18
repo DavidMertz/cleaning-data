@@ -1,23 +1,33 @@
 import os
+import io
 from glob import glob
 from datetime import date, timedelta
+from pprint import pprint
 import numpy as np
 import pandas as pd
 import dask
 import psycopg2
 from sqlalchemy import create_engine
 
+# Do not display warnings
 import warnings
 warnings.simplefilter('ignore')
 
+# Only show 8 rows from large DataFrame
+pd.options.display.max_rows = 8
+
 # PostgreSQL configuration
-user = 'cleaning'
-pwd = 'data'
-host = 'localhost'
-port = '5432'  
-db = 'dirty'
-engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
-con = psycopg2.connect(database=db, host=host, user=user, password=pwd)
+def connect():
+    user = 'cleaning'
+    pwd = 'data'
+    host = 'localhost'
+    port = '5432'  
+    db = 'dirty'
+    con = psycopg2.connect(database=db, host=host, user=user, password=pwd)
+    engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
+    return con, engine
+
+con, engine = connect()
 
 # A bit of setup for monochrome book; not needed for most work
 from cycler import cycler
@@ -36,7 +46,9 @@ def make_dask_data():
     
 def dask_to_postgres():
     "Put some data into postgres.  Assumes Dask data was generated"
+    out = io.StringIO()
     df = pd.read_csv('data/dask/2000-01-02.csv', parse_dates=['timestamp'])
+    df = df.loc[3456:5678]
     df.to_sql('dask_sample', engine, if_exists='replace')
     sql = """
         ALTER TABLE dask_sample
@@ -44,14 +56,49 @@ def dask_to_postgres():
         ALTER COLUMN name TYPE char(10),
         ALTER COLUMN x TYPE decimal(6, 3),
         ALTER COLUMN y TYPE real,
-        ALTER COLUMN index TYPE integer;"""
+        ALTER COLUMN index TYPE integer;
+        """
     cur = con.cursor()
     cur.execute(sql)
+    cur.execute('COMMIT;')
     describe = """
         SELECT column_name, data_type, numeric_precision, character_maximum_length
         FROM information_schema.columns 
         WHERE table_name='dask_sample';"""
     cur.execute(describe)
     for tup in cur:
-        print(f"{tup[0]}: {tup[1]} ({tup[2] or tup[3]})")
+        print(f"{tup[0]}: {tup[1]} ({tup[2] or tup[3]})", file=out)
+    cur.execute("SELECT count(*) FROM dask_sample")
+    print("Rows:", cur.fetchone()[0], file=out)
+    return out.getvalue()
+    
+def make_bad_amtrak():
+    "Create deliberately truncated data"
+    out = io.StringIO()
+    df = pd.read_csv('data/AMTRAK-Stations-Database_2012.csv')
+    df = df[['Code', 'StationName', 'City', 'State']]
+    df['Visitors'] = np.random.randint(0, 35_000, 973)
+    df['StationName'] = df.StationName.str.split(', ', expand=True)[0]
+    df['StationName'] = df.StationName.str[:20]
+    df['Visitors'] = np.clip(df.Visitors, 0, 2**15-1)
+    df.to_sql('bad_amtrak', engine, if_exists='replace', index=False)
+    sql = """
+        ALTER TABLE bad_amtrak
+        ALTER COLUMN "StationName" TYPE char(20),
+        ALTER COLUMN "Visitors" TYPE smallint;    
+        """
+    cur = con.cursor()
+    cur.execute(sql)
+    cur.execute('COMMIT;')
+    describe = """
+        SELECT column_name, data_type, numeric_precision, character_maximum_length
+        FROM information_schema.columns 
+        WHERE table_name='bad_amtrak';"""
+    cur.execute(describe)
+    for tup in cur:
+        print(f"{tup[0]}: {tup[1]} ({tup[2] or tup[3]})", file=out)
+    cur.execute("SELECT count(*) FROM bad_amtrak")
+    print("Rows:", cur.fetchone()[0], file=out)
+    return out.getvalue() 
+    
     
