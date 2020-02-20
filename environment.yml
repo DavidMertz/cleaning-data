@@ -27,5 +27,7 @@ dependencies:
     - xlrd
     - dask
     - psycopg2
+    - h5py
+    - pytables
     - pip:
         - sqlalchemy-utils
