@@ -29,5 +29,7 @@ dependencies:
     - psycopg2
     - h5py
     - pytables
+    - pyarrow
     - pip:
         - sqlalchemy-utils
+        - vaex
