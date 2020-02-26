@@ -101,4 +101,18 @@ def make_bad_amtrak():
     print("Rows:", cur.fetchone()[0], file=out)
     return out.getvalue() 
     
+def make_h5_hierarchy():
+    import h5py
+    f = h5py.File('data/hierarchy.h5', 'w')
+    f.create_dataset('/deeply/nested/group/my_data', 
+                     (10, 10, 10, 10), dtype='i')
+    f.create_dataset('deeply/path/elsewhere/other', (20,), dtype='i')
+    f.create_dataset('deeply/path/that_data', (5, 5), dtype='f')
+    dset = f['/deeply/nested/group/my_data']
+    np.random.seed(seed=1)
+    dset[...] = np.random.randint(-99, 99, (10, 10, 10, 10))
+    dset.attrs['author'] = 'David Mertz'
+    dset.attrs['citation'] = 'Cleaning Data Book'
+    dset.attrs['shape_type'] = '4-D integer array'
+    f.close()
     
