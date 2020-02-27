@@ -6,6 +6,7 @@
 **/*.swp
 **/*.pyc
 data/dask/**
+dask-worker-space/**
 .RData
 .Rhistory
 
