@@ -4,7 +4,8 @@ channels:
     - conda-forge
     - r
 dependencies:
-    - python=3.7
+    - python=3.8
+    - pandas=1
     - pip
     - numpy
     - rpy2
@@ -15,7 +16,6 @@ dependencies:
     - rise
     - numexpr
     - matplotlib
-    - pandas
     - xlrd
     - seaborn
     - pytables
@@ -33,4 +33,4 @@ dependencies:
     - pip:
         - sqlalchemy-utils
         - vaex
-        - modin[ray]
+        #- modin[ray]
