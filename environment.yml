@@ -9,7 +9,8 @@ dependencies:
     - pip
     - numpy
     - rpy2
-    - r-tidyverse
+    - r-base
+    - r-essentials 
     - tornado
     - jupyter
     - jupyterlab
