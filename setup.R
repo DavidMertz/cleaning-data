@@ -1,5 +1,5 @@
 #!/usr/bin/env R
+install.packages("tidyverse")
 install.packages('RPostgreSQL')
-
 install.packages("BiocManager")
 BiocManager::install("rhdf5")
