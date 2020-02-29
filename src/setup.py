@@ -103,6 +103,7 @@ def make_bad_amtrak():
     
 def make_h5_hierarchy():
     import h5py
+    np.random.seed(1)  # Make the notebook generate same random data
     f = h5py.File('data/hierarchy.h5', 'w')
     f.create_dataset('/deeply/nested/group/my_data', 
                      (10, 10, 10, 10), dtype='i')
