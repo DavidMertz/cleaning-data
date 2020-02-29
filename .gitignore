@@ -5,7 +5,6 @@
 .DS_STORE
 **/*.swp
 **/*.pyc
-data/dask/**
 dask-worker-space/**
 .RData
 .Rhistory
