@@ -35,4 +35,5 @@ dependencies:
     - pip:
         - sqlalchemy-utils
         - vaex
+        - csvkit
         #- modin[ray]

@@ -101,7 +101,7 @@ def make_bad_amtrak():
     cur.execute("SELECT count(*) FROM bad_amtrak")
     print("Rows:", cur.fetchone()[0], file=out)
     return out.getvalue() 
-    
+
 def make_h5_hierarchy():
     import h5py
     np.random.seed(1)  # Make the notebook generate same random data
@@ -117,8 +117,6 @@ def make_h5_hierarchy():
     dset.attrs['citation'] = 'Cleaning Data Book'
     dset.attrs['shape_type'] = '4-D integer array'
     f.close()
-
-    
 
 def make_corrupt_digits():
     from sklearn.datasets import load_digits
