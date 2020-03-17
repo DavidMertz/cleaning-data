@@ -163,24 +163,26 @@ def show_digits(digits=digits, x=3, y=3):
 
 kryptonite = pd.read_fwf('data/excited-kryptonite.fwf')
 
-def plot_kryptonite(df=kryptonite):
+def plot_kryptonite(df=kryptonite, 
+                    independent='Wavelength_nm',
+                    logx=True):
     fig, ax = plt.subplots(figsize=(10,3))
 
     (df[df.Kryptonite_type == "Green"]
         .plot(kind='scatter', color="green", marker="o", s=20,
-              x='Wavelength_nm', y='candela_per_m2', 
-              logx=True, ax=ax, label="Green"))
+              x=independent, y='candela_per_m2', 
+              logx=logx, ax=ax, label="Green"))
     (df[df.Kryptonite_type == "Gold"]
         .plot(kind='scatter', color="goldenrod", marker="s", s=30,
-              x='Wavelength_nm', y='candela_per_m2', 
-              logx=True, ax=ax, label="Gold"))
+              x=independent, y='candela_per_m2', 
+              logx=logx, ax=ax, label="Gold"))
     (df[df.Kryptonite_type == "Red"]
         .plot(kind='scatter', color="darkred", marker="x", s=25,
-              x='Wavelength_nm', y='candela_per_m2', 
-              logx=True, ax=ax, label="Red"))
+              x=independent, y='candela_per_m2', 
+              logx=logx, ax=ax, label="Red"))
     ax.legend()
-    ax.set_title("Luminance response of kryptonite types by laser wavelength");
-
+    ax.set_title("Luminance response of kryptonite types by "+
+                 independent)
     
 DTI = pd.DatetimeIndex
 date_series = pd.Series(
