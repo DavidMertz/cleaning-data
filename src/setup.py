@@ -3,6 +3,7 @@ import io
 from glob import glob
 from datetime import date, timedelta
 from pprint import pprint
+import json
 import numpy as np
 import pandas as pd
 import dask
@@ -158,4 +159,54 @@ def show_digits(digits=digits, x=3, y=3):
                     c = "k" if img[i, j] < 8 else "w"
                 text = ax.text(j, i, s, color=c,
                                ha="center", va="center")
-                    
+
+
+kryptonite = pd.read_fwf('data/excited-kryptonite.fwf')
+
+def plot_kryptonite(df=kryptonite):
+    fig, ax = plt.subplots(figsize=(10,3))
+
+    (df[df.Kryptonite_type == "Green"]
+        .plot(kind='scatter', color="green", marker="o", s=20,
+              x='Wavelength_nm', y='candela_per_m2', 
+              logx=True, ax=ax, label="Green"))
+    (df[df.Kryptonite_type == "Gold"]
+        .plot(kind='scatter', color="goldenrod", marker="s", s=30,
+              x='Wavelength_nm', y='candela_per_m2', 
+              logx=True, ax=ax, label="Gold"))
+    (df[df.Kryptonite_type == "Red"]
+        .plot(kind='scatter', color="darkred", marker="x", s=25,
+              x='Wavelength_nm', y='candela_per_m2', 
+              logx=True, ax=ax, label="Red"))
+    ax.legend()
+    ax.set_title("Luminance response of kryptonite types by laser wavelength");
+
+    
+DTI = pd.DatetimeIndex
+date_series = pd.Series(
+    [-10, 1, 2, np.nan, 4], 
+    index = DTI(['2001-01-01', '2001-01-05', '2001-01-10', 
+                 '2001-02-01', '2001-02-05']))
+    
+    
+def plot_filled_trend(s=date_series):
+    n = len(s)
+    line = pd.Series(np.linspace(s[0], s[-1], n), 
+                     index=s.index)
+    filled = s.fillna(pd.Series(line))
+    plt.plot(range(n), filled.values, 'o', range(n), line, ":")
+    plt.xticks(range(n), 
+               labels=['Actual', 'Actual', 'Actual', 
+                       'Imputed', 'Actual'])
+    plt.title("Global imputation from linear trend")
+    
+
+def make_philly_missing(fname='data/philly_houses.json'):
+    np.random.seed(1)
+    out = fname.replace('houses', 'missing')
+    rows = json.load(open(fname))['rows']
+    blank = np.random.randint(0, len(rows), 1000)
+    for num in blank:
+        rows[num]['market_value'] = np.nan
+    json.dump(rows, open(out, 'w'))
+    return rows
