@@ -57,3 +57,7 @@ data = base + 'dermatology.data'
 metadata = base + 'dermatology.names'
 df = pd.read_csv(data, header=None, names=features)
 df['TARGET'] = df.TARGET.map(targets)
+
+derm = df.copy()
+derm.loc[derm.Age == '?', 'Age'] = None
+derm['Age'] = derm.Age.astype(float)
