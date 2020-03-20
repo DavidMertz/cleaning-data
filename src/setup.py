@@ -212,3 +212,26 @@ def make_philly_missing(fname='data/philly_houses.json'):
         rows[num]['market_value'] = np.nan
     json.dump(rows, open(out, 'w'))
     return rows
+
+
+def make_cars(fname='data/cars/car.data'):
+    cars = pd.read_csv(fname, header=None, 
+                       names=["price_buy", "price_maintain",
+                              "doors", "passengers", "trunk",
+                              "safety", "rating"])
+    price = {'vhigh': 3, 'high': 2, 'med': 1, 'low': 0}
+    cars['price_buy'] = cars.price_buy.map(price)
+    cars['price_maintain'] = cars.price_maintain.map(price)
+    cars['doors'] = cars.doors.map({'2': 2, '3': 3, 
+                                    '4': 4, '5more': 5})
+    cars['passengers'] = cars.passengers.map(
+                            {'2': 2, '4': 4, 'more': 6})
+    cars['trunk'] = cars.trunk.map(
+                            {'small': 0, 'med': 1, 'big': 2})
+    cars['safety'] = cars.safety.map(
+                            {'low': 0, 'med': 1, 'high': 2})
+    cars['rating'] = cars.rating.map(
+                   {'unacc': "Unacceptable", 'acc': "Acceptable",
+                    'good': "Good", 'vgood': "Very Good"})
+    cars = cars.sample(frac=1, random_state=1)
+    cars.to_csv('data/cars.csv', index=False)
