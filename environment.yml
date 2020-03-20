@@ -32,8 +32,10 @@ dependencies:
     - pytables
     - pyarrow
     - scikit-learn
+    - lxml
     - pip:
         - sqlalchemy-utils
         - vaex
         - csvkit
+        - imbalanced-learn
         #- modin[ray]
