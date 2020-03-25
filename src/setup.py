@@ -252,3 +252,18 @@ def make_cars(fname='data/cars/car.data'):
                     'good': "Good", 'vgood': "Very Good"})
     cars = cars.sample(frac=1, random_state=1)
     cars.to_csv('data/cars.csv', index=False)
+    
+def make_hair_lengths(df):
+    assert len(df) == 25_000
+    np.random.seed(1)
+    s = np.random.beta(a=1.1, b=5, size=25000) * 147
+    negate = np.random.randint(0, 25_000, 100)
+    s[negate] *= -1
+    neg_one = np.random.randint(0, 25_000, 20)
+    s[neg_one] = -1
+    zero = np.random.randint(0, 25_000, 500)
+    s[zero] = 0
+    s = np.round(s, 1)
+    df['Hair_Length'] = s
+    plt.hist(s, 50, density=True)
+    return df
