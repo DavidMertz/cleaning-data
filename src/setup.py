@@ -3,6 +3,8 @@ import io
 from glob import glob
 from datetime import date, timedelta
 from pprint import pprint
+from math import nan, inf, pi as π, e
+import math
 import json
 import numpy as np
 import pandas as pd
@@ -30,6 +32,21 @@ def connect():
     return con, engine
 
 con, engine = connect()
+
+def make_missing_pg():
+    cur = con.cursor()
+    cur.execute("DROP TABLE IF EXISTS missing")
+    cur.execute("CREATE TABLE missing (a REAL, b CHAR(10))")
+    cur.execute("INSERT INTO missing(a, b) VALUES ('NaN', 'Not number')")
+    cur.execute("INSERT INTO missing(a, b) VALUES (1.23, 'A number')")
+    cur.execute("INSERT INTO missing(a, b) VALUES (NULL, 'A null')")
+    cur.execute("INSERT INTO missing(a, b) VALUES (3.45, 'Santiago')")
+    cur.execute("INSERT INTO missing(a, b) VALUES (6.78, '')")    
+    cur.execute("INSERT INTO missing(a, b) VALUES (9.01, NULL)")
+    con.commit()
+    cur.execute("SELECT * FROM missing")
+    return cur.fetchall()
+
 
 # A bit of setup for monochrome book; not needed for most work
 from cycler import cycler
