@@ -267,3 +267,25 @@ def make_hair_lengths(df):
     df['Hair_Length'] = s
     plt.hist(s, 50, density=True)
     return df
+
+def add_typos(df):
+    from random import random, randrange
+    fnames = list(df.Name)
+    for n, name in enumerate(fnames):
+        r = random()
+        letters = list(name)
+        pos = randrange(0, len(name))
+        if r < 0.002:   # Delete a letter
+            print("Deleting letter from", name)
+            del letters[pos]
+            fnames[n] = ''.join(letters)
+        elif r < 0.004:  # Add a letter ('e')
+            print("Adding letter to", name)
+            letters.insert(pos, 'e')
+            fnames[n] = ''.join(letters)
+        elif r < 0.006:   # Swap adjacent letters
+            print("Swapping letters in", name)
+            letters[pos], letters[pos-1] = letters[pos-1], letters[pos]
+            fnames[n] = ''.join(letters)
+            
+    df['Name'] = fnames
