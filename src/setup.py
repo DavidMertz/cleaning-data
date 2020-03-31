@@ -21,7 +21,7 @@ warnings.simplefilter('ignore')
 pd.options.display.max_rows = 8
 
 # PostgreSQL configuration
-def connect():
+def connect_local():
     user = 'cleaning'
     pwd = 'data'
     host = 'localhost'
@@ -31,7 +31,6 @@ def connect():
     engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
     return con, engine
 
-con, engine = connect()
 
 def make_missing_pg():
     cur = con.cursor()
