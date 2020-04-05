@@ -1,10 +1,12 @@
 import os
 import io
+import sys
 from glob import glob
 from datetime import date, timedelta
 from pprint import pprint
 from math import nan, inf, pi as π, e
 import math
+from contextlib import contextmanager
 import json
 import numpy as np
 import pandas as pd
@@ -19,6 +21,19 @@ warnings.simplefilter('ignore')
 
 # Only show 8 rows from large DataFrame
 pd.options.display.max_rows = 8
+
+@contextmanager
+def show_more_rows(new=sys.maxsize):
+    old_max = pd.options.display.max_rows
+    old_min = pd.options.display.min_rows
+    try:
+        pd.set_option("display.max_rows", new)
+        pd.set_option('display.min_rows', new)
+        yield old_max
+    finally:
+        pd.set_option("display.max_rows", old_max)
+        pd.set_option("display.max_rows", old_min)
+
 
 # PostgreSQL configuration
 def connect_local():
