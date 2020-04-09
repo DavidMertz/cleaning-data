@@ -14,6 +14,7 @@ import dask
 import psycopg2
 from sqlalchemy import create_engine
 from sklearn.datasets import load_digits
+from IPython.display import Image as Show
 
 # Do not display warnings
 import warnings
