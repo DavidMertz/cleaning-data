@@ -10,6 +10,9 @@ from contextlib import contextmanager
 import json
 import numpy as np
 import pandas as pd
+from cycler import cycler
+import matplotlib.pyplot as plt
+import seaborn as sns
 import dask
 import psycopg2
 from sqlalchemy import create_engine
@@ -64,8 +67,6 @@ def make_missing_pg():
 
 
 # A bit of setup for monochrome book; not needed for most work
-from cycler import cycler
-import matplotlib.pyplot as plt
 monochrome = (cycler('color', ['k', '0.5']) * 
               cycler('linestyle', ['-', '-.', ':']))
 plt.rcParams['axes.prop_cycle'] = monochrome
@@ -304,3 +305,71 @@ def add_typos(df):
             fnames[n] = ''.join(letters)
             
     df['Name'] = fnames
+    
+# Make a synthetic collection of names/ages/other
+# based on the actual SSA name frequency
+def make_ssa_synthetic(fname='data/Baby-Names-SSA.csv'):
+    # Repeatable random
+    import random
+    random.seed(1)
+
+    # Date for age calculation
+    now = 2020
+
+    # Population adjustment by year in 20Ms
+    population = np.linspace(5, 16, 100)
+    years = np.linspace(1919, 2018, 100, dtype=int)
+    year_to_pop = dict(zip(years, population))
+
+    # Rank to count
+    rank_to_freq = {'1': 1.0, '2': 0.9, '3': 0.8, 
+                    '4': 0.7, '5': 0.6}
+
+    # Read the rank popularity of names by year
+    df = pd.read_csv('data/Baby-Names-SSA.csv')
+    df = df.set_index('Year').sort_index()
+    unstack = df.unstack()
+
+    # Random features
+    colors = ('Red', 'Green', 'Blue', 
+              'Yellow', 'Purple', 'Black')
+    flowers = ('Daisy', 'Orchid', 'Rose', 
+               'Violet', 'Lilly')
+
+    # Python list-of-lists to construct new data
+    rows = []
+    for (rank_gender, year), name in unstack.iteritems():
+        rank, gender = rank_gender
+        age = now - year
+        count = int(year_to_pop[year] *
+                    rank_to_freq[rank])
+        for _ in range(count):
+            color = random.choice(colors)
+            flower = random.choice(flowers)
+            rows.append(
+                (age, gender, name, color, flower))
+
+    df = pd.DataFrame(rows)
+    df.columns = ('Age', 'Gender', 'Name',
+                  'Favorite_Color', 'Favorite_Flower')
+    df = df.sample(frac=0.8, random_state=1)
+    df.to_parquet('data/usa_names_all.parq', index=False)
+    
+    # Add age-correlated flower preference
+    old = df[df.Age > 70].sample(frac=0.2, random_state=1)
+    df.loc[old.index, 'Favorite_Flower'] = 'Orchid'
+    young =df[df.Age < 30].sample(frac=0.1, random_state=1)
+    df.loc[young.index, 'Favorite_Flower'] = 'Rose'
+    
+    # Make some data missing selectively by age
+    # Missing color for all but forty 30-40 yos
+    drop = df[(df.Age > 30) & (df.Age <= 40)].index[:-40]
+    df.loc[drop, 'Favorite_Color'] = None
+
+    # Missing flower for all but forty 20-30 yos
+    drop = df[(df.Age > 20) & (df.Age <= 30)].index[:-40]
+    df.loc[drop, 'Favorite_Flower'] = None
+    
+    # Jumble the order but keep all rows then write
+    df = df.sample(frac=1.0, random_state=1)
+    df.to_parquet('data/usa_names.parq', index=False)
