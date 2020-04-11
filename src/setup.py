@@ -373,3 +373,55 @@ def make_ssa_synthetic(fname='data/Baby-Names-SSA.csv'):
     # Jumble the order but keep all rows then write
     df = df.sample(frac=1.0, random_state=1)
     df.to_parquet('data/usa_names.parq', index=False)
+
+month_names = np.array("""
+    January February March April May
+    June July August September October
+    November December""".split())
+    
+def make_birth_month(ages):
+    "Artificially assign biased birth month"
+    np.random.seed(1)
+    choice = np.random.choice
+    
+
+    
+    # Just going to use plain Python, not vectorize
+    # ... speed irrelevant for few thousand values
+    mean_age = np.mean(ages)
+    birth = []
+    for age in ages:
+        # Make January either over- or under represented
+        bias = (age - mean_age) * 2
+        probs = [100] * 12
+        probs[0] += bias
+        probs /= np.sum(probs)
+        birth.append(choice(month_names, 1, p=probs)[0])
+
+    return birth
+
+
+def make_ssa_states(names='data/usa_names_all.parq',
+                    pops='data/state-population.fwf'):
+    np.random.seed(1)
+    choice = np.random.choice
+    normal = np.random.normal
+    # Assume make_ssa_synthetic() or equivalent has run
+    names = pd.read_parquet(names)
+    states =  pd.read_fwf(pops)
+    
+    # Start with log population 
+    probs = np.log(states.Population_2010)
+    nudge = normal(loc=1, scale=0.2, size=len(probs))
+    probs *= nudge
+    probs /= probs.sum()
+    homes = choice(states.State, len(names), p=probs)
+    names['Home'] = homes
+    names['Birth_Month'] = make_birth_month(names.Age)
+    cols = ['Age', 'Birth_Month','Name', 'Gender', 'Home']
+    names = names[cols]
+    names.to_parquet('data/usa_names_states.parq',
+                     index=False)
+    
+    
+    
