@@ -25,6 +25,7 @@ warnings.simplefilter('ignore')
 
 # Only show 8 rows from large DataFrame
 pd.options.display.max_rows = 8
+pd.options.display.min_rows = 8
 
 @contextmanager
 def show_more_rows(new=sys.maxsize):
@@ -35,8 +36,8 @@ def show_more_rows(new=sys.maxsize):
         pd.set_option('display.min_rows', new)
         yield old_max
     finally:
-        pd.set_option("display.max_rows", old_max)
-        pd.set_option("display.max_rows", old_min)
+        pd.options.display.max_rows = old_max
+        pd.options.display.min_rows = old_min
 
 
 # PostgreSQL configuration
