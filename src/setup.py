@@ -423,6 +423,54 @@ def make_ssa_states(names='data/usa_names_all.parq',
     names = names[cols]
     names.to_parquet('data/usa_names_states.parq',
                      index=False)
+
+# Synthetic data to illustrate scaling
+def make_unscaled_features(N=200, j1=1/50, j2=1/10):
+    """Create DataFrame of synthetic data
     
+    Feature_1 will be:
+      * positively correlated with Target
+      * numerically small values
+    Feature_2 will be:
+      * negatively correlatged with Target
+      * numerically large values
     
+    N  - number of rows to geneate
+    j1 - the relative scale of random jitter for F1
+    j2 - the relative scale of random jitter for F2
+    """
+    assert j2 > j1
+    # Repeatable randomness
+    np.random.seed(1)
+    
+    # Target points range from 10 to 20
+    target = np.linspace(10, 20, N)
+    
+    # Feature_1 is roughly 1/100th size of Target
+    feat1 = target / 100
+    feat1 += np.random.normal(
+        loc=0, scale=np.max(feat1)*j1, size=N) 
+
+    # Feature_2 is around 20,000
+    feat2 = np.linspace(21_000, 19_000, N)
+    feat2 += np.random.normal(
+        loc=0, scale=np.max(feat2)*j2, size=N)
+
+    df = pd.DataFrame({'Feature_1': feat1, 
+                       'Feature_2': feat2, 
+                       'Target': target})
+    return df.sample(frac=1)
+
+
+def plot_univariate_trends(df, Target='Target'):
+    df = df.sort_values(Target)
+    target = df[Target]
+    X = df.drop(Target, axis=1)
+    n_feat = len(X.columns)
+    fig, axes = plt.subplots(n_feat, 1,
+                             figsize=(10, n_feat*2))
+    for ax, col in zip(axes, X.columns):
+        ax.plot(target, X[col])
+        ax.set_title(f"{col} as a function of {Target}")
+    fig.tight_layout()
     
