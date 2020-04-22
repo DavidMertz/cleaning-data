@@ -1,8 +1,9 @@
 import os
 import io
 import sys
+import gzip
 from glob import glob
-from datetime import date, timedelta
+from datetime import datetime, date, timedelta
 from pprint import pprint
 from math import nan, inf, pi as π, e
 import math
@@ -459,7 +460,9 @@ def make_unscaled_features(N=200, j1=1/50, j2=1/10):
     df = pd.DataFrame({'Feature_1': feat1, 
                        'Feature_2': feat2, 
                        'Target': target})
-    return df.sample(frac=1)
+    return (df.sample(frac=1)
+              .reset_index()
+              .drop('index', axis=1))
 
 
 def plot_univariate_trends(df, Target='Target'):
@@ -473,4 +476,37 @@ def plot_univariate_trends(df, Target='Target'):
         ax.plot(target, X[col])
         ax.set_title(f"{col} as a function of {Target}")
     fig.tight_layout()
+    
+
+def read_glarp(cleanup=True):
+    df = pd.DataFrame()
+    # The different thermometers
+    places = ['basement', 'lab', 'livingroom', 'outside']
+    for therm in places:
+        with gzip.open('data/brad/%s.gz' % therm) as f:
+            readings = dict()
+            for line in f:
+                Y, m, d, H, M, temp = line.split()
+                readings[datetime(*map(int, 
+                         (Y, m, d, H, M)))] = float(temp)
+        df[therm] = pd.Series(readings)
+
+    if cleanup:
+        # Add in the relatively few missing times
+        df = df.asfreq('3T').interpolate()
+        
+        # Remove reading with implausible jumps
+        diffs = df.diff()
+        for therm in places:
+            errs = diffs.loc[diffs[therm].abs() > 5, therm].index
+            df.loc[errs, therm] = None
+            
+        # Backward fill missing temperatures (at start)
+        df = df.interpolate().bfill()
+
+    # Sort by date but remove from index
+    df = df.sort_index().reset_index()
+    df = df.rename(columns={'index': 'timestamp'})
+    
+    return df
     
