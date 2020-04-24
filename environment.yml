@@ -3,6 +3,7 @@ channels:
     - intel
     - conda-forge
     - r
+    - bioconda
 dependencies:
     - python=3.8
     - pandas=1
@@ -33,7 +34,8 @@ dependencies:
     - pyarrow
     - scikit-learn
     - lxml
-    - beautifulsoup4  
+    - beautifulsoup4
+    - seqkit
     - pip:
         - sqlalchemy-utils
         - vaex

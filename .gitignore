@@ -8,4 +8,7 @@
 dask-worker-space/**
 .RData
 .Rhistory
+data/prokaryotes
+data/prokaryotes/**
+
 
