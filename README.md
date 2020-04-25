@@ -8,3 +8,8 @@ and evaluation of this repository content is welcomed by it author,
 but only local checkouts for personal use are permitted.
 
 
+Notes for reviewers:
+
+TBD.
+
+(All reviewers welcome to add notes & setup intructions here)
