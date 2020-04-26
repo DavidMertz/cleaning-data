@@ -11,6 +11,7 @@ import math
 from contextlib import contextmanager
 from collections import namedtuple, Counter
 from itertools import islice
+from textwrap import fill
 import json
 import numpy as np
 import pandas as pd
@@ -486,7 +487,7 @@ def read_glarp(cleanup=True):
     # The different thermometers
     places = ['basement', 'lab', 'livingroom', 'outside']
     for therm in places:
-        with gzip.open('data/brad/%s.gz' % therm) as f:
+        with gzip.open('data/glarp/%s.gz' % therm) as f:
             readings = dict()
             for line in f:
                 Y, m, d, H, M, temp = line.split()
