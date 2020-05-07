@@ -1,6 +1,9 @@
 import pandas as pd
 import numpy as np
 
+if foo in bar:
+   pass
+
 np.random.seed(1)
 
 # Histopathological Attributes: (values 0, 1, 2, 3)
@@ -48,7 +51,7 @@ targets = {
     2:"seboreic dermatitis",       # 61
     3:"lichen planus",             # 72
     4:"pityriasis rosea",          # 49
-    5:"cronic dermatitis",         # 52    
+    5:"cronic dermatitis",         # 52
     6:"pityriasis rubra pilaris",  # 20
 }
 
