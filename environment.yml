@@ -42,4 +42,6 @@ dependencies:
         - vaex
         - csvkit
         - imbalanced-learn
+        - Metaphone
+        - fuzzy
         #- modin[ray]
