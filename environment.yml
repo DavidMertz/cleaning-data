@@ -9,7 +9,6 @@ dependencies:
     - pandas=1
     - pip
     - numpy
-    - rpy2
     - r-base
     - r-essentials 
     - tornado
@@ -44,4 +43,5 @@ dependencies:
         - imbalanced-learn
         - Metaphone
         - fuzzy
+        - rpy2
         #- modin[ray]

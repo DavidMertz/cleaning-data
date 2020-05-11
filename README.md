@@ -26,5 +26,6 @@ Install Python 3.7+ Anaconda from https://www.anaconda.com/products/individual t
 % conda init zsh  # adjust to taste
 % conda env create --file environment.yml
 % conda activate cleaning
+% R -f setup.R
 ```
 
