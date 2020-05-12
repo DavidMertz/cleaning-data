@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from collections import namedtuple, Counter
 from itertools import islice
 from textwrap import fill
+from dataclasses import dataclass, astuple, asdict, fields
 import json
 import numpy as np
 import pandas as pd

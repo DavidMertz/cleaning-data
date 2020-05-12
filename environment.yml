@@ -44,4 +44,3 @@ dependencies:
         - Metaphone
         - fuzzy
         - rpy2
-        #- modin[ray]
