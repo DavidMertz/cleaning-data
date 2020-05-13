@@ -36,6 +36,8 @@ dependencies:
     - beautifulsoup4
     - seqkit
     - pyreadstat
+    - gensim
+    - nltk
     - pip:
         - sqlalchemy-utils
         - vaex

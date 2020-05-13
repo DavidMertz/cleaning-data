@@ -3,6 +3,7 @@ import io
 import sys
 import gzip
 import re
+import sqlite3
 from glob import glob
 from datetime import datetime, date, timedelta
 from pprint import pprint
@@ -24,6 +25,11 @@ import psycopg2
 from sqlalchemy import create_engine
 from sklearn.datasets import load_digits
 from IPython.display import Image as Show
+import nltk
+
+# Might use tokenization/stopwords
+nltk.download('punkt')
+nltk.download('stopwords')
 
 # Do not display warnings
 import warnings
