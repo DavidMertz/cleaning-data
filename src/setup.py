@@ -9,6 +9,7 @@ from datetime import datetime, date, timedelta
 from pprint import pprint
 from math import nan, inf, pi as π, e
 import math
+from random import seed
 from contextlib import contextmanager
 from collections import namedtuple, Counter
 from itertools import islice
@@ -28,8 +29,8 @@ from IPython.display import Image as Show
 import nltk
 
 # Might use tokenization/stopwords
-nltk.download('punkt')
-nltk.download('stopwords')
+nltk.download('punkt', quiet=True)
+nltk.download('stopwords', quiet=True)
 
 # Do not display warnings
 import warnings
