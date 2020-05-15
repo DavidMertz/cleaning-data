@@ -24,7 +24,11 @@ import seaborn as sns
 import dask
 import psycopg2
 from sqlalchemy import create_engine
-from sklearn.datasets import load_digits
+from sklearn.datasets import load_digits, load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.manifold import TSNE
 from IPython.display import Image as Show
 import nltk
 
@@ -521,4 +525,40 @@ def read_glarp(cleanup=True):
     df = df.rename(columns={'index': 'timestamp'})
     
     return df
-    
+
+
+def get_digits():
+    from sklearn.datasets import load_digits
+    digits = load_digits()
+
+    fig, axes = plt.subplots(2, 5,
+                    figsize=(10, 5),
+                    subplot_kw={'xticks':(), 
+                                'yticks': ()})
+    for ax, img in zip(axes.ravel(),
+                       digits.images):
+        ax.imshow(img, cmap=plt.get_cmap('Greys'))
+    return digits
+
+
+grays10 = """
+#000000 #DCDCDC #D3D3D3 #C0C0C0 #A9A9A9
+#808080 #696969 #778899 #708090 #2F4F4F
+""".split()
+
+def plot_digits(data, digits, decomp=""):
+    plt.figure(figsize=(8, 8))
+    plt.xlim(data[:, 0].min(), 
+             data[:, 0].max() + 1)
+    plt.ylim(data[:, 1].min(), 
+             data[:, 1].max() + 1)
+    for i in range(len(digits.data)):
+        # plot digits as text not using scatter
+        plt.text(data[i, 0], 
+                 data[i, 1],
+                 str(digits.target[i]),
+                 color = grays10[
+                     digits.target[i]],
+                 fontdict={'size': 9})
+        plt.title(f"{decomp} Decomposition")
+
