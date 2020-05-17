@@ -26,9 +26,13 @@ import psycopg2
 from sqlalchemy import create_engine
 from sklearn.datasets import load_digits, load_breast_cancer
 from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import PolynomialFeatures
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.manifold import TSNE
+from sklearn.preprocessing import PolynomialFeatures
 from IPython.display import Image as Show
 import nltk
 
