@@ -11,7 +11,8 @@ from math import nan, inf, pi as π, e
 import math
 from random import seed
 from contextlib import contextmanager
-from collections import namedtuple, Counter
+from collections import namedtuple
+from collections import Counter
 from itertools import islice
 from textwrap import fill
 from dataclasses import dataclass, astuple, asdict, fields
@@ -24,6 +25,7 @@ import seaborn as sns
 import dask
 import psycopg2
 from sqlalchemy import create_engine
+
 from sklearn.datasets import load_digits, load_breast_cancer
 from sklearn.preprocessing import StandardScaler
 from sklearn.preprocessing import MinMaxScaler
@@ -33,6 +35,8 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import PolynomialFeatures
+from sklearn.feature_selection import RFECV, RFE
+
 from IPython.display import Image as Show
 import nltk
 
@@ -47,6 +51,14 @@ warnings.simplefilter('ignore')
 # Only show 8 rows from large DataFrame
 pd.options.display.max_rows = 8
 pd.options.display.min_rows = 8
+
+# A bit of setup for monochrome book; not needed for most work
+monochrome = (cycler('color', ['k', '0.5']) * 
+              cycler('linestyle', ['-', '-.', ':']))
+plt.rcParams['axes.prop_cycle'] = monochrome
+plt.rcParams['figure.dpi'] = 75
+plt.rcParams['savefig.dpi'] = 300
+
 
 @contextmanager
 def show_more_rows(new=sys.maxsize):
@@ -88,11 +100,6 @@ def make_missing_pg():
     return cur.fetchall()
 
 
-# A bit of setup for monochrome book; not needed for most work
-monochrome = (cycler('color', ['k', '0.5']) * 
-              cycler('linestyle', ['-', '-.', ':']))
-plt.rcParams['axes.prop_cycle'] = monochrome
-
 def make_dask_data():
     df = dask.datasets.timeseries()
     if not os.path.exists('data/dask'):
@@ -100,7 +107,8 @@ def make_dask_data():
     df.to_csv('data/dask/*.csv', 
               name_function=lambda i: str(date(2000, 1, 1) + 
                                          i * timedelta(days=1)))
-    
+
+
 def dask_to_postgres():
     "Put some data into postgres.  Assumes Dask data was generated"
     out = io.StringIO()
@@ -128,7 +136,8 @@ def dask_to_postgres():
     cur.execute("SELECT count(*) FROM dask_sample")
     print("Rows:", cur.fetchone()[0], file=out)
     return out.getvalue()
-    
+
+
 def make_bad_amtrak():
     "Create deliberately truncated data"
     out = io.StringIO()
@@ -158,6 +167,7 @@ def make_bad_amtrak():
     print("Rows:", cur.fetchone()[0], file=out)
     return out.getvalue() 
 
+
 def make_h5_hierarchy():
     import h5py
     np.random.seed(1)  # Make the notebook generate same random data
@@ -174,6 +184,7 @@ def make_h5_hierarchy():
     dset.attrs['shape_type'] = '4-D integer array'
     f.close()
 
+
 def make_corrupt_digits():
     from sklearn.datasets import load_digits
     import random as r
@@ -184,8 +195,10 @@ def make_corrupt_digits():
             x, y = r.randint(0, 7), r.randint(0, 7)
             digit[x, y] = -1
     np.save('data/digits.npy', digits.astype(np.int8))
-    
+
+# Load the digit data into namespace
 digits = np.load('data/digits.npy')
+
 
 def show_digits(digits=digits, x=3, y=3):
     "Display of 'corrupted numerals'"
@@ -239,26 +252,30 @@ def plot_kryptonite(df=kryptonite,
     ax.set_title("Luminance response of kryptonite types by "+
                  independent)
     
-DTI = pd.DatetimeIndex
-date_series = pd.Series(
-    [-10, 1, 2, np.nan, 4], 
-    index = DTI(['2001-01-01', '2001-01-05', '2001-01-10', 
-                 '2001-02-01', '2001-02-05']))
     
-    
-def plot_filled_trend(s=date_series):
+def plot_filled_trend(s=None):
+    if s is None:
+        DTI = pd.DatetimeIndex
+        s = pd.Series([-10, 1, 2, np.nan, 4], 
+                      index=DTI(['2001-01-01',
+                                 '2001-01-05',
+                                 '2001-01-10',
+                                 '2001-02-01',
+                                 '2001-02-05']))
     n = len(s)
     line = pd.Series(np.linspace(s[0], s[-1], n), 
                      index=s.index)
     filled = s.fillna(pd.Series(line))
     plt.plot(range(n), filled.values, 'o', range(n), line, ":")
     plt.xticks(range(n), 
-               labels=['Actual', 'Actual', 'Actual', 
-                       'Imputed', 'Actual'])
+               labels=['Actual', 'Actual',
+                       'Actual', 'Imputed',
+                       'Actual'])
     plt.title("Global imputation from linear trend")
     
 
-def make_philly_missing(fname='data/philly_houses.json'):
+philly = 'data/philly_houses.json'
+def make_philly_missing(fname=philly):
     np.random.seed(1)
     out = fname.replace('houses', 'missing')
     rows = json.load(open(fname))['rows']
@@ -271,26 +288,38 @@ def make_philly_missing(fname='data/philly_houses.json'):
 
 def make_cars(fname='data/cars/car.data'):
     cars = pd.read_csv(fname, header=None, 
-                       names=["price_buy", "price_maintain",
-                              "doors", "passengers", "trunk",
-                              "safety", "rating"])
-    price = {'vhigh': 3, 'high': 2, 'med': 1, 'low': 0}
+                       names=["price_buy",
+                              "price_maintain",
+                              "doors", 
+                              "passengers", 
+                              "trunk",
+                              "safety", 
+                              "rating"])
+    price = {'vhigh': 3, 'high': 2, 
+             'med': 1, 'low': 0}
     cars['price_buy'] = cars.price_buy.map(price)
     cars['price_maintain'] = cars.price_maintain.map(price)
-    cars['doors'] = cars.doors.map({'2': 2, '3': 3, 
-                                    '4': 4, '5more': 5})
+    cars['doors'] = cars.doors.map(
+                        {'2': 2, '3': 3,
+                         '4': 4, '5more': 5})
     cars['passengers'] = cars.passengers.map(
-                            {'2': 2, '4': 4, 'more': 6})
+                        {'2': 2, '4': 4, 
+                         'more': 6})
     cars['trunk'] = cars.trunk.map(
-                            {'small': 0, 'med': 1, 'big': 2})
+                        {'small': 0, 'med': 1,
+                         'big': 2})
     cars['safety'] = cars.safety.map(
-                            {'low': 0, 'med': 1, 'high': 2})
+                        {'low': 0, 'med': 1, 
+                         'high': 2})
     cars['rating'] = cars.rating.map(
-                   {'unacc': "Unacceptable", 'acc': "Acceptable",
-                    'good': "Good", 'vgood': "Very Good"})
+                        {'unacc': "Unacceptable",
+                         'acc': "Acceptable",
+                         'good': "Good", 
+                         'vgood': "Very Good"})
     cars = cars.sample(frac=1, random_state=1)
     cars.to_csv('data/cars.csv', index=False)
-    
+
+
 def make_hair_lengths(df):
     assert len(df) == 25_000
     np.random.seed(1)
@@ -305,6 +334,7 @@ def make_hair_lengths(df):
     df['Hair_Length'] = s
     plt.hist(s, 50, density=True)
     return df
+
 
 def add_typos(df):
     from random import random, randrange
@@ -327,7 +357,8 @@ def add_typos(df):
             fnames[n] = ''.join(letters)
             
     df['Name'] = fnames
-    
+
+
 # Make a synthetic collection of names/ages/other
 # based on the actual SSA name frequency
 def make_ssa_synthetic(fname='data/Baby-Names-SSA.csv'):
@@ -400,26 +431,23 @@ month_names = np.array("""
     January February March April May
     June July August September October
     November December""".split())
-    
+
 def make_birth_month(ages):
     "Artificially assign biased birth month"
     np.random.seed(1)
     choice = np.random.choice
-    
-
-    
     # Just going to use plain Python, not vectorize
     # ... speed irrelevant for few thousand values
     mean_age = np.mean(ages)
     birth = []
     for age in ages:
-        # Make January either over- or under represented
+        # Make Jan either over- or under represented
         bias = (age - mean_age) * 2
         probs = [100] * 12
         probs[0] += bias
         probs /= np.sum(probs)
-        birth.append(choice(month_names, 1, p=probs)[0])
-
+        birth.append(choice(month_names, 1,
+                            p=probs)[0])
     return birth
 
 
@@ -428,7 +456,7 @@ def make_ssa_states(names='data/usa_names_all.parq',
     np.random.seed(1)
     choice = np.random.choice
     normal = np.random.normal
-    # Assume make_ssa_synthetic() or equivalent has run
+    # Assume make_ssa_synthetic() or equiv has run
     names = pd.read_parquet(names)
     states =  pd.read_fwf(pops)
     
@@ -444,6 +472,7 @@ def make_ssa_states(names='data/usa_names_all.parq',
     names = names[cols]
     names.to_parquet('data/usa_names_states.parq',
                      index=False)
+
 
 # Synthetic data to illustrate scaling
 def make_unscaled_features(N=200, j1=1/50, j2=1/10):
@@ -518,10 +547,11 @@ def read_glarp(cleanup=True):
         # Remove reading with implausible jumps
         diffs = df.diff()
         for therm in places:
-            errs = diffs.loc[diffs[therm].abs() > 5, therm].index
+            errs = diffs.loc[diffs[therm].abs() > 5,
+                             therm].index
             df.loc[errs, therm] = None
             
-        # Backward fill missing temperatures (at start)
+        # Backfill missing temperatures (at start)
         df = df.interpolate().bfill()
 
     # Sort by date but remove from index
@@ -550,7 +580,13 @@ grays10 = """
 #808080 #696969 #778899 #708090 #2F4F4F
 """.split()
 
-def plot_digits(data, digits, decomp=""):
+vivid = """
+#476A2A #7851B8 #BD3430 #4A2D4E #875525
+#A83683 #4E655E #853541 #3A3120 #535D8E
+""".split()
+
+def plot_digits(data, digits, 
+                decomp="Unknown", colors=grays10):
     plt.figure(figsize=(8, 8))
     plt.xlim(data[:, 0].min(), 
              data[:, 0].max() + 1)
@@ -561,8 +597,9 @@ def plot_digits(data, digits, decomp=""):
         plt.text(data[i, 0], 
                  data[i, 1],
                  str(digits.target[i]),
-                 color = grays10[
+                 color = colors[
                      digits.target[i]],
                  fontdict={'size': 9})
-        plt.title(f"{decomp} Decomposition")
+    plt.title(f"{decomp} Decomposition")
+    plt.savefig(f"img/{decomp}.png")
 
