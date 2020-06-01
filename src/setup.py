@@ -252,25 +252,31 @@ def plot_kryptonite(df=kryptonite,
     ax.set_title("Luminance response of kryptonite types by "+
                  independent)
     
-    
+
+DTI = pd.DatetimeIndex
+date_series = pd.Series(
+            [-10, 1, 2, np.nan, 4], 
+            index=DTI(['2001-01-01',
+                       '2001-01-05',
+                       '2001-01-10',
+                       '2001-02-01',
+                       '2001-02-05']))
+
+
 def plot_filled_trend(s=None):
-    if s is None:
-        DTI = pd.DatetimeIndex
-        s = pd.Series([-10, 1, 2, np.nan, 4], 
-                      index=DTI(['2001-01-01',
-                                 '2001-01-05',
-                                 '2001-01-10',
-                                 '2001-02-01',
-                                 '2001-02-05']))
     n = len(s)
     line = pd.Series(np.linspace(s[0], s[-1], n), 
                      index=s.index)
     filled = s.fillna(pd.Series(line))
     plt.plot(range(n), filled.values, 'o', range(n), line, ":")
+    plt.grid(axis='y', color='lightgray', linewidth=0.5)
     plt.xticks(range(n), 
                labels=['Actual', 'Actual',
-                       'Actual', 'Imputed',
+                       'Actual', 'Imputed (Feb 1)',
                        'Actual'])
+    plt.plot([3], [3.69], 'x', 
+             label="Time interpolated value")
+    plt.legend()
     plt.title("Global imputation from linear trend")
     
 

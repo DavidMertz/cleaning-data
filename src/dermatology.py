@@ -1,9 +1,6 @@
 import pandas as pd
 import numpy as np
 
-if foo in bar:
-   pass
-
 np.random.seed(1)
 
 # Histopathological Attributes: (values 0, 1, 2, 3)
