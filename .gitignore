@@ -10,5 +10,5 @@ dask-worker-space/**
 .Rhistory
 data/prokaryotes
 data/prokaryotes/**
-
+scratch/**
 
