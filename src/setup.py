@@ -21,6 +21,10 @@ import numpy as np
 import pandas as pd
 from cycler import cycler
 import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
+from matplotlib import cm
+from matplotlib.patches import Polygon
+from matplotlib.collections import PatchCollection
 import seaborn as sns
 import dask
 import psycopg2
@@ -202,8 +206,6 @@ digits = np.load('data/digits.npy')
 
 def show_digits(digits=digits, x=3, y=3):
     "Display of 'corrupted numerals'"
-    from matplotlib.colors import ListedColormap
-    from matplotlib import cm
     if digits.min() >= 0:
         newcm = cm.get_cmap('Greys', 17)
     else:
