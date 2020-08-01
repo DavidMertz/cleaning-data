@@ -38,6 +38,7 @@ dependencies:
     - pyreadstat
     - gensim
     - nltk
+    - simplejson
     - pip:
         - sqlalchemy-utils
         - vaex

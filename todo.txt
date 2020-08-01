@@ -1,0 +1,4 @@
+2020-07-31 Don't Bury the Lead timer:0h-5m-0s
+2020-07-31 Avoid Excess Equivocation
+2020-07-31 Spelling timer:0h-0m-7s
+2020-07-31 Glossary Terms timer:0h-4m-14s

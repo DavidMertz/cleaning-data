@@ -17,6 +17,8 @@ from itertools import islice
 from textwrap import fill
 from dataclasses import dataclass, astuple, asdict, fields
 import json
+import simplejson
+import requests
 import numpy as np
 import pandas as pd
 from cycler import cycler
@@ -88,6 +90,9 @@ def connect_local():
     engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
     return con, engine
 
+def pprint_json(jstr):
+    from json import dumps, loads
+    print(dumps(loads(jstr),indent=2))
 
 def make_missing_pg():
     cur = con.cursor()
