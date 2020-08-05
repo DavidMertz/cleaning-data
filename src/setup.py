@@ -18,6 +18,7 @@ from textwrap import fill
 from dataclasses import dataclass, astuple, asdict, fields
 import json
 import simplejson
+from jsonschema import validate, ValidationError
 import requests
 import numpy as np
 import pandas as pd
@@ -90,9 +91,24 @@ def connect_local():
     engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
     return con, engine
 
+
 def pprint_json(jstr):
     from json import dumps, loads
     print(dumps(loads(jstr),indent=2))
+
+    
+def print_err(err):
+    print(err.__class__.__name__)
+    print(fill(str(err)))
+
+
+def not_valid(instance, schema):
+    try:
+        validate(instance, schema)
+        return False
+    except ValidationError as err:
+        return str(err) 
+
 
 def make_missing_pg():
     cur = con.cursor()
@@ -114,8 +130,10 @@ def make_dask_data():
     if not os.path.exists('data/dask'):
         os.mkdir('data/dask')
     df.to_csv('data/dask/*.csv', 
-              name_function=lambda i: str(date(2000, 1, 1) + 
-                                         i * timedelta(days=1)))
+              name_function=lambda i: (
+                  str(date(2000, 1, 1) + 
+                     i * timedelta(days=1)))
+             )
 
 
 def dask_to_postgres():
