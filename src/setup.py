@@ -4,12 +4,13 @@ import sys
 import gzip
 import re
 import sqlite3
+import dbm
 from glob import glob
 from datetime import datetime, date, timedelta
 from pprint import pprint
 from math import nan, inf, pi as π, e
 import math
-from random import seed
+from random import seed, choice, randint, sample
 from contextlib import contextmanager
 from collections import namedtuple
 from collections import Counter
@@ -43,6 +44,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.feature_selection import RFECV, RFE
+
+from pymongo import MongoClient
 
 from IPython.display import Image as Show
 import nltk
@@ -90,6 +93,117 @@ def connect_local():
     con = psycopg2.connect(database=db, host=host, user=user, password=pwd)
     engine = create_engine(f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
     return con, engine
+
+# MongoDB conection
+def connect_mongo():
+    client = MongoClient(port=27017)
+    return client
+
+
+# Utility function
+def random_phone(reserved=True):
+    digits = '0123456789'
+    area = '000'
+    while area.startswith('0'):
+        area = ''.join(sample(digits, 3))
+    # DO NOT REMOVE prefix code
+    # it is not used now, but random seed assumes
+    # the exact same sequence of calls
+    prefix = '000'
+    while prefix.startswith('0'):
+        prefix = ''.join(sample(digits, 3))
+    suffix = ''.join(sample(digits, 4))
+    #-------------------------------------
+    if reserved:
+        prefix = "555"
+    return f"+1 {area} {prefix} {suffix}"
+
+
+# Make the "business" database
+def make_mongo_biz(client=connect_mongo()):
+    # Remove any existing DB and recreate it
+    client.drop_database('business')
+    db = client.business
+
+    # Create sample data
+    words = [
+        'Kitchen', 'Tasty', 'Big', 'City', 'Fish',
+        'Delight', 'Goat', 'Salty', 'Sweet']
+    title = ['Inc.', 'Restaurant', 'Take-Out']
+    cuisine = [
+        'Pizza', 'Sandwich', 'Italian', 'Mexican',
+        'American', 'Sushi', 'Vegetarian']
+    prices = ['cheap', 'reasonable', 'expensive']
+
+    seed(2)
+    info = {}
+    for n in range(50):
+        # Make a random business
+        name = (f"{choice(words)} {choice(words)} "
+                f"{choice(title)}")
+        info[name] = random_phone()
+        biz = {
+            'name': name,
+            'cuisine': choice(cuisine),
+            'phone': info[name]
+        }
+        db.info.insert_one(biz)
+        
+    for n in range(5000):
+        # Make a random review
+        name = choice(list(info))
+        price = choice(prices)
+        review = {'name': name, 'price': price}
+        
+        # Usually have a rating
+        if (n+5) % 100:
+            review['rating'] = randint(1, 10)
+            
+        # Occasionally denormalize
+        if not (n+100) % 137:
+            review['phone'] = info[name]
+            # But sometimes inconsistently
+            if not n % 5:
+                review['phone'] = random_phone()
+            
+        # Insert business into MongoDB 
+        result = db.reviews.insert_one(review)
+
+    print('Created 50 restaurants; 5000 reviews') 
+    
+
+def make_dbm_biz(client=connect_mongo()):
+    "We assume that make_mongo_biz() has run"
+    biz = client.business
+    ratings = dict()
+    
+    with dbm.open('data/keyval.db', 'n') as db:
+        db['DESCRIPTION'] = 'Restaurant information'
+        now = datetime.isoformat(datetime.now())
+        db['LAST-UPDATE'] = now
+
+        # Add reviews
+        q = biz.reviews.find()
+        for n, review in enumerate(q):
+            key = f"{review['name']}::ratings"
+            # Occasionally use unusual delimiter
+            if not (n+50) % 100:
+                key = key.replace("::", "//")
+            # First rating or apppend to list?
+            rating = str(review.get('rating', '')) 
+            if key in ratings:
+                old = ratings[key]
+                val = f"{old};{rating}"
+            else:
+                val = rating 
+            db[key] = ratings[key] = val
+        
+        # Add business info
+        for n, info in enumerate(biz.info.find()):
+            key1 = f"{info['name']}::info::phone"
+            key2 = f"{info['name']}::info::cuisine"
+            db[key1] = info['phone']
+            db[key2] = info['cuisine']
 
 
 def pprint_json(jstr):
