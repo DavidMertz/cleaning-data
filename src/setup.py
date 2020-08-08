@@ -218,8 +218,7 @@ def print_err(err):
 
 def not_valid(instance, schema):
     try:
-        validate(instance, schema)
-        return False
+        return validate(instance, schema)
     except ValidationError as err:
         return str(err) 
 
