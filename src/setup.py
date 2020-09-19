@@ -18,7 +18,6 @@ from itertools import islice
 from textwrap import fill
 from dataclasses import dataclass, astuple, asdict, fields
 import json
-import simplejson
 from jsonschema import validate, ValidationError
 import requests
 import numpy as np
