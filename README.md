@@ -11,7 +11,7 @@ but only local checkouts for personal use are permitted.
 
 ### Mac homebrew
 
-I had to follow these instructions to get Python 3.8 working:
+Micah: I had to follow these instructions to get Python 3.8 working:
 https://stackoverflow.com/questions/60453261/how-to-default-python3-8-on-my-mac-using-homebrew
 (maybe I should bite the bullet and to with conda...)
 
@@ -28,4 +28,13 @@ Install Python 3.7+ Anaconda from https://www.anaconda.com/products/individual t
 % conda activate cleaning
 % R -f setup.R
 ```
+
+## Other tools
+
+### PostgreSQL
+
+### Node
+
+### Spark
+
 
