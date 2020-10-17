@@ -39,6 +39,7 @@ dependencies:
     - gensim
     - nltk
     - pymongo
+    - simplejson
     - pip:
         - sqlalchemy-utils
         - vaex
@@ -47,3 +48,4 @@ dependencies:
         - Metaphone
         - fuzzy
         - rpy2
+        - umap-learn

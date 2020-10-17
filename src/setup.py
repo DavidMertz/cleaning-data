@@ -19,6 +19,7 @@ from textwrap import fill
 from dataclasses import dataclass, astuple, asdict, fields
 import json
 from jsonschema import validate, ValidationError
+import simplejson
 import requests
 import numpy as np
 import pandas as pd
@@ -43,6 +44,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.feature_selection import RFECV, RFE
+from umap import UMAP
 
 from pymongo import MongoClient
 
