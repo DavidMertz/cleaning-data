@@ -1,4 +1,4 @@
-name: cleaning
+name: cleaning3.8
 channels:
     - intel
     - conda-forge
@@ -6,40 +6,36 @@ channels:
     - bioconda
 dependencies:
     - python=3.8
-    - pandas=1
     - pip
     - numpy
+    - matplotlib
+    - pandas=1
     - r-base
     - r-essentials 
-    - tornado
+    - requests
+    - beautifulsoup4
+    - dask
+    - gensim
+    - h5py
     - jupyter
     - jupyterlab
-    - rise
-    - numexpr
-    - matplotlib
-    - xlrd
-    - seaborn
-    - pytables
-    - openpyxl
-    - xlrd
-    - requests
-    - sqlalchemy
-    - h5py
-    - xlrd
-    - dask
-    - psycopg2
-    - h5py
-    - pytables
-    - pyarrow
-    - scikit-learn
     - lxml
-    - beautifulsoup4
-    - seqkit
-    - pyreadstat
-    - gensim
     - nltk
+    - numexpr
+    - openpyxl
+    - psycopg2
+    - pyarrow
     - pymongo
+    - pyreadstat
+    - pytables
+    - rise
+    - scikit-learn
+    - seaborn
+    - seqkit
     - simplejson
+    - sqlalchemy
+    - tornado
+    - xlrd
     - pip:
         - sqlalchemy-utils
         - vaex
