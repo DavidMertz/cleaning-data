@@ -46,3 +46,4 @@ dependencies:
         - vaex
         - umap-learn
         - imbalanced-learn
+        - toml
