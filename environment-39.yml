@@ -10,6 +10,7 @@ dependencies:
     - matplotlib
     - seaborn
     - pandas=1
+    - scikit-learn
     - pip
     - requests
     - r-base
@@ -22,11 +23,11 @@ dependencies:
     - rpy2
     - simplejson
     - seqkit
-    - vaex
+    - llvmlite
+    - dask
     - pip:
         - beautifulsoup4
         - csvkit
-        - dask
         - fuzzy
         - gensim
         - h5py
@@ -35,14 +36,13 @@ dependencies:
         - lxml
         - Metaphone
         - nltk
+        - xlrd
         - openpyxl
         - psycopg2
         - pymongo
         - rise
         - sqlalchemy
         - sqlalchemy-utils
-        #- vaex
-        - xlrd
-        #- scikit-learn
-        #- umap-learn
-        #- imbalanced-learn
+        - vaex
+        - umap-learn
+        - imbalanced-learn

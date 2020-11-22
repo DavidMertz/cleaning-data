@@ -11,4 +11,5 @@ dask-worker-space/**
 data/prokaryotes
 data/prokaryotes/**
 scratch/**
+**/node_modules
 
