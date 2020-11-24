@@ -1,5 +1,3 @@
-2020-07-31 Avoid Excess Equivocation
-2020-07-31 Spelling
 2020-07-31 Glossary Terms
 2020-08-01 Hyphen for adjectives, none for noun phrases
 2020-07-31 Don't Bury the Lead
