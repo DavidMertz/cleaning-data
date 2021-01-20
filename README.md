@@ -13,7 +13,7 @@ but only local checkouts for personal use are permitted.
 
 (Highly recommended) Here's how to start fresh:
 
-Install Python 3.7+ Anaconda from https://www.anaconda.com/products/individual then
+Install Python 3.8+ Anaconda from https://www.anaconda.com/products/individual then
 
 ```bash
 % conda update conda
