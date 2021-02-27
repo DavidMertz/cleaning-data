@@ -44,7 +44,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.feature_selection import RFECV, RFE
-from umap import UMAP
 
 from pymongo import MongoClient
 
@@ -67,8 +66,8 @@ pd.options.display.min_rows = 8
 monochrome = (cycler('color', ['k', '0.5']) * 
               cycler('linestyle', ['-', '-.', ':']))
 plt.rcParams['axes.prop_cycle'] = monochrome
-plt.rcParams['figure.dpi'] = 75
-plt.rcParams['savefig.dpi'] = 300
+plt.rcParams['figure.dpi'] = 100
+plt.rcParams['savefig.dpi'] = 600
 
 
 @contextmanager
@@ -325,7 +324,22 @@ def make_h5_hierarchy():
     dset.attrs['shape_type'] = '4-D integer array'
     f.close()
 
-
+    
+def show_boxplots(df, cols, whis=1.5):
+    # Create as many horizontal plots as we have columns
+    fig, axes = plt.subplots(len(cols), 1, figsize=(10, 2*len(cols)))
+    # For each one, plot the non-null data inside it
+    for n, col in enumerate(cols):
+        data = df[col][df[col].notnull()]
+        axes[n].set_title(f'{col} Distribution')
+        # Extend whiskers to specified IQR multiplier
+        axes[n].boxplot(data, whis=whis, vert=False, sym='x')
+        axes[n].set_yticks([])
+    # Fix spacing of subplots at the end
+    fig.tight_layout()
+    plt.savefig(f"img/boxplot-{'_'.join(cols)}.png")
+    
+    
 def make_corrupt_digits():
     from sklearn.datasets import load_digits
     import random as r
@@ -341,7 +355,7 @@ def make_corrupt_digits():
 digits = np.load('data/digits.npy')
 
 
-def show_digits(digits=digits, x=3, y=3):
+def show_digits(digits=digits, x=3, y=3, title="Digits"):
     "Display of 'corrupted numerals'"
     if digits.min() >= 0:
         newcm = cm.get_cmap('Greys', 17)
@@ -351,7 +365,7 @@ def show_digits(digits=digits, x=3, y=3):
         newcolors[:1, :] = np.array([1.0, 0.9, 0.9, 1])
         newcm = ListedColormap(newcolors)
 
-    fig, axes = plt.subplots(x, y, figsize=(x*4, y*4),
+    fig, axes = plt.subplots(x, y, figsize=(x*2.5, y*2.5),
                       subplot_kw={'xticks':(), 'yticks': ()})
     
     for ax, img in zip(axes.ravel(), digits):
@@ -366,13 +380,17 @@ def show_digits(digits=digits, x=3, y=3):
                     c = "k" if img[i, j] < 8 else "w"
                 text = ax.text(j, i, s, color=c,
                                ha="center", va="center")
-
+    fig.suptitle(title, y=0)
+    fig.tight_layout()    
+    plt.savefig(f'img/{title}.png')
+                
 
 kryptonite = pd.read_fwf('data/excited-kryptonite.fwf')
 
 def plot_kryptonite(df=kryptonite, 
                     independent='Wavelength_nm',
-                    logx=True):
+                    logx=True,
+                    imputed=False):
     fig, ax = plt.subplots(figsize=(10,3))
 
     (df[df.Kryptonite_type == "Green"]
@@ -388,9 +406,11 @@ def plot_kryptonite(df=kryptonite,
               x=independent, y='candela_per_m2', 
               logx=logx, ax=ax, label="Red"))
     ax.legend()
-    ax.set_title("Luminance response of kryptonite types by "+
-                 independent)
-    
+    title = f"Luminance response of kryptonite types by {independent}"
+    if imputed:
+        title = f"{title} (imputed)"
+    ax.set_title(title)
+    plt.savefig(f"img/{title}.png")
 
 DTI = pd.DatetimeIndex
 date_series = pd.Series(
@@ -416,7 +436,9 @@ def plot_filled_trend(s=None):
     plt.plot([3], [3.69], 'x', 
              label="Time interpolated value")
     plt.legend()
-    plt.title("Global imputation from linear trend")
+    title = "Global imputation from linear trend"
+    plt.title(title)
+    plt.savefig(f"img/{title}.png")
     
 
 philly = 'data/philly_houses.json'
@@ -670,6 +692,7 @@ def plot_univariate_trends(df, Target='Target'):
         ax.plot(target, X[col])
         ax.set_title(f"{col} as a function of {Target}")
     fig.tight_layout()
+    plt.savefig(f'img/univariate-{"_".join(X.columns)}:{Target}.png')
     
 
 def read_glarp(cleanup=True):
@@ -717,6 +740,8 @@ def get_digits():
     for ax, img in zip(axes.ravel(),
                        digits.images):
         ax.imshow(img, cmap=plt.get_cmap('Greys'))
+    fig.tight_layout()
+    fig.savefig("img/first-10-digits.png")
     return digits
 
 
@@ -746,5 +771,5 @@ def plot_digits(data, digits,
                      digits.target[i]],
                  fontdict={'size': 9})
     plt.title(f"{decomp} Decomposition")
-    plt.savefig(f"img/{decomp}.png")
+    plt.savefig(f"img/{decomp}-decomposition.png")
 

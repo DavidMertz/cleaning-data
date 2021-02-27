@@ -24,6 +24,7 @@ def show(data, title="", xlab='', ylab=''):
     plt.xlabel(xlab)
     plt.ylabel(ylab)
     plt.title(title)
+    plt.savefig(f'img/{title}.png')
     
 def make_data(angle=None):
     mean = [0, 0]
