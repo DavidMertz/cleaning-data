@@ -554,7 +554,7 @@ def make_ssa_synthetic(fname='data/Baby-Names-SSA.csv'):
     colors = ('Red', 'Green', 'Blue', 
               'Yellow', 'Purple', 'Black')
     flowers = ('Daisy', 'Orchid', 'Rose', 
-               'Violet', 'Lilly')
+               'Violet', 'Lily')
 
     # Python list-of-lists to construct new data
     rows = []
