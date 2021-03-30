@@ -1,6 +1,0 @@
-2020-07-31 Glossary Terms
-2020-08-01 Hyphen for adjectives, none for noun phrases
-2020-07-31 Don't Bury the Lead
-2020-08-01 Common abbreviations first mention?
-2020-10-08 Explicitly outline each section in its intro
-2020-10-08 Use bullets and tables where applicable

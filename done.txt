@@ -1,2 +1,0 @@
-x 2020-11-23 2020-07-31 Avoid Excess Equivocation
-x 2020-11-23 2020-07-31 Spelling
