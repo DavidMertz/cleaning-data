@@ -1,0 +1,35 @@
+<h1>Anomaly Detection</h1>
+
+<blockquote><p>The map is not the territory and data is not the world observed. 
+Data is messy, inconsistent, and unreliable. The world is messier, 
+less consistent, and less reliable.<br/>–c.f. Alfred Korzybski.</p>
+</blockquote>
+
+<p>When we think about anomaly detection, there are two distinct, and mostly independent, concepts that go by the name.  The topic of this chapter is perhaps the less exciting of the two.  Security and cryptography researchers, importantly, look for anomalies that can represent fraud, forgery, and system intrusion attempts.  By the intention of perpetrators, these outliers in the normal patterns of data are subtle and hard to detect, and a conflict exists between those wishing to falsify data and those wishing to detect that falsification.</p>
+
+<p>The concept of interest to us in this book is more quotidian.  We wish to detect those cases where data goes bad in the ordinary course of its collection, collation, transmission, and transcription.  Perhaps an instrument gives a bad reading some or all of the time.  Perhaps some values are systematically altered in the course of reencoding to a different data format.  Perhaps the wrong units of measure were used for a subset of the data.  And so on.  By accident, these broader checks may occasionally identify changes that reflect actual malice, but more often they will simply detect errors, and <em>perhaps</em> bias (but less often, since bias still is usually towards <em>plausible</em> values).</p>
+
+<p>Anomaly detection has an especially close connection to chapter 5 (<em>Data Quality</em>), and often to the topic of chapter 6 (<em>Value Imputation</em>).  The loose contrast between this chapter and the next one on data quality is that anomalies are individual data values that can be diagnosed as probably wrong, whereas data quality more broadly looks at <em>patterns</em> of the data set as a whole that can present or identify problems.  When anomalies <em>are</em> detected it sometimes makes sense to impute more likely values rather than discard those observations altogether.  In terms of the structure of this book, the lessons of this chapter will allow you to identify and mark anomalies as "missing" while chapter 6 will pick up with filling in those better imputed values (imputation is simply replacing missing data points with values that are likely, or at least plausible).</p>
+
+<p>These connected chapters—4 5, and 6—form a broader unit, and roughly describe a pipeline or series of steps.  That is, given your inevitably flawed data you might first look for anomalies and mark them missing.  Next you might look for more systematic attributes of your data set, and remediate them in various ways.  Finally, you might impute (or drop) data that was either missing to start with or marked so because of properties this chapter will help you detect.  The step past the final step of this sequence is the actual modeling or analysis you perform, and is the subject of many excellent books, but not of this one.<sup><i>cleancode</i></sup></p>
+
+<i>cleancode</i><br/>
+My mention of these steps is a good opportunity to repeat an admonishment that has occurred elsewhere herein.  The steps of your data processing pipeline should be coded and documented carefully and reproducibly.  It is often easy and tempting to make changes to data sets in an exploratory way—as this book does—but in the process lose a good record of exactly what steps were taken.  The exploration is an integral part of data science, but reproducibility should not be lost in that process.  Good practice is to retain your original data set—in whatever data format it originally presents itself—and generate the final version via scripts (maintained in version control) rather than within notebooks or interactive shells.  Care must always be taken to allow someone else to repeatably move from the raw original data set to the version that is fed into a machine learning model or other analytic tool. Keeping an audit trail of what tool or function produced what change is hygenic practice.
+
+<hr>
+<p>Before we get to the sections of this chapter, let us run our standard setup code.</p>
+
+In&nbsp;[1]:
+
+<pre>from src.setup import *
+%load_ext rpy2.ipython
+</pre>
+
+In&nbsp;[2]:
+
+<pre>%%capture --no-stdout err
+%%R
+library(tidyverse)
+require(&quot;RPostgreSQL&quot;)
+</pre>
+

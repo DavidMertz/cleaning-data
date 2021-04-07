@@ -1,0 +1,31 @@
+<h1>Data Ingestion &#8211; Hierarchical Formats</h1>
+
+<blockquote><p>No gods, no masters.<br/>–Louis Auguste Blanqui</p>
+</blockquote>
+
+<p>When we utilize machine learning models, and indeed when we perform general statistical analyses, we almost always assume our data is tabular. Observations and features; rows and columns.  And yet, there are a number of very popular ways of storing data that resemble trees rather than plowed fields.  Data objects belong to other data objects which belong to yet other data objects, with no specific limit on depth or names of branches.  Both for economy of understanding and, in the case of database systems, for efficiency of access, hierarchical data formats very often make more sense for a broad class of data.</p>
+
+<p>There are many domains that simply map more naturally to hierarchies than to tables.  Yes, the relational algebra—the conceptual structure that underpins SQL and relational databases—is in some way able to represent every possible structure.  But it feels awkward for naturally hierarchical data.  For example, file systems have nested paths that eventually lead to actual files at their leaves.  Directories along the way might have indefinitely many subdirectories, with names at every level expressing something meaningful, until we get to the files which may themselves have hierarchical, tabular, or other arrangements of data.</p>
+
+<p>Likewise, if we make a graph of connected web pages—or indeed of <em>any</em> kind of network, whether social, electronic communications, ecological interactions, or another—it is closer to a hierarchy than to a table.  Yes, not all, nor most, graphs are DAGs (directed acyclical graphs), but still less are they rows and colums.  Or imagine you had a "book of life" that described many biological organisms, organized by Linnaean taxonomy—domain, kingdom, phylum, class, order, family, genus, species (and perhaps sometimes subspecies, superfamily, subfamily, or tribe for example).  Not only is this hierarchial structure important data, but the leaf attributes are largely different for varying species.  Information on the dentation of prokaryotes is not going to be relevant.  Teeth are only attributes of organisms within the Chordata phylum, and mostly only within the subphylum Vertebrata. Correspondingly, attributes about hyphae are only relevant within the Fungi, Oomycota, or Actinobacteria (crossing domains, kingdoms, and phyla, but still only within a small fragment of the hierarchy).</p>
+
+<p>For better or worse, when we do data science with hierarchical data sources, that generally means that we construct a tabular abstraction of the underlying data. Depending on our purpose, either or both of the leaf attributes and branching structure might be relevant.  In either case, we want to encode those as columns of variables and rows of records.  This contrasts somewhat with many purposes outside of data science; for other purposes, it is often simply a matter of "drilling down" into the relevant leaf or distant branch, and simply presenting or modifying the small amount of information at that level.  Data science is much more often about generalizing over many different data points, concerning many different objects.</p>
+
+<hr>
+<p>Before we get to the sections of this chapter, let us run our standard setup code.</p>
+
+In&nbsp;[1]:
+
+<pre>from src.setup import *
+%load_ext rpy2.ipython
+</pre>
+
+In&nbsp;[2]:
+
+<pre>%%capture --no-stdout err
+%%R
+library(tidyverse)
+</pre>
+
+<p>Now let us dive into JavaScript Object Notation as the first hierarchical format of this chapter.</p>
+

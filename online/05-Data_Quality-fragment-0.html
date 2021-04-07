@@ -1,0 +1,28 @@
+<h1>Data Quality</h1>
+
+<blockquote><p>All data is dirty, some data is useful.<br/>–c.f. George Box</p>
+</blockquote>
+
+<p>Welcome to the mid-point of the book.  In something like the loose way in which a rock "concept album" tells an overarching story in its individual songs, this book is meant, to a certain degree, to follow the process a data scientist goes through from acquiring raw data to feeding suitable data into a machine learning model or data analysis.  Up until this point, we looked at how one goes about getting the data into a program or analysis system (e.g. a notebook) at all, and we touched on identifying data that has clearly "gone bad" at the level of individual data points in chapter 4.  In the chapters after this one we will look at remediation of that messy and marked data that earlier chapters delivered in stages.</p>
+
+<p>Now, however, is the time to look for ways in which your data may have problems, not in its individual details, but in its overall "shape" and character.  In some cases, these problems will pertain to the general collection techniques used, and particular into systematic bias that might be introduced during collection.  In other cases, problems are not the fault of data collectors, but simply of units and scales, and correction can be quite mechanical and routine.  At this point we gradually ease into active interventions that do not simply detect dirt as we did hitherto, but also go about cleaning it.  One such cleanup might involve handling the inherent biases that cyclicities in data often create (often over time periods, but not exclusively).</p>
+
+<p>In the last section of this chapter, we look at the idea of performing validation that is domain specific and utilizes rules that are practical, beyond being simply numeric.  Of course, every domain might have its own such rules, and an example in this chapter is meant to inspire thought, not to provide a blueprint for your specific tasks.  In fact, it can hardly be said often enough that everything within this book is meant to provide inspiration for ways of thinking about data science problems, and never merely recipes to copy directly to the task you have in front of you.</p>
+
+<hr>
+<p>Before we get to the sections of this chapter, let us run our standard setup code.</p>
+
+In&nbsp;[1]:
+
+<pre>from src.setup import *
+%load_ext rpy2.ipython
+</pre>
+
+In&nbsp;[2]:
+
+<pre>%%capture --no-stdout err
+%%R 
+library(gridExtra)
+library(tidyverse)
+</pre>
+

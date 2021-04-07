@@ -1,0 +1,380 @@
+<h2>Configuration Files</h2>
+
+<blockquote><p>The wonderful thing about standards is that there are 
+so many of them to choose from.<br/>
+–Grace Murray Hopper<sup><i>attrib</i></sup></p>
+</blockquote>
+
+<i>attrib</i><br/>    
+The provenance of this quote is uncertain, though widely attributed to Admiral Hopper.  It is sometimes also credited as Andrew Tanenbaum, Patricia Seybold, or Ken Olsen.  The first of these did, indeed, use it in his <u>Computer Networks</u> (1981), but perhaps not as an original comment.
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>A surfeit of slightly different formats</li>
+<li>Namespaces may simulate hierarchy</li>
+<li>INI and TOML</li>
+<li>YAML</li>
+</ul>
+
+<p>Small data often lives in configuration files.  Probably the most popular of these, at least for programming projects, is now YAML (YAML Ain't Markup Language; formerly Yet Another Markup Language).  The informal INI format is also common, especially in the Windows world (but mostly in older software).  TOML (Tom's Obvious, Minimal Language) is very similar to INI, but contains a few enhancements and a stricter definition.  Sometimes JSON or XML are also used for the same purpose, although both are distinctly less human editable.  The greatest difficulty comes with numerous software projects that have, for various reasons (few of them good), adopted their own custom configuration format.</p>
+
+<p>These configuration formats typically have a certain degree of hierarchy.  Depending on the format, this hierarchy might be of fixed or unlimited depth.  However, most formats allow unlimited nesting, and hence crawling them is similar to techniques we saw with JSON and XML.</p>
+
+<h3>INI and Flat Custom Formats</h3>
+
+<p>The exceptions to unlimited depth seem to be either Env (<code>.env</code>) files—which are also an informal convention rather than a standard—and INI files.  Env files are (usually) not actually hierarchical at all, but are simply assignments of values to names in a flat fashion.  Sometimes this can be identical to defining environment variables in a shell configuration, but often the need for quoting a value containing whitespace is omitted and character escaping rules can vary.  An INI file is often taken to allow a single level of hierarchy between the sections marked with square brackets (<code>[</code> and <code>]</code>) and assignments marked with a name and and equal sign on a single line.  Let us look at a simple INI example given in the Wikipedia article <a href="https://en.wikipedia.org/wiki/INI_file">INI file</a>.</p>
+
+<pre>; last modified 1 April 2001 by John Doe
+[owner]
+name=John Doe
+organization=Acme Widgets Inc.
+
+[database]
+; use IP address in case network name resolution is not working
+server=192.0.2.62     
+port=143
+file=&quot;payroll.dat&quot;
+</pre>
+
+<p>At times, INI files simulate deeper hierarchies by, in concept, namespacing their section names.  So such a file might contain sections <code>[owner.database.systems]</code> and <code>[owner.vcs.developers]</code> which could by manually decoded into a hierarch of "owners."  The Python standard libary comes with a parser for this format.  This is one of the older modules in the standard library, and its API is a bit creaky.</p>
+
+In&nbsp;[50]:
+
+<pre>import configparser
+cfg = configparser.ConfigParser()
+cfg.read(&#39;data/example.ini&#39;)
+
+print(&quot;Sections:   &quot;, cfg.sections())
+print(&quot;Owner keys: &quot;, [k for k in cfg[&#39;owner&#39;]])
+print(&quot;Owner/name: &quot;, cfg[&#39;owner&#39;][&#39;name&#39;])
+print(&quot;Port #:     &quot;, cfg[&#39;database&#39;].getint(&#39;port&#39;))
+</pre>
+
+<pre>Sections:    [&#39;owner&#39;, &#39;database&#39;]
+Owner keys:  [&#39;name&#39;, &#39;organization&#39;]
+Owner/name:  John Doe
+Port #:      143
+</pre>
+
+<p>Data typing is limited as well.  Special methods <code>.getboolean()</code>, <code>.getint()</code>, and <code>.getfloat()</code> simply do the equivalent of the obvious type constructors.  However, Booleans, as cast with the method, are case-insensitive and recognize <code>yes</code>/<code>no</code>, <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code> and <code>1</code>/<code>0</code>.</p>
+
+<p>While this API is not the most natural, at least the module exists. When tools define their own formats you may need to drop to the level of manual text processing, such as is discussed in chapter 3 (<em>Data Ingestion – Repurposing Data Sources</em>), in the section "Custom Text Formats."  For example, on my system, the archaic text-based web browser, <strong>w3m</strong>, has a custom configuration format in <code>$HOME/.w3m/config</code> that contains lines such as these (and about 150 others):</p>
+
+<pre><code>tabstop 8
+display_charset UTF-8
+cookie_avoid_wrong_number_of_dots
+accept_encoding gzip, compress, bzip, bzip2, deflate
+extbrowser7 wget -c
+extbrowser8 url=%s &amp;&amp; printf %s "$url" | xsel &amp;&amp; printf %s "$url" | xsel -b &amp; ssl_ca_path /etc/ssl/certs</code></pre>
+
+<p>In general, it <em>appears</em> that the key is some alphanumeric characters followed by a space.  But what comes next might be nothing at all, it might be a string or a number, it might be a comma-separated list with more spaces, and it might even be a shell command that involves pipes, processes, and so on.  If we wanted to analyze a million users' config file, we would need to use a number of manual heuristics, or find explicit documentation of what values each key can take (if such exists).</p>
+
+<h3>TOML</h3>
+
+<p>Tom's Obvious, Minimal Language (TOML) formalizes a number of conventions that have been used by various tools utilizing their own INI format.  Sections are marked in the same fashion, but may be nested for indefinite hierarchy.  A reasonable range of data types are formally specified by the parser.  Not every data structure can be respresented straightforwardly in TOML, but most of the most common ones can.  A great many programming languages have libraries supporting TOML, albeit as of this writing, some were only at the v0.5.0 level of support rather than v1.0.0-rc.1 (but the differences are very small).</p>
+
+<p>The following is an example given in the TOML documentation:</p>
+
+<pre><code># This is a TOML document.
+
+title = "TOML Example"
+
+[owner]
+name = "Tom Preston-Werner"
+dob = 1979-05-27T07:32:00-08:00 # First class dates
+
+[database]
+server = "192.168.1.1"
+ports = [ 8001, 8001, 8002 ]
+connection_max = 5000
+enabled = true
+
+[servers]
+
+# Indentation (tabs and/or spaces) is allowed but not required
+  [servers.alpha]
+  ip = "10.0.0.1"
+  dc = "eqdc10"
+
+[servers.beta]
+  ip = "10.0.0.2"
+  dc = "eqdc10"
+
+[clients]
+data = [ ["gamma", "delta"], [1, 2] ]
+
+# Line breaks are OK when inside arrays
+hosts = [
+  "alpha",
+  "omega"
+]</code></pre>
+
+<p>Having a formal parser available avoids a great deal of the manual logic of custom formats.  Moreover, the API here is quite modern in that it simply converts a configuration file to a native data structure, with no need for unusual special methods to get at the underlying data.  Having native support for a datetime data type is a handy convenience (which JSON lacks); strings, numbers (float/int), lists, and dictionaries are supported. The top level of every TOML document is always a mapping, however that might be represented in a particular programming language.  Let us take a look at an example.</p>
+
+In&nbsp;[51]:
+
+<pre>import toml
+toml.load(open(&#39;data/example.toml&#39;))
+</pre>
+
+Out[51]:
+
+<pre>{&#39;title&#39;: &#39;TOML Example&#39;,
+ &#39;owner&#39;: {&#39;name&#39;: &#39;Tom Preston-Werner&#39;,
+  &#39;dob&#39;: datetime.datetime(1979, 5, 27, 7, 32, tzinfo=&lt;toml.tz.TomlTz object at 0x7fa83096a9a0&gt;)},
+ &#39;database&#39;: {&#39;server&#39;: &#39;192.168.1.1&#39;,
+  &#39;ports&#39;: [8001, 8001, 8002],
+  &#39;connection_max&#39;: 5000,
+  &#39;enabled&#39;: True},
+ &#39;servers&#39;: {&#39;alpha&#39;: {&#39;ip&#39;: &#39;10.0.0.1&#39;, &#39;dc&#39;: &#39;eqdc10&#39;},
+  &#39;beta&#39;: {&#39;ip&#39;: &#39;10.0.0.2&#39;, &#39;dc&#39;: &#39;eqdc10&#39;}},
+ &#39;clients&#39;: {&#39;data&#39;: [[&#39;gamma&#39;, &#39;delta&#39;], [1, 2]],
+  &#39;hosts&#39;: [&#39;alpha&#39;, &#39;omega&#39;]}}</pre>
+
+<p>One big advantage of having a parser available is that typically it will report (relatively) helpfully on what went wrong.  I created a slightly wrong version of the same TOML file, intended to resemble errors human typists might often make.  The error message itself does not, perhaps, provide complete clarity about what went wrong; at least it tells us where to look for it though.</p>
+
+In&nbsp;[52]:
+
+<pre>with open(&#39;data/example-bad.toml&#39;) as fh:
+    try:
+        cfg = toml.load(fh)
+    except Exception as err:
+        print_err(err)
+</pre>
+
+<pre>TomlDecodeError
+invalid literal for int() with base 0: &#39;2] []
+hosts = [   &#34;alpha&#34;&#39; (line 27 column 1 char 433)
+</pre>
+
+<p>Let us print part of the TOML file.</p>
+
+In&nbsp;[53]:
+
+<pre>!cat -n data/example-bad.toml | tail -8
+</pre>
+
+<pre>    26	[clients]
+    27	data = [ [&#34;gamma&#34;, &#34;delta&#34;], [1, 2] []
+    28	
+    29	# Line breaks are OK when inside arrays
+    30	hosts = [
+    31	  &#34;alpha&#34;,
+    32	  &#34;omega&#34;
+    33	]</pre>
+
+<p>With human eyes, we can detect the problem easily enough. Line 27 has some formatting problems, although exactly what was intended is not entirely obvious.  Generally manual remediation is required to reconstruct the original intention.</p>
+
+<p>Just to demonstrate another programming language, reading TOML into R is very similar. Specifically, this also gives us a (nested) native data structure with a single call.</p>
+
+In&nbsp;[54]:
+
+<pre>%%R
+library(RcppTOML)
+parseTOML(&quot;data/example.toml&quot;)
+</pre>
+
+<pre>List of 5
+ $ clients :List of 2
+  ..$ data :List of 2
+  .. ..$ : chr [1:2] &#34;gamma&#34; &#34;delta&#34;
+  .. ..$ : int [1:2] 1 2
+  ..$ hosts: chr [1:2] &#34;alpha&#34; &#34;omega&#34;
+ $ database:List of 4
+  ..$ connection_max: int 5000
+  ..$ enabled       : logi TRUE
+  ..$ ports         : int [1:3] 8001 8001 8002
+  ..$ server        : chr &#34;192.168.1.1&#34;
+ $ owner   :List of 2
+  ..$ dob : POSIXct[1:1], format: &#34;1979-05-27 15:32:00&#34;
+  ..$ name: chr &#34;Tom Preston-Werner&#34;
+ $ servers :List of 2
+  ..$ alpha:List of 2
+  .. ..$ dc: chr &#34;eqdc10&#34;
+  .. ..$ ip: chr &#34;10.0.0.1&#34;
+  ..$ beta :List of 2
+  .. ..$ dc: chr &#34;eqdc10&#34;
+  .. ..$ ip: chr &#34;10.0.0.2&#34;
+ $ title   : chr &#34;TOML Example&#34;
+</pre>
+
+<h3>Yet Another Markup Language</h3>
+
+<p>YAML occupies a similar space as JSON and XML, but with a heavy emphasis on human readability and editability.  Both of those latter had an initial impetus, in part, to be human readable and editable formats, but neither succeeds well in such a goal; yes they are textual, but for both it is easy to make subtle syntax or grammatical mistakes.  YAML comes much closer.</p>
+
+<p>In its basic form, YAML documents are quite readable and present an intuitive view of their structure.  Things can get more complicated with tags and directives, and by the time you get to language-specific schemata, much of the generic readability is diminished.  However, 99% of YAML documents utilize only the very accessible subset that remains simple, yet powerful.  Let us look at an example adapted from the YAML tutorial.</p>
+
+<pre><code>invoice: 34843
+date   : 2001-01-23
+bill-to: &amp;id001
+    given  : Chris
+    family : Dumars
+    address:
+        lines: |
+            458 Walkman Dr.
+            Suite #292
+        city    : Royal Oak
+        state   : MI
+        postal  : 48046
+ship-to: *id001
+product:
+    - sku         : BL394D
+      quantity    : 4
+      description : Basketball
+      price       : 450.00
+    - sku         : BL4438H
+      quantity    : 1
+      description : Super Hoop
+      price       : 2392.00
+tax  : 251.42
+total: 4443.52
+comments:
+    Late afternoon is best.
+    Backup contact is Nancy
+    Billsmer @ 338-4338.</code></pre>
+
+<p>There are a few subtleties in this simple document.  A very large variety of data types are recognized based on syntactic patterns, much as we can spell constants of many types in programming languages, which a parser distinguishes.  Quoting is rarely needed, but is permitted (for example, if a string happens to contain numeric digits only, and you do not wish it to be treated as a number).</p>
+
+<p>The overall structure of this document is a mapping from several names to their values.  In some cases, those values are themselves sequences or mappings, in other cases they are scalars.  Strings may be multiline, with a pleasant subtlety that beginning with a pipe (<code>|</code>) indicates that newlines should be preserved (but other indentation is ignored).  The address lines in the above example show this. In the case of the key <code>comments</code> the string occupies multiple lines, but newlines are not preserved.</p>
+
+<p>A powerful feature is the availability of anchors and references.  These are vaguely inspired by C-family languages that have references and pointers.  The idea is that a fragment of a document may be named (an anchor) and referenced elsewhere.  This avoids repetition but also, more importantly, assures consistency in the contents.  We see this where a person with address is defined in relation to the <code>bill-to</code> but referenced under the key <code>ship-to</code>.</p>
+
+<p>Let us see what the data looks like when read into native Python data structures.</p>
+
+In&nbsp;[55]:
+
+<pre>import yaml
+order = yaml.load(open(&#39;data/example.yaml&#39;))
+order
+</pre>
+
+Out[55]:
+
+<pre>{&#39;invoice&#39;: 34843,
+ &#39;date&#39;: datetime.date(2001, 1, 23),
+ &#39;bill-to&#39;: {&#39;given&#39;: &#39;Chris&#39;,
+  &#39;family&#39;: &#39;Dumars&#39;,
+  &#39;address&#39;: {&#39;lines&#39;: &#39;458 Walkman Dr.\nSuite #292\n&#39;,
+   &#39;city&#39;: &#39;Royal Oak&#39;,
+   &#39;state&#39;: &#39;MI&#39;,
+   &#39;postal&#39;: 48046}},
+ &#39;ship-to&#39;: {&#39;given&#39;: &#39;Chris&#39;,
+  &#39;family&#39;: &#39;Dumars&#39;,
+  &#39;address&#39;: {&#39;lines&#39;: &#39;458 Walkman Dr.\nSuite #292\n&#39;,
+   &#39;city&#39;: &#39;Royal Oak&#39;,
+   &#39;state&#39;: &#39;MI&#39;,
+   &#39;postal&#39;: 48046}},
+ &#39;product&#39;: [{&#39;sku&#39;: &#39;BL394D&#39;,
+   &#39;quantity&#39;: 4,
+   &#39;description&#39;: &#39;Basketball&#39;,
+   &#39;price&#39;: 450.0},
+  {&#39;sku&#39;: &#39;BL4438H&#39;,
+   &#39;quantity&#39;: 1,
+   &#39;description&#39;: &#39;Super Hoop&#39;,
+   &#39;price&#39;: 2392.0}],
+ &#39;tax&#39;: 251.42,
+ &#39;total&#39;: 4443.52,
+ &#39;comments&#39;: &#39;Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338.&#39;}</pre>
+
+<p>As with TOML, dates are handled natively.  The anchor and reference are expanded into references to the same nested dictionary.  Some numbers are parsed as floats, others as ints, using the same spelling rules as most programming languages.  Notice that an initial dash introduces an item of a seqence/list as opposed to a key in a mapping/dictionary. Look back at the YAML version of the invoice to see this.</p>
+
+<p>We can verify that referenced objects are simply references, not full copies.</p>
+
+In&nbsp;[56]:
+
+<pre># Is nested dict same object under different keys?
+order[&#39;ship-to&#39;] is order[&#39;bill-to&#39;]
+</pre>
+
+Out[56]:
+
+<pre>True</pre>
+
+<p>Remember that several different enhancements are used to enable JSON streaming, the most common beeing JSON Lines.  YAML thought of this in its initial design, and inherently builds in specific elements for multiple documents in the same stream, while still allowing each component document to use whatever whitespace that makes it the most readable (obviously, subject to the grammar of YAML, but it is flexible).  For example, here is a single file that contains multiple documents; it could equally be any other Python file-like object with a <code>.read()</code> method though (i.e. including an infinite stream).</p>
+
+<pre><code>%YAML 1.1
+---
+# YAML can contain comments like this
+name: David
+age: 55
+---
+name: Mei
+age: 50     # Including end-of-line
+---
+name: Juana  
+age: 47
+...
+---
+name: Adebayo
+age: 58
+...</code></pre>
+
+<p>The version directive at the start is optional, but is good practice.  Three dashes alone on a line indicate the start of a document.  Starting a new document sufficed to indicate the last one ends.  However, three dots are also available to explitly mark the end of a document.  We might loop through these multiple documents, and process each one in some manner, as in the code below.  In a data science context, we generally expect each document to contain similar structure and "fields" but that is not a constraint of the YAML format itself.</p>
+
+In&nbsp;[57]:
+
+<pre>with open(&#39;data/multidoc.yaml&#39;) as stream:
+    docs = yaml.load_all(stream)
+    print(docs, &#39;\n&#39;)
+    for doc in docs:
+        print(doc)
+</pre>
+
+<pre>&lt;generator object load_all at 0x7fa8308d5e40&gt; 
+
+{&#39;name&#39;: &#39;David&#39;, &#39;age&#39;: 55}
+{&#39;name&#39;: &#39;Mei&#39;, &#39;age&#39;: 50}
+{&#39;name&#39;: &#39;Juana&#39;, &#39;age&#39;: 47}
+{&#39;name&#39;: &#39;Adebayo&#39;, &#39;age&#39;: 58}
+</pre>
+
+<p>As we discussed with TOML, one of the biggest advantages to working with a formally specified format with developed tools—even, or especially, if it is a format often manually edited by humans—is that parsers will hopefully produce meaningful messages about formatting problems without us needing to catch them manually.</p>
+
+In&nbsp;[58]:
+
+<pre>try:
+    yaml.load(open(&#39;data/example-bad.yaml&#39;))
+except Exception as err:
+    print_err(err)
+</pre>
+
+<pre>ScannerError
+mapping values are not allowed here   in &#34;data/example-bad.yaml&#34;, line
+17, column 31
+</pre>
+
+<p>With the error message in hand, we might look at the portion of the document that indicates a problem.  It is not too difficult to identify the problem on line 17.  In this case, the error is intentionally obvious.</p>
+
+In&nbsp;[59]:
+
+<pre>%%bash
+cat -n data/example-bad.yaml | sed &#39;15,19p;d&#39;
+</pre>
+
+<pre>    15	    - sku         : BL394D
+    16	      quantity    : 4
+    17	      description : Basketball: ERROR
+    18	      price       : 450.00
+    19	    - sku         : BL4438H
+</pre>
+
+<p>Similarly, if we try to parse a YAML stream, it will succeed up until the point that it encounters the bad document.  This has to be true, since the grammatically incorrect document in the stream is not even <em>read</em> until the iterator gets to it. We can confirm this by trying to print out each document as it is read.</p>
+
+In&nbsp;[60]:
+
+<pre>try:
+    for doc in yaml.load_all(open(&#39;data/multidoc-bad.yaml&#39;)):
+        print(doc)
+except Exception as err:
+    print_err(err)
+</pre>
+
+<pre>{&#39;name&#39;: &#39;David&#39;, &#39;age&#39;: 55}
+{&#39;name&#39;: &#39;Mei&#39;, &#39;age&#39;: 50}
+ScannerError
+mapping values are not allowed here   in &#34;data/multidoc-bad.yaml&#34;,
+line 10, column 12
+</pre>
+
+<p>We have looked at the most important configuration file formats; let us return to big data.</p>
+

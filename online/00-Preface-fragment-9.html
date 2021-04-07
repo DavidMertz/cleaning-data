@@ -1,0 +1,29 @@
+<h2>Data Hygiene</h2>
+
+<p>Throughout this book, I show you a variety of ways to modify data sets from the original versions you receive.  Sometimes these transformations are between data formats or in-memory representations. At other times we impute, massage, sample, aggregate, or collate data.  Every time some transformation is made on data, we bring in certain assumptions or goals of our own; these may well be—and ideally <em>should</em> be—well motivated by task purpose or numeric and statistical analysis. However, they remain assumptions that could be wrong.</p>
+
+<p>It is crucial to good practice of data science to <em>version</em> data sets as we work with them.  When we draw some conclusion, or even simply when we prepare for the next transformation step, it is important to indicate which version of the data this action is based on.  There are several different ways in which data sets may be versioned.</p>
+
+<p>If a data set is of moderate size, and if the transformations made are not themselves greatly time consuming, versioning within program flow is a good choice.  For example, in Python-like pseudo-code:</p>
+<pre>data1 = read_format(raw_data)
+data2 = transformation_1(data1)
+data3 = transformation_2(data2)
+# ... etc ...
+</pre>
+<p>When you use any version, anywhere else in a large program, it is clear from the variable name (or lookup key, etc.) which version is involved, and problems can be more easily diagnosed.</p>
+
+<p>If a data set is somewhat larger in size—to the point where keeping a number of near-copies in memory is a resource constraint—it is possible instead to track changes simply as metadata on the working data set.  This does not allow simultaneous access to multiple versions in code, but is still very useful for debugging and analysis.  Again, in pseudo-code:</p>
+<pre>data = Annotated(read_format(raw_data))
+inplace_transform_1(data)
+data.version = &quot;Transformed by step 1&quot;
+# ... actions on data ...
+inplace_transform_2(data)
+data.version = &quot;Transformed by step 2&quot;
+# ... etc ...
+</pre>
+<p>At any part of an overall program, you can at least verify the version (or other metadata) associated with the data set.</p>
+
+<p>For transformations that you wish to persist longer than the run of a single program, use of version control systems (VCS) is highly desirable.  Most VCSs allow a concept of a <em>branch</em> where different versions of files can be maintained in parallel.  If available, use of this capability is often desirable.  Even if your data set versions are strictly linear, it is possible to revert to a particular earlier version if necessary.  Using accurate and descriptive commit messages is a great benefit to data versioning.</p>
+
+<p>Most VCSs are intelligent about storing as few bytes as possible to describe changes.  It is often possible for them to calculate a "minimal change set" to describe a transformation rather than simply storing an entirely new near-copy for each version.  Whether or not your VCS does this with the formats you work with, data integrity and data provenance should be a more prominent concern than the potential need to allocate more disk space.  Of late, Git is the most popular VCS; but the advice here can equally be followed using Apache Subversion, Mercurial, Perforce, Microsoft Visual SourceSafe, IBM Rational ClearCase, or any other modern VCS. Indeed, an older system like Concurrent Versions System (CVS) suffices for this purpose.</p>
+

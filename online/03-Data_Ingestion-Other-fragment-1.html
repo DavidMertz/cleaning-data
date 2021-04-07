@@ -1,0 +1,374 @@
+<h2>Web Scraping</h2>
+
+<blockquote><p>Important letters which contain no errors will develop errors in the mail.<br/>–Anonymous</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>HTML tables</li>
+<li>Non-tabular data</li>
+<li>Command-line scraping</li>
+</ul>
+
+<p>A great deal of interesting data lives on web pages, and often, unfortunately, we do not have access to the same data in more structured data formats.  In the best cases, the data we are interested in at least lives within HTML tables inside of a web page; however, even where tables are defined, often the content of the cells has more than only the numeric or categorical values of interest to us.  For example, a given cell might contain commentary on the data point or a footnote providing a source for the information.  At other times, of course, the data we are interested in is not in HTML tables at all, but structured in some other manner across a web page.</p>
+
+<p>In this section, we will first use the R library <strong>rvest</strong> to extract some tabular data, then use <strong>BeautifulSoup</strong> in Python to work with some non-tabular data.  This shifting tool choice is not because one tool or the other is uniquely capable of doing the task we use it for, nor even is one necessarily better than the other at it.  I simply want to provide a glimpse into a couple different tools for performing a similar task.</p>
+
+<p>In the Python world, the framework <strong>Scrapy</strong> is also widely used—it does both more and less than BeautifulSoup. Scrapy can actually pull down web pages, and navigate dynamically amongst them while BeautifulSoup is only interested in the parsing aspect, and it assumes you have used some other tool or library (such as <strong>Requests</strong>) to actually obtain the HTML resource to be parsed.  For what it does, BeautifulSoup is somewhat friendlier and is remarkably well able to handle malformed HTML.  In the real world, what gets called "HTML" is often only loosely conformant to any actual format standards, and hence web browsers, for example, are quite sophisticated (and complicated) in providing reasonable rendering of only vaguely structured tag soups.</p>
+
+<p>At the time of this writing, in 2020, the Covid-19 pandemic is ongoing, and the exact contours of the disease worldwide are changing on a daily basis.  Given this active change, the current situation is too much of a moving target to make a good example (and too politically and ethically laden).  Let us look at some data from a past disease though to illustrate web scraping.  While there are surely other sources for similar data we could locate, and some are most likely  in immediately readable formats, we will collect our data from the Wikipedia article on the 2009 flu pandemic.</p>
+
+<p>A crucial fact about web pages is that they can be and often are modified by their maintainers.  There are times when the Wayback Machine (<a href="https://archive.org/web/">https://archive.org/web/</a>) can be used to find specific historical versions. Data that is available at a given point in time may not continue to be in the future at a given URL.  Or even where a web page maintains the same underlying information, it may change details of its format that would change the functionality of our scripts for processing the page.  On the other hand, many changes represent exactly the updates in data values that are of interest to us, and the dynamicness of a web page is exactly its greatest value.  These are tradeoffs to keep in mind when scraping data from the web.</p>
+
+<h3>HTML Tables</h3>
+
+<p>Wikipedia has a great many virtues, and one of them is its versioning of its pages.  While a default URL for a given topic has a friendly and straightforward spelling that can often even be guessed from the name of a topic, Wikipedia also provides a URL parameter in its query strings that identifies an exact version of the web page that should remain bitwise identical for all time.  There are a few exceptions to this permanence; for example, if an article is deleted altogether it may become inaccessible.  Likewise if a template is part of a renaming, as unfortunately occured during the writing of this book, a "permanent" link can break.  Let us examine the Wikipedia page we will attempt to scrape in this section.</p>
+
+In&nbsp;[3]:
+
+<pre># Same string composed over two lines for layout
+# XXXX substituted for actual ID because of discussed breakage
+url2009 = (&quot;https://en.wikipedia.org/w/index.php?&quot;
+           &quot;title=2009_flu_pandemic&amp;oldid=XXXX&quot;)
+</pre>
+
+<p>The particular part of that previous page that we are interested in is an infobox about halfway down the article.  It looks like this in my browser:</p>
+
+<p><img src="img/Flu2009-infobox.png" alt="2009 Flu Infobox" width="40%"/></p>
+<p><strong>Image: Wikipedia Infobox in Article "2009 Flu Pandemic"</strong></p>
+
+<p>Constructing a script for web scraping inevitably involves a large amount of trial-and-error.  In concept, it might be possible to manually read the underlying HTML before processing it, and correctly identify the positions and types of the element of interest.  In practice, it is always quicker to eyeball the partially filtered or indexed elements, and refine the selection through repetition.  For example, in this first pass, I determined that the "cases by region" table was number 4 on the web page by enumerating through earlier numbers and visually ruling them out.  As rendered by a web browser, it is not always apparent what element is a table; it is also not necessarily the case that an elements being rendered visually above another actually occurs earlier in the underlying HTML.</p>
+
+<p>This first pass also already performs a little bit of cleanup in value names.  Through experimentation, I determined that some region names contain an HTML &lt;br/&gt; which is stripped in the below code, leaving no space between words.  In order to address that, I replace the HTML break with a space, then need to reconstruct an HTML object from the string and select the table again.</p>
+<pre>page &lt;- read_html(url2009) 
+table &lt;- page %&gt;% 
+    html_nodes(&quot;table&quot;) %&gt;%
+    .[[4]] %&gt;%
+    str_replace_all(&quot;&lt;br&gt;&quot;, &quot; &quot;) %&gt;%
+    minimal_html() %&gt;%
+    html_node(&quot;table&quot;) %&gt;%
+    html_table(fill = TRUE) 
+head(table, 3)
+</pre>
+
+<p>This code produced the following (before the template change issue):</p>
+
+<pre><code>   2009 flu pandemic data 2009 flu pandemic data 2009 flu pandemic data
+1                    Area       Confirmed deaths                   &lt;NA&gt;
+2       Worldwide (total)                 14,286                   &lt;NA&gt;
+3 European Union and EFTA                  2,290                   &lt;NA&gt;</code></pre>
+
+<p>Although the first pass still has problems, all the data is basically present, and we can clean it up without needing to query the source further.  Because of the nested tables, the same header is incorrectly deduced for each column.  The more accurate headers are relegated to the first row.  Moreover, an extraneous column that contains footnotes was created (it has content in some rows below those shown by <code>head()</code>).  Because of the commas in numbers over a thousand, integers were not inferred.  Let us convert the data.frame to a tibble</p>
+
+<pre>data &lt;- as_tibble(table, 
+        .name_repair = ~ c(&quot;Region&quot;, &quot;Deaths&quot;, &quot;drop&quot;)) %&gt;%
+    select(-drop) %&gt;%
+    slice(2:12) %&gt;%
+    mutate(Deaths = as.integer(gsub(&quot;,&quot;, &quot;&quot;, Deaths)),
+           Region = as.factor(Region))
+data
+</pre>
+
+<p>And this might give us a helpful table like:</p>
+
+<pre><code># A tibble: 11 x 2
+   Region                                    Deaths
+   &lt;fct&gt;                                      &lt;int&gt;
+ 1 Worldwide (total)                          14286
+ 2 European Union and EFTA                     2290
+ 3 Other European countries and Central Asia    457
+ 4 Mediterranean and Middle East               1450
+ 5 Africa                                       116
+ 6 North America                               3642
+ 7 Central America and Caribbean                237
+ 8 South America                               3190
+ 9 Northeast Asia and South Asia               2294
+10 Southeast Asia                               393
+11 Australia and Pacific                        217</code></pre>
+
+<p>Obviously this is a very small example that could easily be typed in manually.  The general techniques shown might be applied to a much larger table.  More significantly, they might also be used to scrape a table on a web page that is updated frequently.  2009 is strictly historical, but other data is updated every day, or even every minute, and a few lines like the ones shown could pull down current data each time it needs to be processed.</p>
+
+<h3>Non-Tabular Data</h3>
+
+<p>For our processing of a non-tabular source, we will use Wikipedia as well.  Again, a topic that is of wide interest and not prone to deletion is chosen.  Likewise, a specific historical version is indicated in the URL, just in case the page changes its structure by the time you read this.  In a slightly self-referential way, we will look at the article that lists HTTP status codes in a term/definition layout.  A portion of that page renders in my browser like this:</p>
+
+<p><img src="img/HTTP-status-codes.png" alt="HTTP status codes" width="50%"/></p>
+<p><strong>Image: HTTP Status Codes, Wikipedia Definition List</strong></p>
+
+<p>Numerous other codes are listed in the articles that are not in the screenshot.  Moreover, there are section divisions and other descriptive elements or images throughout the page.  Fortunately, Wikipedia tends to be very regular and predictable in its use of markup.  The URL we will examine is:</p>
+
+In&nbsp;[4]:
+
+<pre>url_http = (&quot;https://en.wikipedia.org/w/index.php?&quot;
+            &quot;title=List_of_HTTP_status_codes&amp;oldid=947767948&quot;)
+</pre>
+
+<p>The first thing we need to do is actually retrieve the HTML content.  The Python standard library module <code>urllib</code> is perfectly able to do this task.  However, even its <a href="https://docs.python.org/3/library/urllib.request.html#module-urllib.request">official documentation</a> recommends using the third-party package Requests for most purposes.  There is nothing you <em>cannot</em> do with <code>urllib</code>, but often the API is more difficult to use, and is unnecessarily complicated for historical/legacy reasons. For simple things, like what is shown in this book, it makes little difference; for more complicated tasks, getting in the habit of using Requests is a good idea.  Let us open a page and check the status code returned.</p>
+
+In&nbsp;[5]:
+
+<pre>import requests
+resp = requests.get(url_http)
+resp.status_code
+</pre>
+
+Out[5]:
+
+<pre>200</pre>
+
+<p>The raw HTML we retrieved is not especially easy to work with.  Even apart from the fact it is compacted to remove extra whitespace, the general structure is a "tag soup" with various things nested in various places, and in which basic string methods or regular expressions do not help us very much in identifying the parts we are interested in.  For example, here is a short segment from somewhere in the middle.</p>
+
+In&nbsp;[6]:
+
+<pre>pprint(resp.content[43400:44000], width=55)
+</pre>
+
+<pre>(b&#39;e_ref-44&#34; class=&#34;reference&#34;&gt;&lt;a href=&#34;#cite_note-&#39;
+ b&#39;44&#34;&gt;&amp;#91;43&amp;#93;&lt;/a&gt;&lt;/sup&gt;&lt;/dd&gt;\n&lt;dt&gt;&lt;span class=&#39;
+ b&#39;&#34;anchor&#34; id=&#34;412&#34;&gt;&lt;/span&gt;412 Precondition Failed&#39;
+ b&#39; (&lt;a class=&#34;external mw-magiclink-rfc&#34; rel=&#34;nofo&#39;
+ b&#39;llow&#34; href=&#34;https://tools.ietf.org/html/rfc7232&#34;&#39;
+ b&#39;&gt;RFC 7232&lt;/a&gt;)&lt;/dt&gt;\n&lt;dd&gt;The server does not meet&#39;
+ b&#39; one of the preconditions that the requester put&#39;
+ b&#39; on the request header fields.&lt;sup id=&#34;cite_ref-&#39;
+ b&#39;45&#34; class=&#34;reference&#34;&gt;&lt;a href=&#34;#cite_note-45&#34;&gt;&amp;#&#39;
+ b&#39;91;44&amp;#93;&lt;/a&gt;&lt;/sup&gt;&lt;sup id=&#34;cite_ref-46&#34; class=&#39;
+ b&#39;&#34;reference&#34;&gt;&lt;a href=&#34;#cite_note-46&#34;&gt;&amp;#91;45&amp;#93;&#39;
+ b&#39;&lt;/a&gt;&lt;/sup&gt;&lt;/dd&gt;\n&lt;dt&gt;&lt;span class=&#34;anchor&#34; id=&#34;413&#39;
+ b&#39;&#34;&gt;&lt;/span&gt;413 Payload Too&#39;)
+</pre>
+
+<p>What we would like is to make the tag soup beautiful instead.  The steps in doing so are first creating a "soup" object from the raw HTML, then using methods of that soup to pick out the elements we care about for our data set. As with the R and rvest version—as indeed, with any library you decide to use—finding the right data in the web page will involve trial-and-error.</p>
+
+In&nbsp;[7]:
+
+<pre>from bs4 import BeautifulSoup
+soup = BeautifulSoup(resp.content)
+</pre>
+
+<p>As a start at our examination, we noticed that the status codes themselves are each contained within an HTML &lt;dt&gt; element.  Below we display the first and last few of the elements identified by this tag.  Everything so identified is, in fact, a status code, but I only know that from manual inspection of all of them (fortunately, eyeballing fewer than 100 items is not difficult; doing so with a million would be infeasible).  However, if we look back at the original web page itself, we will notice that two AWS custom codes at the end are not captured because the page formatting is inconsistent for those.  In this section, we will ignore those, having determined they are not general purpose anyway.</p>
+
+In&nbsp;[8]:
+
+<pre>codes = soup.find_all(&#39;dt&#39;)
+for code in codes[:5] + codes[-5:]:
+    print(code.text)
+</pre>
+
+<pre>100 Continue
+101 Switching Protocols
+102 Processing (WebDAV; RFC 2518)
+103 Early Hints (RFC 8297)
+200 OK
+524 A Timeout Occurred
+525 SSL Handshake Failed
+526 Invalid SSL Certificate
+527 Railgun Error
+530
+</pre>
+
+<p>It would be nice if each &lt;dt&gt; were matched with a corresponding &lt;dd&gt;.  If it were, we could just read all the &lt;dd&gt; definitions and zip them together with the terms.   Real-world HTML is messy.  It turns out—and I discovered this while writing, not by planning the example—that there are sometimes more than one (and potentially sometimes zero) &lt;dd&gt; elements following each &lt;dt&gt;.  Our goal then will be to collect all of the &lt;dd&gt; elements that follow a &lt;dt&gt; until other tags occur.</p>
+
+<p>In the BeautifulSoup API, the empty space between elements is a node of plain text that contains exactly the characters (including whitespace) inside that span.  It is tempting to use the API <code>node.find_next_siblings()</code> in this task.  We <em>could</em> succeed doing this, but this method will fetch too much, including all subsequent &lt;dt&gt; elements after the current one.  Instead, we can use the property <code>.next_sibling</code> to get each one, and stop when needed.</p>
+
+In&nbsp;[9]:
+
+<pre>def find_dds_after(node):
+    dds = []
+    sib = node.next_sibling
+    while True:     # Loop until a break
+        # Last sibling within page section
+        if sib is None:
+            break
+        # Text nodes have no element name
+        elif not sib.name: 
+            sib = sib.next_sibling
+            continue
+        # A definition node
+        if sib.name == &#39;dd&#39;:
+            dds.append(sib)
+            sib = sib.next_sibling
+        # Finished &lt;dd&gt; the definition nodes
+        else:
+            break
+    return dds
+</pre>
+
+<p>The custom function I wrote above is straightforward, but special to this purpose.  Perhaps it is extensible to similar definition lists one finds in other HTML documents.  BeautifulSoup provides numerous useful APIs, but they are building blocks for constructing custom extractors rather than foreseeing every possible structure in an HTML document. To understand it, let us look at a couple of the status codes.</p>
+
+In&nbsp;[10]:
+
+<pre>for code in codes[23:26]:
+    print(code.text)
+    for dd in find_dds_after(code):
+        print(&quot;  &quot;, dd.text[:40], &quot;...&quot;)    
+</pre>
+
+<pre>400 Bad Request
+   The server cannot or will not process th ...
+401 Unauthorized (RFC 7235)
+   Similar to 403 Forbidden, but specifical ...
+   Note: Some sites incorrectly issue HTTP  ...
+402 Payment Required
+   Reserved for future use. The original in ...
+</pre>
+
+<p>The HTTP 401 response contains two separate definition blocks. Let us apply the function across all the HTTP code numbers.  What is returned is a list of definition blocks; for our purpose we will join the text of each of these with a newline.  In fact, we construct a data frame with all the information of interest to us in the next cells.</p>
+
+In&nbsp;[11]:
+
+<pre>data = []
+for code in codes:
+    # All codes are 3 character numbers
+    number = code.text[:3]
+    # parenthetical is not part of status
+    text, note = code.text[4:], &quot;&quot;
+    if &quot; (&quot; in text:
+        text, note = text.split(&quot; (&quot;)
+        note = note.rstrip(&quot;)&quot;)
+    # Compose description from list of strings
+    description = &quot;\n&quot;.join(t.text for t in find_dds_after(code))
+    data.append([int(number), text, note, description])
+</pre>
+
+<p>From the Python list of lists, we can create a Pandas DataFrame for further work on the data set.</p>
+
+In&nbsp;[12]:
+
+<pre>(pd.DataFrame(data, 
+              columns=[&quot;Code&quot;, &quot;Text&quot;, &quot;Note&quot;, &quot;Description&quot;])
+    .set_index(&#39;Code&#39;)
+    .sort_index()
+    .head(8))
+</pre>
+
+Out[12]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Text</th>
+      <th>Note</th>
+      <th>Description</th>
+    </tr>
+    <tr>
+      <th>Code</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>100</th>
+      <td>Continue</td>
+      <td></td>
+      <td>The server has received the request headers an...</td>
+    </tr>
+    <tr>
+      <th>101</th>
+      <td>Switching Protocols</td>
+      <td></td>
+      <td>The requester has asked the server to switch p...</td>
+    </tr>
+    <tr>
+      <th>102</th>
+      <td>Processing</td>
+      <td>WebDAV; RFC 2518</td>
+      <td>A WebDAV request may contain many sub-requests...</td>
+    </tr>
+    <tr>
+      <th>103</th>
+      <td>Checkpoint</td>
+      <td></td>
+      <td>Used in the resumable requests proposal to res...</td>
+    </tr>
+    <tr>
+      <th>103</th>
+      <td>Early Hints</td>
+      <td>RFC 8297</td>
+      <td>Used to return some response headers before fi...</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>OK</td>
+      <td></td>
+      <td>Standard response for successful HTTP requests...</td>
+    </tr>
+    <tr>
+      <th>201</th>
+      <td>Created</td>
+      <td></td>
+      <td>The request has been fulfilled, resulting in t...</td>
+    </tr>
+    <tr>
+      <th>202</th>
+      <td>Accepted</td>
+      <td></td>
+      <td>The request has been accepted for processing, ...</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Clearly, the two examples this book walked through in some details are not general to all the web pages you may wish to scrape data from.  Organization into tables and into definition lists are certainly two common uses of HTML to represent data, but many other conventions might be used.  Particular domain specific—or likely page specific—<code>class</code> and <code>id</code> attributes on elements is also a common way to mark the structural role of different data elements.  Libraries like rvest, BeautifulSoup, and scrapy all make identification and extraction of HTML by element attributes straightforward as well.  Simply be prepared to try many variations on your web scraping code before you get it right.  Generally, your iteration will be a narrowing process; each stage <em>needs to</em>include the information desired, it becomes a process of removing the parts you do not want through refinement.</p>
+
+<h3>Command-Line Scraping</h3>
+
+<p>Another approach that I have often used for web scraping is to use the command-line web browsers <code>lynx</code> and <code>links</code>. Install either or both with your system package manager. These tools can dump HTML contents as text which is, in turn, relatively easy to parse if the format is simple.  There are many times when just looking for patterns of intentation, vertical space, searching for particular keywords, or similar text processing, will get the data you need more quickly than the trial-and-error of parsing libraries like rvest or BeautifulSoup.  Of course, there is always a certain amount of eyeballing and retrying commands.  For people who are well versed in text processing tools, this approach is worth considering.</p>
+
+<p>The two similar text-mode web browsers both share a <code>-dump</code> switch that outputs non-interactive text to STDOUT.  Both of them have a variety of other switches that can tweak the rendering of the text in a variety of ways.  The output from these two tools is similar, but the rest of your scripting will need to pay attention to the minor differences.  Each of these browsers will do a very good job of dumping 90% of web pages as text that is easy to process.  Of the problem 10% (a hand waving percentage, not a real measure), often one or the other tool will produce something reasonable to parse.  In certain cases, one of these browsers may produce useful results and the other will not.  Fortunately, it is easy simply to try both for a given task or site.</p>
+
+<p>Let us look at the output from each tool against a portion of the HTTP response code page.  Obviously, I experimented to find the exact line ranges of output that would correspond.  You can see that only incidental formatting differences exist in this friendly HTML page. First with <code>lynx</code>:</p>
+
+In&nbsp;[13]:
+
+<pre>%%bash
+base=&#39;https://en.wikipedia.org/w/index.php?title=&#39;
+url=&quot;$base&quot;&#39;List_of_HTTP_status_codes&amp;oldid=947767948&#39;
+lynx -dump $url | sed -n &#39;397,406p&#39;
+</pre>
+
+<pre>          requester put on the request header fields.^[170][44]^[171][45]
+
+413 Payload Too Large ([172]RFC 7231)
+          The request is larger than the server is willing or able to
+          process. Previously called &#34;Request Entity Too Large&#34;.^[173][46]
+
+414 URI Too Long ([174]RFC 7231)
+          The [175]URI provided was too long for the server to process.
+          Often the result of too much data being encoded as a
+          query-string of a GET request, in which case it should be
+</pre>
+
+<p>And the same part of the page again, but this time with <code>links</code>:</p>
+
+In&nbsp;[14]:
+
+<pre>%%bash
+base=&#39;https://en.wikipedia.org/w/index.php?title=&#39;
+url=&quot;$base&quot;&#39;List_of_HTTP_status_codes&amp;oldid=947767948&#39;
+links -dump $url | sed -n &#39;377,385p&#39;
+</pre>
+
+<pre>           requester put on the request header fields.^[44]^[45]
+
+413 Payload Too Large (RFC 7231)
+           The request is larger than the server is willing or able to
+           process. Previously called &#34;Request Entity Too Large&#34;.^[46]
+
+414 URI Too Long (RFC 7231)
+           The URI provided was too long for the server to process. Often the
+           result of too much data being encoded as a query-string of a GET
+</pre>
+
+<p>The only differences here are one space difference in indentation of the definition element and some difference in the formatting of footnote links in the text.  In either case, it would be easy enough to define some rules for the patterns of terms and their definitions.  Something like this:</p>
+<ul>
+<li>Look for a line that starts with 3 spaces followed by a 3 digit number;</li>
+<li>Accumulate all non-blank lines following that, stop at blank line;</li>
+<li>Strip the footnote/link markers from the texts;</li>
+<li>Split the code number and text in the same manner as in the previous example.</li>
+</ul>
+
+<p>Let us wave goodbye to the Scylla of HTML, as we pass by, and fall into the Charybdis of PDF.</p>
+

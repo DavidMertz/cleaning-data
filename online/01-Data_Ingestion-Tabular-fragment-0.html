@@ -1,0 +1,36 @@
+<h1>Data Ingestion &#8211; Tabular Formats</h1>
+
+<blockquote><p>Tidy datasets are all alike, but every messy dataset is messy in its own way.<br/>
+–Hadley Wickham (cf. Leo Tolstoy)</p>
+</blockquote>
+
+<p>A great deal of data both does and should live in tabular formats; to put it flatly, this means formats that have rows and columns.  In a theoretical sense, it is possible to represent <em>every</em> collection of <em>structured data</em> in terms of multiple "flat" or "tabular" collections if we also have a concept of <em>relations</em>.  Relational database management systems (RDBMS) have had a great deal of success since 1970, and a very large part of all the world's data lives in RDBMS's.  Another large share lives in formats that are not relational as such, but that are nonetheless tabular, wherein relationships may be <em>imputed</em> in an ad hoc, but uncumbersome, way.</p>
+
+<p>As the Preface mentioned, the data ingestion chapters will concern themselves chiefly with structural or mechanical problems that make data dirty.  Later in the book we will focus more on content or numerical issues in data.</p>
+
+<p>This chapter discusses tabular formats including CSV, spreadsheets, SQL databases, and scientific array storage formats.  The last sections look at some general concepts around data frames, which will typically be how data scientists manipulate tabular data. Much of this chapter is concerned with the actual mechanics of ingesting and working with a variety of data formats, using several different tools and programming languages. The Preface discusses why I wish to remain language agnostic—or multilingual—in my choices.  Where each format is prone to particular kinds of data integrity problems, special attention is drawn to that.  Actually <em>remediating</em> those characteristic problems is largely left until later chapters; detecting them is the focus of our attention here.</p>
+
+<p>As <em>The Hitchhiker's Guide to the Galaxy</em> is humorously inscribed: "Don't Panic!" We will explain in much more detail the concepts mentioned here.</p>
+
+<hr>
+<p>We run the setup code that will be standard throughout this book.  As the Preface mentions, each chapter can be run in full, assuming available configuration files have been utilized.  The prompts you see throughout this book, such as <code>In [1]:</code> and <code>Out[4]</code> are those used by Jupyter notebooks.  Although it is not usually best practice in Python to use <code>import *</code>, we do so here to bring in many names without a long block of imports.</p>
+
+In&nbsp;[1]:
+
+<pre>from src.setup import *
+</pre>
+
+In&nbsp;[2]:
+
+<pre>%load_ext rpy2.ipython
+</pre>
+
+In&nbsp;[3]:
+
+<pre>%%capture --no-stdout err
+%%R
+library(tidyverse)
+</pre>
+
+<p>With our various Python and R libraries now available, let us utilize them to start cleaning data.</p>
+

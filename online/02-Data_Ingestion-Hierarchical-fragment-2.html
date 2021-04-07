@@ -1,0 +1,400 @@
+<h2>XML</h2>
+
+<blockquote><p>XML is like violence—if it doesn’t solve your problems, you are 
+not using enough of it.<br/>–Anonymous</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Defining eXtensible Markup Language</li>
+<li>Dialects and schemata</li>
+<li>Attributes and elements</li>
+<li>Dealing with deep and ragged nesting</li>
+</ul>
+
+<p>The almost mandatory epigraph accompanying this section, and extending Ludwig von Rochau's notion of <em>Realpolitik</em>, is, of course, underlyingly deplorable, albeit presumably meant ironically.  I take violence always to be unacceptable, and XML only mostly so.  Both remain far too common in our world.  This corrective paraphrase only partially fixes the concern: "XML is like violence: useful only in specific situations, and totally unacceptable everywhere else."</p>
+
+<p>XML (eXtensible Markup Language) is a complex format that might appear simple on its surface.  A large number of books longer than this one have been written to discuss just one or two tools or technologies associated wtih XML.  In particular, XML is not really one format so much as it is a meta-format with many dialects. Syntactically, XML is a relatively simple format that defines elements with angle bracketed tags (less-than and greater-than signs), allows attributes within tags, and has a few other syntactic forms for special entities and directives. The user records shortly below provide a minimal example. As a rough approximation, XML is a generalization of HTML; or more accurately, HTML is a dialect of XML (to be pedantic, however, recent versions of HTML are not precisely XML dialects in some technical details).</p>
+
+<p>An XML dialect is usually defined by a schema which specifies exactly which tags and attributes are permitted, and the manners in which they may nest inside one another. A schema may also define the data type interpretation of particular fields. Hundreds of such dialects are widely used; for example all modern word processors and publication systems use an XML dialect to define their documents (with a compression layer wrapped around the underlying XML). Many other non-document formats use XML as well, including, for example, scientific data formats.</p>
+
+<p>Several different schema languages can be used to define particular XML dialects. All of them are outside the scope of this book.  However, as a general procedure, validating an XML document prior to further processing it is almost always a good idea, if a schema is available.  This is closely analogous to the discussion in the prior section about using JSON Schema, but different tools and libraries will be used.  Probably the most commonly used means of defining an XML schema is a Document Type Definition (DTD). More modern alternatives are XML Schema and RELAX NG.  Notice that while XML Schema and RELAX NG allow declaration and validation of data types, I am not aware of any widely used tool or library that uses those type declarations when converting XML into native data structures.  Validation may assure you that a given data value, e.g., "looks like an integer," but you will still need to cast it as such within your code when you want to use it that way.</p>
+
+<h3>User Records</h3>
+
+<p>As a small example, I will formulate one of the user records discussed in the JSON section as an XML document.  I do not here create or specify a schema, but in principle it would be possible to have one that defined all the constraints of a valid document. As in JSON, whitespace is not (usually) significant, but can aid readability.</p>
+<pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;users&gt;
+  &lt;user&gt;
+    &lt;name&gt;David Mertz&lt;/name&gt;
+    &lt;password&gt;badpassword&lt;/password&gt;
+    &lt;details&gt;
+      &lt;profession employer=&quot;KDM&quot; duration=&quot;26&quot; units=&quot;months&quot;&gt;
+      Data Scientist&lt;/profession&gt;
+      &lt;telephone&gt;+1 323 863 5571&lt;/telephone&gt;
+    &lt;/details&gt;
+    &lt;lucky-numbers&gt;
+      &lt;item&gt;12&lt;/item&gt;
+      &lt;item&gt;42&lt;/item&gt;
+      &lt;item&gt;55&lt;/item&gt;
+      &lt;item&gt;87&lt;/item&gt;
+    &lt;/lucky-numbers&gt;
+  &lt;/user&gt;
+  &lt;user&gt; ... &lt;/user&gt;
+&lt;/users&gt;
+</pre>
+
+<p>In XML, we have a somewhat underdetermined decision whether to put a given datum within an element body or within an attribute. The example shows both.</p>
+
+<p>For this section, I will use the Python standard library XML library <code>ElementTree</code>.  Other APIs exist, even within the Python standard library, and various other programming languages have a variety of libraries and APIs available for working with XML. ElementTree makes a reasonable compromise between feeling like Python and feeling like XML.  However, if you want to work in a <em>more Pythonic</em> style with XML trees, the <strong>lxml</strong> library comes with an API called <code>lxml.objectify</code>.</p>
+
+<p>The <code>lxml.objectify</code> API is, in turn,  based on much earlier work by my colleague Uche Ogbuji on Amara bindery, and by me even earlier on gnosis.xml.objectify.  Neither of those old projects are currently maintained, but xml.objectify is very similar and intuitive to work with.  In general lxml is a fast and well tested XML library, built on <strong>libxml2</strong> and <strong>libxslt</strong>, that provides both the objectify interface and an enhanced and faster version of ElementTree.</p>
+
+<p>The two styles of data representation within an XML document is something you need to keep in mind.  There is no fundamental difference to us, as data scientists, whether data lives in an XML attribute or is the body of an element (tag).  To clarify, a <em>tag</em> is the actual word inside angle brackets (e.g. <code>&lt;item&gt;</code>), while an <em>element</em> is everything occuring between an opening tag and corresponding closing tag (e.g. <code>&lt;item&gt;55&lt;/item&gt;</code>). Both elements and attributes can equally be useful for us.  However, in most APIs, they are accessed differently. Let us show both in a code example.</p>
+
+In&nbsp;[42]:
+
+<pre>import xml.etree.ElementTree as ET
+tree = ET.parse(&#39;data/users.xml&#39;)
+
+# Let us first find the attributes and text of a profession
+prof = tree.find(&#39;user&#39;).find(&#39;details&#39;).find(&#39;profession&#39;)
+print(&quot;Body (title):&quot;, prof.text.strip())
+print(&quot;Attributes:  &quot;, prof.attrib)
+</pre>
+
+<pre>Body (title): Data Scientist
+Attributes:   {&#39;employer&#39;: &#39;KDM&#39;, &#39;duration&#39;: &#39;26&#39;, &#39;units&#39;: &#39;months&#39;}
+</pre>
+
+<p>Within attributes we have a perfectly regular native Python dictionary that we can extract field values from.  Notice that all keys and values are simply strings.  If we wished, for example, to treat "duration" as an integer, we could cast it within our code.  As well, we often wish to loop through elements at the same level of the document hierarchy to treat them similarly.  As we saw with JSON, elements might be ragged, and contain different children, even if they share the same parent tag.</p>
+
+In&nbsp;[43]:
+
+<pre>items = tree.find(&#39;user&#39;).find(&#39;lucky-numbers&#39;).findall(&#39;item&#39;)
+lucky_numbers = [int(item.text) for item in items]
+lucky_numbers
+</pre>
+
+Out[43]:
+
+<pre>[12, 42, 55, 87]</pre>
+
+<p>Nested or recursive traversal, for example by calling <code>.findall()</code> at various levels of the hierarchy, is a common approach to walking an XML document. XML documents can be very large, and for those an incremental approach is available in <code>ElementTree</code> and other libraries. In the next section, a slightly more fleshed out example, we will process the same geographic data as we did in the JSON section.</p>
+
+<h3>Keyhole Markup Language</h3>
+
+<p>KML (Keyhole Markup Language) is an XML format that is generally functionally equivalent to Shapfiles or GeoJSON.  As with those other formats, more specialized GIS (Geographic Information Systems) tools will do more than we show in this subsection.  We will need to do a little bit of magic to look for tags within the KML namespace that defines the tags within this document.  We can see that some schema and namespace information is defined at the top of the file before we get the the real "data" of the file (the "Placemark" elements).</p>
+
+<pre>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;kml xmlns=&quot;http://www.opengis.net/kml/2.2&quot;&gt;
+&lt;Document&gt;
+  &lt;Folder&gt;
+    &lt;name&gt;gz_2010_us_050_00_20m&lt;/name&gt;
+    &lt;Schema name=&quot;gz_2010_us_050_00_20m&quot; id=&quot;gz_2010_us_050_00_20m&quot;&gt;
+      &lt;SimpleField name=&quot;Name&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;Description&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;GEO_ID&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;STATE&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;COUNTY&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;NAME&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;LSAD&quot; type=&quot;string&quot;&gt;&lt;/SimpleField&gt;
+      &lt;SimpleField name=&quot;CENSUSAREA&quot; type=&quot;float&quot;&gt;&lt;/SimpleField&gt;
+    &lt;/Schema&gt;
+    &lt;Placemark&gt;
+      &lt;name&gt;Autauga&lt;/name&gt;
+      &lt;Style&gt;
+        &lt;LineStyle&gt;&lt;color&gt;ff0000ff&lt;/color&gt;&lt;/LineStyle&gt;  
+        &lt;PolyStyle&gt;&lt;fill&gt;0&lt;/fill&gt;&lt;/PolyStyle&gt;
+      &lt;/Style&gt;
+      &lt;ExtendedData&gt;
+        &lt;SchemaData schemaUrl=&quot;#gz_2010_us_050_00_20m&quot;&gt;
+          &lt;SimpleData name=&quot;Name&quot;&gt;Autauga&lt;/SimpleData&gt;
+          &lt;SimpleData name=&quot;GEO_ID&quot;&gt;0500000US01001&lt;/SimpleData&gt;
+          &lt;SimpleData name=&quot;STATE&quot;&gt;01&lt;/SimpleData&gt;
+
+... more content, eventual closing tags ...
+</pre>
+
+<p>An XML file can contain many namespaces that different tags live within.  So ElementTree allows us to define a dictionary mapping short names to namespace URLs to allow more convenient access.  We drill down a few levels, where just one parent node occurs, to find the "Folder" that contains the "Placemark" elements that we really care about.  These were called "features" in GeoJSON.</p>
+
+In&nbsp;[44]:
+
+<pre>ns = {&#39;kml&#39;: &quot;http://www.opengis.net/kml/2.2&quot;}
+document = ET.parse(&#39;data/gz_2010_us_050_00_20m.kml&#39;)
+
+root = document.getroot()
+kml_doc = root.find(&#39;kml:Document&#39;, ns)
+folder = kml_doc.find(&#39;kml:Folder&#39;, ns)
+
+# Make sure we have the same number of counties as with GeoJSON
+placemarks = folder.findall(&#39;kml:Placemark&#39;, ns)
+print(&quot;Count of placemarks:&quot;, len(placemarks))
+# Show one Placemark element object
+placemarks[0]
+</pre>
+
+<pre>Count of placemarks: 3221
+</pre>
+
+Out[44]:
+
+<pre>&lt;Element &#39;{http://www.opengis.net/kml/2.2}Placemark&#39; at 0x7fa838795a90&gt;</pre>
+
+<p>Pulling out the somewhat obscurely nested data is a bit more work than is ideal.  Let us look at what we want from the first county child node.</p>
+
+In&nbsp;[45]:
+
+<pre># The name of the county is comparatively straightforward
+print(&quot;County name:&quot;, placemarks[0].find(&#39;kml:name&#39;, ns).text)
+
+# Other county info is only distinguished by attribute
+sdata = (placemarks[0].find(&#39;kml:ExtendedData&#39;, ns)
+                      .find(&#39;kml:SchemaData&#39;, ns)
+                      .findall(&#39;kml:SimpleData&#39;, ns))
+
+# We are going to want GEO_ID, STATE and CENSUSAREA
+for record in sdata:
+    print(record.attrib, record.text)
+</pre>
+
+<pre>County name: Autauga
+{&#39;name&#39;: &#39;Name&#39;} Autauga
+{&#39;name&#39;: &#39;GEO_ID&#39;} 0500000US01001
+{&#39;name&#39;: &#39;STATE&#39;} 01
+{&#39;name&#39;: &#39;COUNTY&#39;} 001
+{&#39;name&#39;: &#39;LSAD&#39;} County
+{&#39;name&#39;: &#39;CENSUSAREA&#39;} 594.436000000000035
+</pre>
+
+<p>The actual name of the county is redundantly encoded in two places. Our below function, <code>kml_county_summary()</code>, should check for data integrity (i.e. consistent values). Now we need to drill into a slightly different part of the hierarchy to locate the polygon.</p>
+
+In&nbsp;[46]:
+
+<pre>coords = (placemarks[0].find(&#39;kml:Polygon&#39;, ns)
+                       .find(&#39;kml:outerBoundaryIs&#39;, ns)
+                       .find(&#39;kml:LinearRing&#39;, ns)
+                       .find(&#39;kml:coordinates&#39;, ns))
+pprint(coords.text)
+</pre>
+
+<pre>(&#39;-86.497916734108713,32.346347937379285,123.940341341309249 &#39;
+ &#39;-86.719045580223096,32.404719907202413,124.507383406162262 &#39;
+ &#39;-86.816062031841554,32.342711234558017,124.433184524998069 &#39;
+ &#39;-86.891734835750142,32.50487314981855,125.151479452848434 &#39;
+ &#39;-86.918751525796665,32.666059588245083,125.785741473548114 &#39;
+ &#39;-86.714541775531544,32.66362459160964,125.451970156282187 &#39;
+ &#39;-86.715371359148733,32.707584324141543,125.614226697944105 &#39;
+ &#39;-86.414261392701192,32.709278995622782,125.144079957157373 &#39;
+ &#39;-86.41231357529395,32.411845326016262,124.046804890967906 &#39;
+ &#39;-86.497916734108713,32.346347937379285,123.940341341309249&#39;)
+</pre>
+
+<p>If we consult the KML documentation, we can determine that within KML, within a "LinearRing" elements, the coordinates (polygon) take the form of <code>lon,lat[,alt]</code> structures separated by spaces.  For our task of finding the northernmost, southernmost, easternmost, and westernmost points—as we did in the GeoJSON case, the altitude will not interest us.  However, we <em>do</em> need to parse the structured raw text to get the actual boundary.  We will do that with the function <code>kml_extremes()</code>.  Since most of the actual logic is the same as in the GeoJSON version in the prior section, <code>kml_extremes()</code> can merely massage the data format slightly before calling the earlier function.</p>
+
+In&nbsp;[47]:
+
+<pre>def kml_extremes(coordinates):
+    &quot;Pass in a KML coordinates ElementTree object&quot;
+    text_points = coordinates.text.split()
+    points = [p.split(&#39;,&#39;) for p in text_points]
+    points = [[float(p[0]), float(p[1])] for p in points]
+    # We pass a list-of-list-of-lists here
+    return extremes([points])
+
+kml_extremes(coords)
+</pre>
+
+Out[47]:
+
+<pre>(32.70927899562278, 32.34271123455802, -86.41231357529395, -86.91875152579667)</pre>
+
+<p>Next we would like a function to produce a DataFrame from the KML data.  It will be similar to that for the GeoJSON, but digging out the data is moderately different (and generally more cumbersome).</p>
+
+In&nbsp;[48]:
+
+<pre>def kml_county_summary(placemarks, ns=ns):
+    geo_id = []
+    state, county_name, area = [], [], []
+    north, south, east, west = [], [], [], []
+
+for placemark in placemarks:
+        # Get county name here and below to assure consistency
+        name = placemark.find(&#39;kml:name&#39;, ns).text
+        
+        # Other county info is distinguished by XML attribute
+        sdata = (placemark.find(&#39;kml:ExtendedData&#39;, ns)
+                          .find(&#39;kml:SchemaData&#39;, ns)
+                          .findall(&#39;kml:SimpleData&#39;, ns))
+        # We want Name, GEO_ID, STATE and CENSUSAREA
+        for record in sdata:
+            rectype = record.attrib[&#39;name&#39;]  # XML attrib
+            if rectype == &#39;Name&#39;:  # String &#39;Name&#39; (county)
+                # If name is recorded differently, problem!
+                assert record.text == name
+                county_name.append(name)
+            elif rectype == &#39;GEO_ID&#39;:
+                geo_id.append(record.text)
+            elif rectype == &#39;CENSUSAREA&#39;:
+                # Convert to km^2 from mi^2
+                area.append(float(record.text) * 2.59)
+            elif rectype == &#39;STATE&#39;:
+                # District of Columbia is not a US state
+                state_name = fips_map.get(int(record.text), None)
+                state.append(state_name)
+
+# We are going to &quot;cheat&quot; here a little bit.  
+        # Sometimes a placemark has a top level &lt;MultiGeometry&gt;
+        # with several Polygons; we will skip that calculation 
+        try:
+            coordinates = (placemark
+                    .find(&#39;kml:Polygon&#39;, ns)
+                    .find(&#39;kml:outerBoundaryIs&#39;, ns)
+                    .find(&#39;kml:LinearRing&#39;, ns)
+                    .find(&#39;kml:coordinates&#39;, ns))                
+            n, s, e, w = kml_extremes(coordinates)
+        except AttributeError:
+            n, s, e, w = None, None, None, None
+            
+        north.append(n); south.append(s); 
+        east.append(e); west.append(w)
+
+df = pd.DataFrame({
+            &#39;geo_id&#39;: geo_id, &#39;state&#39;: state, 
+            &#39;county&#39;: county_name, &#39;area&#39;: area,
+            &#39;northmost&#39;: north, &#39;southmost&#39;: south,
+            &#39;eastmost&#39;: east, &#39;westmost&#39;: west
+        })
+    return df.set_index(&#39;geo_id&#39;)
+</pre>
+
+<p>We can convert the KML hierarchy to a tidy data frame.  Working with XML is often persnickety; often the main cause is not the physical format per se, but a tendency among creators of XML dialects to nest elements especially deeply and utilize very complex schemata.  That is somewhat the case with this KML example.</p>
+
+In&nbsp;[49]:
+
+<pre>kml_counties = kml_county_summary(placemarks)
+kml_counties
+</pre>
+
+Out[49]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>state</th>
+      <th>county</th>
+      <th>area</th>
+      <th>northmost</th>
+      <th>southmost</th>
+      <th>eastmost</th>
+      <th>westmost</th>
+    </tr>
+    <tr>
+      <th>geo_id</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0500000US01001</th>
+      <td>Alabama</td>
+      <td>Autauga</td>
+      <td>1539.58924</td>
+      <td>32.709279</td>
+      <td>32.342711</td>
+      <td>-86.412314</td>
+      <td>-86.918752</td>
+    </tr>
+    <tr>
+      <th>0500000US01009</th>
+      <td>Alabama</td>
+      <td>Blount</td>
+      <td>1669.96984</td>
+      <td>34.261131</td>
+      <td>33.767154</td>
+      <td>-86.304677</td>
+      <td>-86.964531</td>
+    </tr>
+    <tr>
+      <th>0500000US01017</th>
+      <td>Alabama</td>
+      <td>Chambers</td>
+      <td>1545.01529</td>
+      <td>33.109960</td>
+      <td>32.730429</td>
+      <td>-85.124537</td>
+      <td>-85.594308</td>
+    </tr>
+    <tr>
+      <th>0500000US01021</th>
+      <td>Alabama</td>
+      <td>Chilton</td>
+      <td>1794.49186</td>
+      <td>33.073731</td>
+      <td>32.663625</td>
+      <td>-86.376119</td>
+      <td>-87.020318</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>0500000US51021</th>
+      <td>Virginia</td>
+      <td>Bland</td>
+      <td>926.50775</td>
+      <td>37.295189</td>
+      <td>36.954152</td>
+      <td>-80.855694</td>
+      <td>-81.463294</td>
+    </tr>
+    <tr>
+      <th>0500000US51027</th>
+      <td>Virginia</td>
+      <td>Buchanan</td>
+      <td>1302.15617</td>
+      <td>37.539502</td>
+      <td>37.043415</td>
+      <td>-81.739470</td>
+      <td>-82.306981</td>
+    </tr>
+    <tr>
+      <th>0500000US51037</th>
+      <td>Virginia</td>
+      <td>Charlotte</td>
+      <td>1230.95189</td>
+      <td>37.250505</td>
+      <td>36.699679</td>
+      <td>-78.444320</td>
+      <td>-78.905600</td>
+    </tr>
+    <tr>
+      <th>0500000US51041</th>
+      <td>Virginia</td>
+      <td>Chesterfield</td>
+      <td>1096.33923</td>
+      <td>37.564372</td>
+      <td>37.224467</td>
+      <td>-77.245139</td>
+      <td>-77.856138</td>
+    </tr>
+  </tbody>
+</table>
+<p>3221 rows × 7 columns</p>
+
+<p>Let us now make a great leap forward to the hundred flowers that make up configuration formats.</p>
+

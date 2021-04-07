@@ -1,0 +1,380 @@
+<h2>NoSQL Databases</h2>
+
+<blockquote><p>Das ist nicht nur nicht richtig; es ist nicht einmal falsch!<br/>
+–Wolfgang Pauli<sup><i>notwrong</i></sup></p>
+</blockquote>
+
+<i>notwrong</i><br/>
+In English: "That is not only not right; it is not even wrong."  Pauli's colorful phrase is usually circulated simply as the description "not even wrong."  In general understanding, his intent is taken as meaning "unfalsifiable."
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Graph databases</li>
+<li>Document-oriented databases<ul>
+<li>Missing fields in ragged documents</li>
+<li>Denormalization and data integrity</li>
+</ul>
+</li>
+<li>Key/value stores<ul>
+<li>Informal hierarchies</li>
+</ul>
+</li>
+</ul>
+
+<p>A number of database systems avoid the relational model, usually with the goal of better performance within a particular domain.  As well, many RDBMs now include JSON and XML data types. In overview, these systems break down into documented-oriented databases, graph databases, and key/value stores.  Specific server software may combine elements of these—or indeed elements of relational databases—and the specific performance characteristics, design philosophy, and general limitations, vary among each project.</p>
+
+<p>Most of the "NoSQL" database systems have a prominent attribute suggested by the moniker; namely, using query languages other than SQL.  However, even there, some of them nonetheless implement at least a subset of SQL as a method of accessing data.  These other query languages are sometimes unique to a particular database system, but in some cases are somewhat standardized.  For example, the graph query languages <strong>Gremlin</strong>, <strong>SPARQL</strong> (SPARQL Protocol and RDF Query Language), and <strong>GQL</strong> (Graph Query Language; formerly <em>Cypher</em>) are each supported by several different database systems.  Among open source graph databases, the most well known are perhaps <strong>Neo4j</strong> and <strong>OrientDB</strong>, but numerous others exist, including many proprietary ones.</p>
+
+<p>Beyond mentioning here that they exist, I will not discus in this book anything specific about data cleanliness issues that are characteristic of graph databases.  The types of data analyses performed on graphs are typically somewhat specialized and outside the scope of what I can discuss here.  But you may encounter data in these formats.  I will discuss in somewhat more detail document-oriented databases and key/value stores, both of which you are more likely to find yourself working with (for most readers; individual needs and jobs vary, of course).</p>
+
+<p>In broad concept, graph databases consist of nodes, and edges that connect nodes; both nodes and edges can usually hold attributes or properties, either free form per object, or defined by a schema.  For example, the node representing me might contain my name ("David"), my occupation ("Data Scientist"), and my current home state ("Maine").  In turn, I have a "social graph" that inclues my connection/edge labeled "Friend" (that perhaps contains other properties) to the node "Brad."  I also have a connection labeled "Publisher" to the node "Packt."  A complete social graph may consist of millions of nodes and edges, with various attributes attached to each.</p>
+
+<p>A small illustration in the public domain was created by uer Ahzf for the Wikimedia Commons:</p>
+<p><img src="img/GraphDatabase_PropertyGraph.png" alt="Graph Database Illustration" width="500px"/></p>
+
+<h3>Document-Oriented Databases</h3>
+
+<p>Document-oriented databases typically store and communicate their data using XML, YAML, JSON, or BSON (Binary JSON).  In a sense, you can think of these databases simply as single giant files in one of these formats, which just happen to have mechanisms to index and optimize queries into them. In actual implementation, this will not be true, but as a conceptual model it does not go far astray.  The key thing to understand in document-oriented databases is that their data is hierarchically organized.  This can make some access patterns very efficient, but it comes with all the same pitfalls as other hierarchical formats.</p>
+
+<p>Popular open source document-oriented databases include <strong>MongoDB</strong>, <strong>CouchDB</strong>, <strong>CrateDB</strong>, <strong>Elasticsearch</strong>, and <strong>Solr</strong>.  This software space is well occupied, and a large number of other tools, both open source and proprietary, are not included in my list.  In broad concept, especially in terms of data cleanliness concerns, these different projects are similar.</p>
+
+<p>The main pitfall in hierarchical data is simply that it is ragged.  Particular fields at particular levels of nesting might be missing.  Let us illustrate with an example inspired by a MongoDB blog post about restaurants with reviews.  For these illustrations we use MongoDB which is based around JSON.  The same concepts would apply to any document-oriented database.  As with other examples in this book, security configuration and login credentials will be part of normal usage, but are not addressed here.</p>
+
+In&nbsp;[61]:
+
+<pre># Assume that MongoDB is running on local system
+from pymongo import MongoClient
+client = MongoClient(&#39;mongodb://localhost:27017&#39;)
+</pre>
+
+<p>We can check what databases exist on this server.  Other than "business", the others are administrative in nature, and simply exist by default on every MongoDB installation.</p>
+
+In&nbsp;[62]:
+
+<pre># What databases exist on the local server?
+client.database_names()
+</pre>
+
+Out[62]:
+
+<pre>[&#39;admin&#39;, &#39;business&#39;, &#39;config&#39;, &#39;local&#39;]</pre>
+
+<p>The "business" database has two branches at its top level.  One for reviews, another for info.  A document-oriented database is typically organized as in a hierarchy of server → database → collection → document.  For comparison, a relational database is organized as server → database → table → row. Let us look at a few documents from each.  General "info" on the first few restaurants:</p>
+
+In&nbsp;[63]:
+
+<pre>db_biz = client.business
+print(&quot;Restaurants:&quot;, db_biz.info.count())
+for biz in db_biz.info.find(limit=3):
+    pprint(biz)
+</pre>
+
+<pre>Restaurants: 50
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2a1&#39;),
+ &#39;cuisine&#39;: &#39;Mexican&#39;,
+ &#39;name&#39;: &#39;Kitchen Tasty Inc.&#39;,
+ &#39;phone&#39;: &#39;+1 524 555 9265&#39;}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2a2&#39;),
+ &#39;cuisine&#39;: &#39;Sandwich&#39;,
+ &#39;name&#39;: &#39;Sweet Salty Take-Out&#39;,
+ &#39;phone&#39;: &#39;+1 408 555 6924&#39;}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2a3&#39;),
+ &#39;cuisine&#39;: &#39;Vegetarian&#39;,
+ &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+ &#39;phone&#39;: &#39;+1 528 555 8923&#39;}
+</pre>
+
+<p>Similarly, here are the first few reviews.  Each review pertains to one of the listed restaurants in the "info" branch.</p>
+
+In&nbsp;[64]:
+
+<pre>print(&quot;Reviews:&quot;, db_biz.reviews.count())
+for review in db_biz.reviews.find(limit=3):
+    pprint(review)
+</pre>
+
+<pre>Reviews: 5000
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2d3&#39;),
+ &#39;name&#39;: &#39;Tasty Sweet Inc.&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 1}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2d4&#39;),
+ &#39;name&#39;: &#39;Big Big Restaurant&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 6}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2d5&#39;),
+ &#39;name&#39;: &#39;Goat Big Take-Out&#39;,
+ &#39;price&#39;: &#39;reasonable&#39;,
+ &#39;rating&#39;: 8}
+</pre>
+
+<p>We might make a more specific inquiry.  For example, perhaps we are interested in those reviews of "City Kitchen Inc." which consider the price "cheap".  We can see that different diners who evaluated the price the same rated the restaurant differently.  In principle, other data might be attached to each of these documents, of course. MongoDB's query language is itself expressed as JSON (or as Python dictionaries from the Python interface).</p>
+
+In&nbsp;[65]:
+
+<pre>query = {&#39;price&#39;: &#39;cheap&#39;, &#39;name&#39;: &#39;City Kitchen Inc.&#39;}
+for review in db_biz.reviews.find(query, limit=4):
+    pprint(review)
+</pre>
+
+<pre>{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2ea&#39;),
+ &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 3}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c435&#39;),
+ &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 7}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c553&#39;),
+ &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 3}
+{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c5d6&#39;),
+ &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+ &#39;price&#39;: &#39;cheap&#39;,
+ &#39;rating&#39;: 1}
+</pre>
+
+<h4>Missing Fields</h4>
+
+<p>In our general preview of the "business" database, everything was completely regular.  We might jump into writing some code that crawls through records of a certain sort, perhaps matching a certain filter, with the intention of performing aggregation or modeling on corresponding data fields.  For example, perhaps we would like to generate a histogram of the ratings given to "City Kitchen Inc."  The danger here is that some reviews might not <em>have</em> ratings, which we handle below using a try/except block.</p>
+
+In&nbsp;[66]:
+
+<pre>ratings = []
+query = {&#39;name&#39;: &#39;City Kitchen Inc.&#39;}
+for review in db_biz.reviews.find(query):
+    try:
+        ratings.append(review[&#39;rating&#39;])
+    except KeyError:
+        pass
+
+n = len(ratings)
+pd.Series(ratings).plot(kind=&quot;hist&quot;, title=f&quot;{n} ratings&quot;)
+plt.savefig(f&quot;img/(Ch02){n} ratings.png&quot;)
+</pre>
+
+<img src="data:image/png;base64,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
+"
+>
+
+<p>We can see what is missing if we ask MongoDB for the actual number of rows.  Our loop indeed skipped some data.</p>
+
+In&nbsp;[67]:
+
+<pre>db_biz.reviews.find({&#39;name&#39;: &#39;City Kitchen Inc.&#39;}).count()
+</pre>
+
+Out[67]:
+
+<pre>110</pre>
+
+<p>MongoDB—or any other hierarchical database (with perhaps some variation in API)—will let you match documents based on missing fields.  In this small example, there is not that much other data in each document to consider, but in real world cases there might be many and diverse fields in similar documents. Let us list the reviews which do not have an associated rating.</p>
+
+In&nbsp;[68]:
+
+<pre>list(db_biz.reviews.find({&#39;name&#39;: &#39;City Kitchen Inc.&#39;, &#39;rating&#39;: None}))
+</pre>
+
+Out[68]:
+
+<pre>[{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c3fa&#39;),
+  &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+  &#39;price&#39;: &#39;expensive&#39;},
+ {&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c6b6&#39;),
+  &#39;name&#39;: &#39;City Kitchen Inc.&#39;,
+  &#39;price&#39;: &#39;reasonable&#39;}]</pre>
+
+<p>Whether or not you need to worry about these two reviews with missing ratings is problem and domain driven.  You might want to ignore them.  You might want to perform techniques such as those discussed in chapter 5 (<em>Data Quality</em>) and chapter 6 (<em>Value Imputation</em>).  In any event, you should be conscious of the fact that your data is incomplete.</p>
+
+<h4>Denormalization and Its Discontents</h4>
+
+<p>For performance reasons that are analogous to those in relational databases, sometimes data is denormalized in document-oriented databases.  Querying within one branch will be faster, and querying just one document will be much faster again.  Hence, administrators of document-oriented databases will commonly duplicate information into a location "closer" to where it is typically accessed.</p>
+
+<p>In querying a document-oriented database, we might use code similar to this:</p>
+
+In&nbsp;[69]:
+
+<pre>def has_best_review(name, db=db_biz):
+    &quot;Return phone if restaurant has at least one 10 rating&quot;
+    query = {&#39;name&#39;: name, &#39;rating&#39;: 10}
+    review = None
+    
+    # Fast path has phone in local results
+    for review in db.reviews.find(query):
+        phone = review.get(&#39;phone&#39;)
+        if phone:
+            return f&quot;Call {name} at {phone}! (FAST query)&quot;
+
+# If there were no ratings of 10, we don&#39;t like it!
+    if not review:
+        return f&quot;Do not bother with {name}!&quot;
+
+# MUCH SLOWER path is second query
+    info = db.info.find_one({&#39;name&#39;: name})
+    return f&quot;Call {name} at {info[&#39;phone&#39;]}! (SLOW query)&quot;
+</pre>
+
+<p>Perhaps when a review is consulted numerous times (for example, if it had an actual description field), the database administrator may cache the phone number that is usually wanted within the actual review document.  Let us see how several inquiries behave.</p>
+
+In&nbsp;[70]:
+
+<pre>has_best_review(&#39;Salty Big Take-Out&#39;)
+</pre>
+
+Out[70]:
+
+<pre>&#39;Call Salty Big Take-Out at +1 354 555 8317! (FAST query)&#39;</pre>
+
+In&nbsp;[71]:
+
+<pre>has_best_review(&#39;City Kitchen Inc.&#39;)
+</pre>
+
+Out[71]:
+
+<pre>&#39;Call City Kitchen Inc. at +1 528 555 8923! (SLOW query)&#39;</pre>
+
+In&nbsp;[72]:
+
+<pre>has_best_review(&#39;Out of Business&#39;)
+</pre>
+
+Out[72]:
+
+<pre>&#39;Do not bother with Out of Business!&#39;</pre>
+
+<p>On its face, this all seems like reasonable performance optimization.  The problem is that <em>duplicated</em> information is information that <em>might be</em> inconsistent.  Here we will use the database itself to look for non-absent fields (the example function could be improved using this query element also).</p>
+
+In&nbsp;[73]:
+
+<pre>query = {&#39;name&#39;: &#39;Salty Big Take-Out&#39;, 
+         &#39;rating&#39;: 10, &#39;phone&#39;:{&quot;$ne&quot;:None}}
+
+db_biz.reviews.find_one(query)
+</pre>
+
+Out[73]:
+
+<pre>{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c7c9&#39;),
+ &#39;name&#39;: &#39;Salty Big Take-Out&#39;,
+ &#39;price&#39;: &#39;reasonable&#39;,
+ &#39;rating&#39;: 10,
+ &#39;phone&#39;: &#39;+1 354 555 8317&#39;}</pre>
+
+<p>However, let us take a look at the "info" branch for this restaurant rather than the "reviews" branch we have focused on so far.</p>
+
+In&nbsp;[74]:
+
+<pre>db_biz.info.find_one({&#39;name&#39;: &#39;Salty Big Take-Out&#39;})
+</pre>
+
+Out[74]:
+
+<pre>{&#39;_id&#39;: ObjectId(&#39;5f30928db504836031a2c2aa&#39;),
+ &#39;name&#39;: &#39;Salty Big Take-Out&#39;,
+ &#39;cuisine&#39;: &#39;Mexican&#39;,
+ &#39;phone&#39;: &#39;+1 967 555 5487&#39;}</pre>
+
+<p>At this point we are faced with a data integrity problem.  Presumably, at <em>some point</em> the telephone number was copied into the review document.  It is <em>plausible</em> that the phone number was copied from the "info" branch to the "reviews" branch at the time the review was created (or maybe on the thousandth access to it?); that would suggest that the "info" branch is more current.  However, it is also <em>possible</em> that the phone number was entered with the review itself as an option.  Determining the cause of the data integrity problem, unfortunately, depends on understanding not only the code that might have run in the past, but also even the human or automated entry processes that might have occurred.</p>
+
+<h3>Key/Value Stores</h3>
+
+<p>The simplest possible database system is a key/value store.  These systems do nothing more than map some key (usually a string) to a value (sometimes a string, sometimes compound types).  Often these systems are used as in-memory data stores to allow the fastest possible access, often as a form of caching.  However, most of the systems that usually operate in-memory—including among distributed servers—also have some persistence mechanism such as virtual memory or snapshotting.  Other variations of key/value stores are primarily on-disk formats, but they might in turn reside primarily in cache memory, hence achieving similar speed.</p>
+
+<p><strong>Redis</strong> (Remote Dictionary Server) and <strong>Memcached</strong> are popular in-memory systems (with persistence mechanisms on the side).  Memcached, as its name suggests, is most commonly used as a cache, and is hence much less commonly a "source of knowledge."  That is, a cache frequently sits between a client and a server and simply records the previous result from a client.  If an identical request occurs again (possibly limited to some "staleness" period) then the complex database query, or difficult computation, or access to additional resources external to the server, can be skipped and the cached result is returned instead.  Redis is sometimes used this way, but is also often used as a definitive or sole source of knowledge for some element of the data needed by a server.</p>
+
+<p>To illustrate this caching in pseudo-code, a server proxy might contain code similar to this:</p>
+<pre>request = get_client_request()
+key = hash(request)   # Collision resistant hash
+
+# See if FAST PATH is available
+if result := check_for_cache(key):
+    send_to_client(result)
+
+# SLOW PATH as fallback
+else:
+    result = expensive_operation(request)
+    send_to_client(result)
+    store_to_cache(key, result, expiration=duration)
+</pre>
+
+<p>Other key/value stores are derived from the early Unix DBM (Database Manager) system.  These include <strong>LDBM</strong> (Lightning Memory-Mapped Database), <strong>GDBM</strong> (GNU dbm), and <strong>Berkeley DB</strong>.  All of these simply map byte strings to other byte strings, without addressing more complex data structures.  In contrast, for example, Redis allows for values to have a rich collection of data types, including collections allowing nesting.  In practice, however, bytes are sufficient to hold any kind of data; it is just a matter of those bytes representing some serialization format, such as JSON texts, or Python pickles (the Python <code>shelve</code> module, for example, is basically just DBM coupled with pickles).</p>
+
+<p>Being primarily single files on disk that store key/value pairs, DBM-family libraries occupy a similar application space with SQLite single-file databases.  Both are a way to encapsulate related data into a format that can be read universally, and depends only on a single file to be shared.  Obviously, the manner of use is different between relational and key/value stores, but the same information can easily be represented in either, and both provide their own kind of querying and updating interfaces.</p>
+
+<p>In a sense, key/value stores are simple enough that they do not lend themselves to data integrity problems.  Obviously, it is always possible to store values that are simply <em>wrong</em> no matter what format is used.  But there is nothing in the structure of a mapping itself which adds special concerns. Or so it would seem.</p>
+
+<p>Problems arise in practice because users actually <em>want</em> hierarchy in their data.  Most keys are not useful as completely flat names.   Developers commonly invent ad hoc hierarchies in the keys used within key/value stores; this is not a necessarily or usually a bad habit by developers, it usually reflects a genuine requirement of the problem space.  However, these hierarchies can be especially fragile.</p>
+
+<p>For example, I have created a DBM file that contains similar information to the restaurant database discussed above in its MongoDB format.  The hierarchy of branches is represented here using namespacing of the keys with delimiters.  This approach is quite commonplace among creators of key/value store systems.  Let us look at a few of the keys in this key/value store.  I have used a random seed that happens to sample some keys of interest.</p>
+
+In&nbsp;[75]:
+
+<pre>biz = dbm.open(&#39;data/keyval.db&#39;)
+seed(6)
+# Keys are bytes; could convert to strings if desired
+sample(list(biz.keys()), 10)
+</pre>
+
+Out[75]:
+
+<pre>[b&#39;Big Sweet Take-Out::info::phone&#39;,
+ b&#39;Big Sweet Inc.::ratings&#39;,
+ b&#39;Goat Sweet Inc.::info::phone&#39;,
+ b&#39;Fish City Restaurant//ratings&#39;,
+ b&#39;Delight Goat Inc.::ratings&#39;,
+ b&#39;DESCRIPTION&#39;,
+ b&#39;Salty Delight Take-Out::ratings&#39;,
+ b&#39;Sweet Tasty Restaurant::info::phone&#39;,
+ b&#39;Delight Salty Restaurant::info::phone&#39;,
+ b&#39;Tasty Fish Inc.::info::cuisine&#39;]</pre>
+
+<p>We can query on various informally hierarchical keys.</p>
+
+In&nbsp;[76]:
+
+<pre>name = b&quot;Tasty Fish Inc.&quot;
+print(&quot;Overview:&quot;, biz[b&quot;DESCRIPTION&quot;])
+print(&quot;Cuisine: &quot;, biz[name + b&quot;::info::cuisine&quot;] )
+print(&quot;Ratings: &quot;, biz[name + b&quot;::ratings&quot;][:30], &quot;...&quot;)
+</pre>
+
+<pre>Overview: b&#39;Restaurant information&#39;
+Cuisine:  b&#39;Mexican&#39;
+Ratings:  b&#39;2;1;1;10;5;7;1;4;8;10;7;7;6;8;&#39; ...
+</pre>
+
+<p>As is common, I have created an informal sequence in the "ratings" value by using delimeters.  Consumers of the data will simply have to be aware that a particular value is formatted that way.  We might even use a small amount of code to pull related keys out from the ad hoc hierarchy.</p>
+
+In&nbsp;[77]:
+
+<pre>for key, val in biz.items():
+    if key.startswith(b&#39;Tasty Fish Inc.::&#39;):
+        print(key.decode(), &#39;\t&#39;, val[:30].decode())
+</pre>
+
+<pre>Tasty Fish Inc.::ratings 	 2;1;1;10;5;7;1;4;8;10;7;7;6;8;
+Tasty Fish Inc.::info::phone 	 +1 935 555 8029
+Tasty Fish Inc.::info::cuisine 	 Mexican
+</pre>
+
+<p>The main problem that arises here is that over the course of using the database, an inconsistent convention for hierarchical keys was used.  This is a general concern, and occurs frequently in real data; it is probably especially prominent in multi-user, multi-consumer systems like Redis that are likely to communicate with tools written by many people, in many languages, over time.  Data integrity failures just tend to seep in.  For example:</p>
+
+In&nbsp;[78]:
+
+<pre>for key, val in biz.items():
+    if key.startswith(b&#39;Fish City Restaurant&#39;):
+        print(key, val[:30])
+</pre>
+
+<pre>b&#39;Fish City Restaurant::ratings&#39; b&#39;6;10;4;3;10;5;1;4;7;8;5;2;1;5;&#39;
+b&#39;Fish City Restaurant//ratings&#39; b&#39;9&#39;
+b&#39;Fish City Restaurant::info::phone&#39; b&#39;+1 851 555 1082&#39;
+b&#39;Fish City Restaurant::info::cuisine&#39; b&#39;American&#39;
+</pre>
+
+<p>Although the intent of the differently delimited hierarchical keys is easy to discern as human readers, detecting such inconsistencies can be laborious, and you risk missing information with inadequate remediation.  For these types of key/value stores, if you need to utilize their data source, a good first examination is to analyze the structure of keys themselves.  They will not always utilize an ad hoc hierarchy, but doing so is frequent.  Even if there are millions of keys rather than the hundreds in my example, that initial approach can at least assure that consistent path components exist using consistent delimiters (or other formatting of keys).</p>
+
+<p>We have covered a large number of different hierarchical formats, and even so left out much possible discussion of others.  An in-depth look at graph databases will need to live in a different book. As well, many volumes have been written on the myriad APIs and dialects of XML, that this chapter only gestures at.  However, I hope this has given you a feel for the kinds of concerns that arise with this family of data sources.</p>
+

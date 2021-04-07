@@ -1,0 +1,17 @@
+<h2>Denouement</h2>
+
+<blockquote><p>And this old world is a new world<br/>
+And a bold world<br/>
+For me<br/>–Nina Simone</p>
+</blockquote>
+
+<p><strong>Topics</strong>: Date/time fields; String fields; String Vectors; Decompositions; Quantization; One-Hot Encoding; Polynomial Features</p>
+
+<p>This chapter looked at many approaches to <em>inventing new features</em>.  This stands in contrast to chapter 6 (<em>Value Imputation</em>) that was about <em>inventing data points</em>.  Both techniques are important in their own ways, but they do something conceptually different.  It often happens that the way we collect data or are provided it, does not represent the most meaningful content of that data, yet better representations lurk within what we have.</p>
+
+<p>Three general themes were presented in the creation of synthetic features.  In one case, we sometimes have a single feature that, as represented, combines two or more basic features that can be easily pulled apart and represented separately.  Similarly, but moving in the other direction, sometimes a small number of components that are directly present may be better combined into a single feature.  A clear example for both of these moves is a datetime value that might be either several components such as year, month, hour, minute, or might be a single value.</p>
+
+<p>As a second theme, we looked at the parameter space in which observations live as vectors.  As an abstract mathematical entity, the initial observations need not form the orthonormal basis (the dimensions) of an observation vector.  Often transforming the basis of the parameter space produces dimensions that are more useful for statistics and machine learning.  However, it is worth remembering that after such transformations, the synthetic features rarely have any human meaningful sense to them, but are exclusively numeric measures.</p>
+
+<p>As a third theme, we looked at synthetic features that emerge from the interaction of an initial feature with either its domain of values or with other initial features.  Intuitively, there are quantities that are never directly measured: "heat index" is an interaction of summer temperature and humidity; "body mass index" is an interaction of human weight and height.  At times, the interactions are more informative than are those things we directly measure.  Using polynomial feature engineering we can explore the space of all such interactions, but with the pitfall of sometimes arriving at unworkably many features.  In that last circumstance, feature selection comes to our rescue.</p>
+

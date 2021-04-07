@@ -1,0 +1,282 @@
+<h2>String Vectors</h2>
+
+<blockquote><p>Get rid of meaning.<br/>–Kathy Acker</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Bag-of-words</li>
+<li>Word2Vec</li>
+<li>Cosine similarity</li>
+<li>Stop words, tokenization, lemmatization</li>
+</ul>
+
+<p>Natural Language Processing (NLP) is  large subfield of data science.  The topic is deserving of numerous good books of its own, and fortunately many indeed exist.  For this book, we want to look only at one niche area; how can you encode strings of natural language into numeric features that machine learning models can accept as inputs and that statistical techniques can operate on?</p>
+
+<p>Ordered historically, and in sophistication, there are two main methods of transforming a natural language text into a vector.  In the simplest case, we can use a technique called "bag-of-words."  This is simple enough as a technique that we can easily create this representation ourselves with a few lines of code.  The idea is first to construct a vocabulary for the entire <em>corpus</em>; that is, simply a collection of all the words it contains.  Then we can represent each text within it by a vector of the length of the vocabulary, with each component dimension indicating the count of that word.  It should be obvious that this can produce large vector sizes as corpora, and hence vocabularies, grow in size.  Even though it loses order of words, this encoding can be quite effective in producing useful vectors capturing semantic distinctions.</p>
+
+<p>For a highly simplified example, suppose you have several pet stores in your town. Each publishes a catalog, with varying numbers of mentions of the two words <em>dog</em> and of <em>cat</em>.  Having a particular kind of pet (among these) yourself, you wish to determine which is likely to be more relevant for your pet care needs.  The vectors we generally use in NLP are likely to have hundreds or thousands of dimensions rather than two.</p>
+<p><img src="img/dog_cat.png" width="40%"/></p>
+
+<p>In order to keep vocabularies at least relatively manageable, we can reduce words to simpler form.  We can discard punctuation and <em>canonicalize</em> case to arrive at fewer words.  Moreover, using the <strong>NLTK</strong> (Natural Language Toolkit) package, we can remove "stop words"—those usually small connecting words, pronouns, and a few others, that add little to the general semantics of a sentence.  Clearly, these are often necessary for clarity of human communication, but a vector representation of meaning usually does better without them.  For a simple example, let us choose a famous and powerful poem by an unfortunately politically authoritarian poet.</p>
+
+In&nbsp;[43]:
+
+<pre># William Butler Yeats
+second_coming = &quot;&quot;&quot;
+Turning and turning in the widening gyre   
+The falcon cannot hear the falconer;
+Things fall apart; the centre cannot hold;
+Mere anarchy is loosed upon the world,
+The blood-dimmed tide is loosed, and everywhere   
+The ceremony of innocence is drowned;
+The best lack all conviction, while the worst   
+Are full of passionate intensity.
+
+Surely some revelation is at hand;
+Surely the Second Coming is at hand.   
+The Second Coming! Hardly are those words out   
+When a vast image out of Spiritus Mundi
+Troubles my sight: somewhere in sands of the desert   
+A shape with lion body and the head of a man,   
+A gaze blank and pitiless as the sun,   
+Is moving its slow thighs, while all about it   
+Reel shadows of the indignant desert birds.   
+The darkness drops again; but now I know   
+That twenty centuries of stony sleep
+Were vexed to nightmare by a rocking cradle,   
+And what rough beast, its hour come round at last,   
+Slouches towards Bethlehem to be born?
+&quot;&quot;&quot;
+</pre>
+
+<p>The first step is to determine the simplified words, and thereby the vocabulary, for our vector encoding.  First the poem itself is reduced to a sequence of more canonical words.  This is a form of <em>tokenization</em>, but a very simplified form.</p>
+
+In&nbsp;[44]:
+
+<pre>def simplify_text(text):
+    stops = nltk.corpus.stopwords.words(&#39;english&#39;)
+    words = re.findall(r&#39;[a-z]+&#39;, text.lower())
+    return [w for w in words if w not in stops]
+
+poem = simplify_text(second_coming)
+poem[:6]
+</pre>
+
+Out[44]:
+
+<pre>[&#39;turning&#39;, &#39;turning&#39;, &#39;widening&#39;, &#39;gyre&#39;, &#39;falcon&#39;, &#39;cannot&#39;]</pre>
+
+<p>From here we would like a mapping from the vocabulary to index positions within the vector.  The position of any particular word representation in the vector is irrelevant for this purpose, since each makes up an orthogonal axis of the vector.   For example, it doesn’t matter if "gyre" was chosen to be the second or sixth or twentieth element of the vector.  Our goal will be to encode each fragment using such a vector.  Trivially, a fragment might be a single word, but it might be a line, a paragraph, a stanza, or whatever other division we like.  The below code first creates a mapping of words to index positions, then generates the bag-of-words vectors.</p>
+
+In&nbsp;[45]:
+
+<pre>word2ndx = {w:n for (n, w) in enumerate(set(poem))}
+print(f&quot;Vector dimensions={len(word2ndx)}&quot;)
+
+def make_vector(words, word2ndx=word2ndx):
+    # Generate the vector of zero count per dimension
+    vec = np.zeros(len(word2ndx), dtype=np.uint16)
+    for word in words:
+        # we might ignore unknown word or attempt 
+        # to canonicalize it, here we raise exception
+        assert word in word2ndx
+        n = word2ndx[word]
+        vec[n] += 1
+    return vec
+
+list(word2ndx.items())[:5]
+</pre>
+
+<pre>Vector dimensions=84
+</pre>
+
+Out[45]:
+
+<pre>[(&#39;hardly&#39;, 0), (&#39;turning&#39;, 1), (&#39;tide&#39;, 2), (&#39;vexed&#39;, 3), (&#39;troubles&#39;, 4)]</pre>
+
+<p>To illustrate this bag-of-words vectorization technique, we can encode each stanza as a vector.</p>
+
+In&nbsp;[46]:
+
+<pre>for i, stanza in enumerate(second_coming.split(&#39;\n\n&#39;)):
+    print(f&quot;Stanza {i+1}:&quot;)
+    print(make_vector(simplify_text(stanza)))
+</pre>
+
+<pre>Stanza 1:
+[0 2 1 0 0 0 0 1 0 1 0 0 1 0 0 1 0 0 1 1 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0
+ 1 0 0 1 0 1 0 1 0 1 1 0 0 1 0 1 1 0 0 0 0 1 0 2 1 0 1 1 1 1 0 2 0 1 0 0 0
+ 0 0 1 0 0 1 1 1 0 0]
+Stanza 2:
+[1 0 0 1 1 1 1 0 1 0 1 1 0 1 1 0 1 1 0 0 1 1 1 1 1 0 1 1 1 1 2 1 1 1 1 1 1
+ 0 1 1 0 1 0 1 0 1 0 0 1 1 0 1 0 0 2 2 1 2 0 1 0 0 1 0 0 0 0 1 0 1 0 1 1 1
+ 2 1 0 1 1 0 0 0 1 1]
+</pre>
+
+<p>These vectors represent a distinction between the "meaning" of the two stanzas.  Surprisingly to me—I did not realize until writing this paragraph—there are no word repetitions other than the stop words.  Within each stanza, various words are repeated, albeit only ever twice, not more than that.  As human readers, we certainly get a different "feel" from each stanza and would characterize its overall meaning differently.</p>
+
+<p>Generally a more powerful vectorization technique than bag-of-words is <em>Word2Vec</em>.  This model allows you to create vectors of arbitrary dimensionality; but more importantly than that alone, Word2Vec uses a two-layer neural network that actually looks at the context of each word as defined by the words surrounding it.  This winds up producing vectors that are curiously meaningful.  Some commonly cited examples are the subtraction and addition of vectors with different components of their meaning.  For example, trained on a large typical English language corpus, we will likely see:</p>
+$$(cat - dog) \approx (kitten - puppy)$$<p>Or:</p>
+$$(china - beijing) \approx (turkey - ankara)$$<p>Depending on the corpus used in training, the second might be thrown off by the additional meaning of "turkey" as a flightless bird eaten especially in North America.  But then, "china" is also a word for porcelain dishes, which could have a similar homonym effect.</p>
+
+<p>Building on word2vec is an improved version, called a "paragraph vector" by its original inventors, Quoc Le and Tomas Mikolov, but called <em>Doc2Vec</em> in the <strong>gensim</strong> package we utilize here.  Gensim is a very useful NLP package for Python that contains a number of useful NLP modeling tools; it is well-optimized for speed in its underlying libraries.  Also worth investigating is <strong>spaCy</strong>, which has a similar purpose, but with more pre-built models.  For many purposes, either vectorization is mostly similar, Doc2Vec primarily adds the ability to tag each document (e.g. a sentence, or a paragraph, or a stanza, or an entire book) by some attribute such as its author.  This tagging allows additional methods that characterize a tag (i.e. author) overall, and compare it to other tags or novel texts.</p>
+
+<p>For this discussion, we will look at a collection of 14,485 tweets about airlines.  A corpus larger than the single poem we used above is useful, but there is no reason we could not use that in a similar way.  This data set has a number of things in addition to the tweets themselves.  Two such fields are name (of account) and airline.  The latter is somewhat redundant since it is determined based on the Twitter <code>@</code> tag that the user themselves attached.  Let us look at a few to get a sense.</p>
+
+In&nbsp;[47]:
+
+<pre>db = sqlite3.connect(&#39;data/Airline-Tweets.sqlite&#39;)
+cur = db.cursor()
+
+sql = &quot;&quot;&quot;
+SELECT name, airline, text 
+FROM Tweets 
+&quot;&quot;&quot;
+cur.execute(sql)
+tweets = cur.fetchall()
+pprint(tweets[5000:5003], width=60)
+</pre>
+
+<pre>[(&#39;Paul_Faust&#39;,
+  &#39;United&#39;,
+  &#39;@united Love to report how horrible this flight is to &#39;
+  &#34;your team. Let&#39;s make it worse...as they get to my &#34;
+  &#39;seat...out of all snacks&#39;),
+ (&#39;Jennsaint8&#39;,
+  &#39;Southwest&#39;,
+  &#39;@SouthwestAir any chance they will change this to &#39;
+  &#39;include Northeast airports?  JetBlue has.&#39;),
+ (&#39;_stephanieejayy&#39;,
+  &#39;Delta&#39;,
+  &#39;@JetBlue do you have any afternoon flights going from &#39;
+  &#39;BQN to JFK? I only seem to find early morning flights.&#39;)]
+</pre>
+
+<p>It would definitely make sense to tag this corpus using the author; however, since each author will have written relatively few tweets, the more frequently occurring airline names are perhaps more interesting to use.  This choice is not too important for this book, but just something to illustrate.  We will use both tags to show the API.</p>
+
+In&nbsp;[48]:
+
+<pre>from gensim.models.doc2vec import Doc2Vec, TaggedDocument
+
+docs = []
+for (author, airline, msg) in tweets:
+    td = TaggedDocument(simplify_text(msg), [author, airline])
+    docs.append(td)
+
+# Require words occur at least 4x, look 2 words to each side
+# The produced vector is 10 dimensional
+model = Doc2Vec(docs, vector_size=10, window=2, min_count=4)
+</pre>
+
+<p>Let us see how large our vocabulary is under the minimum count requirement and also look at a few of the example words<sup><i>stems</i></sup>.  The ordering of words in the vocabulary is again of no significance, as it was not with bag-of-words.  There are several thousands of words in the vocabulary, but we reduce the representation to an arbitrary dimensionality.  Here we choose 10 dimensions, which is probably sufficient for these fairly stereotyped messages.  A wider corpus with more semantic variation would probably benefit from higher dimensionality (the default if not specified is 100).</p>
+
+In&nbsp;[49]:
+
+<pre>print(&quot;Number of words:&quot;, len(model.wv.vocab))
+list(model.wv.vocab)[:7]
+</pre>
+
+<pre>Number of words: 3359
+</pre>
+
+Out[49]:
+
+<pre>[&#39;jetblue&#39;, &#39;new&#39;, &#39;ceo&#39;, &#39;seeks&#39;, &#39;right&#39;, &#39;balance&#39;, &#39;please&#39;]</pre>
+
+<i>stems</i><br/>
+
+Identification of *words* is itself an important area of NLP.  Inflectional forms of the "same" word are often best treated as the same base form.  This is done either by *stemming* or by *lemmatization*. Stemming tries to identify a few letters making up a morphological root of a word by removing common affixes.  Lemmatization goes further by using both grammatical context and phonemic relations.  For example, a lemmatizer might canonicalize "dove" as a verb as "dive" (i.e. jump) but "dove" as a noun as "dove" (i.e. a bird).
+
+Either technique would tread the word "seek" in the example as being identical to "seeks", "seeking", et cetera.
+
+<p>The purpose of this code we have run is to now be able to represent any string we might create as 10 numeric features. Novel strings may only utilizes terms in our vocabulary, but gensim provides a mechanism to construct a larger vocabulary alog with the model, including words that do not occur in the initial training set.  Let us first look at the vector for an existing tweet, then for a novel message.</p>
+
+In&nbsp;[50]:
+
+<pre>msg = tweets[11_001][2]
+print(msg)
+model.infer_vector(simplify_text(msg))
+</pre>
+
+<pre>@AmericanAir thank you for responding rather quickly btw
+</pre>
+
+Out[50]:
+
+<pre>array([ 0.10738047, -0.05355555,  0.0755452 , -0.07259091,  0.06069977,
+        0.0178712 , -0.09227157,  0.00020178, -0.04074618, -0.15264407],
+      dtype=float32)</pre>
+
+<p>Below we create a short novel message and obtain its vector.  These dimensions have no particular meaning, but we are able to measure the relationships between them.  We can also store this synthetic data in intermediate data sets that might be used for downstream modeling techniques; this latter is the most common use for this transformation.</p>
+
+In&nbsp;[51]:
+
+<pre>badservice = model.infer_vector([&#39;bad&#39;, &#39;service&#39;])
+badservice
+</pre>
+
+Out[51]:
+
+<pre>array([ 0.03610117, -0.03151792, -0.02503213, -0.02327876,  0.02641516,
+       -0.00222431,  0.00556235,  0.00205062,  0.02676179, -0.01094392],
+      dtype=float32)</pre>
+
+<p>The gensim library provides a rich set of functions to compare these representations, using cosine similarity and other techniques.  Just as one example, let us see which single words are closest to my short message, "bad service." A small note is that I have frozen this next output; the neural network underlying Doc2Vec has state randomization, so each time it is trained, different vectors, and different connection weights in the underlying neural network, are produced.  Here I display the result from one particular run, but other runs will vary in details.</p>
+
+<pre>&gt;&gt;&gt; model.wv.most_similar([&#39;bad&#39;, &#39;service&#39;])
+</pre>
+
+<pre><code>[('terrible', 0.9658449292182922),
+ ('clients', 0.9587224125862122),
+ ('management', 0.9491853713989258),
+ ('greeting', 0.9436992406845093),
+ ('msy', 0.9382249116897583),
+ ('pathetic', 0.9378621578216553),
+ ('dropped', 0.9307988286018372),
+ ('keeping', 0.9277007579803467),
+ ('lack', 0.924517035484314),
+ ('telling', 0.9227219223976135)]</code></pre>
+
+<p>Most of those words are directly negative, the ones that seem neutral or positive probably occur mostly in contexts that negates their ordinary meanings in some sense. For example, perhaps "management" is usually surrounded by negative adjectives in the tweets.  We can also utilize the tags to get vectors that simply represent the collection of texts associated with the tag.  We could make measurements from these vectors in the parameter space to those for additional airlines, or to particular texts expressing a sentiment, and this would illustrate the similarity of those various vectors.</p>
+
+In&nbsp;[52]:
+
+<pre>airlines = (&#39;Delta&#39;, &#39;United&#39;, &#39;JetBlue&#39;)
+delta, united, jetblue = (model.docvecs[x] for x in airlines)
+print(f&quot;Delta:\n{delta}\n&quot;)
+print(f&quot;United:\n{united}\n&quot;)
+print(f&quot;JetBlue:\n{jetblue}\n&quot;)
+</pre>
+
+<pre>Delta:
+[  2.9723108   -6.1970453    2.5318384   -7.5126486    5.626745
+  -3.7542846   -2.3669784   -3.685907    -0.30052716 -10.938991  ]
+
+United:
+[ 8.651637   -3.9246778   6.329406   -3.3211803   4.7610464   0.9626462
+  1.733406   -0.09308968  3.17078    -9.539236  ]
+
+JetBlue:
+[ 0.02832068 -0.04865979 -0.02008577  0.00769677  0.03915345  0.02498608
+  0.04107957  0.01846196  0.01812948  0.02923545]
+
+</pre>
+
+<p>How similar are what people tweet about these airlines, as a per airline comparison?</p>
+
+In&nbsp;[53]:
+
+<pre>from scipy.spatial.distance import cosine
+print(f&quot;Delta  | United  | {cosine(delta, united):.3f}&quot;)
+print(f&quot;Delta  | JetBlue | {cosine(delta, jetblue):.3f}&quot;)
+print(f&quot;United | JetBlue | {cosine(united, jetblue):.3f}&quot;)
+</pre>
+
+<pre>Delta  | United  | 0.241
+Delta  | JetBlue | 1.053
+United | JetBlue | 0.780
+</pre>
+
+<p>We can see that Delta and United are quite similar in this analysis, but Delta and JetBlue are nearly as distant in vector space as is possible.  I.e. a value of zero would mean identical "sentiment" vectors, while a value of one would be maximally different.  This is a good time to continue thinking about vector spaces in an abstract sense.</p>
+

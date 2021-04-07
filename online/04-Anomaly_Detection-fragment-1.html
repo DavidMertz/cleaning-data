@@ -1,0 +1,558 @@
+<h2>Missing Data</h2>
+
+<blockquote><p>Gregory: Is there any other point to which you would wish to draw my attention?<br/>
+Holmes: To the curious incident of the dog in the night-time.<br/>
+Gregory: The dog did nothing in the night-time.<br/>
+Holmes: That was the curious incident.<br/>–Arthur Conan Doyle</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Sentinels versus explicit absence</li>
+<li>Semantics of NULL, NaN, and N/A</li>
+<li>Nullable columns in SQL</li>
+<li>Absence in hierarchies</li>
+<li>Pitfalls of sentinels</li>
+</ul>
+
+<p>Some data formats explicitly support missing data while other formats use a special values, known as a sentinel value, of one sort or another to indicate missingness.  Non-tabular formats may indicate missing data simply by not including any value in a position where it might otherwise occur.  However, sentinel values are sometimes ambiguous, unfortunately.</p>
+
+<p>In particular, within many data formats, and within most data frame libraries, missing numeric values are represented by the special IEEE-754 floating-point value NaN (Not-a-Number).  The problem here is that NaN, by design and intention, can arise as the result of some attempts at computation that are not obviously unreasonable.  While such an unrepresentable value is indeed <em>unavailable</em>, this is potentially semantically different from data that was simply never collected in the first place.  As a small digression, let us look at coaxing a NaN to arise in an "ordinary" computation (albeit a contrived one).</p>
+
+In&nbsp;[3]:
+
+<pre>for n in range(7, 10):
+    exp1 = 2**n
+    a = (22/7) ** exp1 
+    b = π ** exp1
+    # Compute answer in two &quot;equivalent&quot; ways
+    res1 = (a * a) / (b * b)
+    res2 = (a / b) * (a / b)
+    print(f&quot;n={n}:\n  &quot;
+          f&quot;method1: {res1:.3f}\n  &quot;
+          f&quot;method2: {res2:.3f}&quot;)
+</pre>
+
+<pre>n=7:
+  method1: 1.109
+  method2: 1.109
+n=8:
+  method1: 1.229
+  method2: 1.229
+n=9:
+  method1: nan
+  method2: 1.510
+</pre>
+
+<p>Parallel to the pitfall of missing floats being represented as NaNs, missing strings are almost always represented as <em>strings</em>.  Generally, one or more reserved values such as 'N/A' or the empty string are used when a string value is missing.  However, those sentinels do not clearly distinguish between "not applicable" and "not available" which are subtly different.</p>
+
+<p>As a toy example, we might have collected names of people, including "middle name."  Having a sentinel value for middle name would not distinguish between survey subjects who have no middle name and those who merely had not provided it.  Reaching just slightly for a data science purpose: perhaps we wish to find the correlation between certain middle names and demographic characteristics.  In the United States, for example, the middle name "Santiago" would be strongly associated with Hispanic family origin; a survey subject who provided no middle name might nonetheless have that middle name.  In principle, a string field could contain different sentinels for, e.g. "No middle name" and "No response" but data sets are <em>very rarely</em> careful in those distinctions.</p>
+
+<h3>SQL</h3>
+
+<p>In SQL databases, an explicit NULL is available for all column types.  Whether a particular column is "nullable" is determined by the database administrator (or whoever had that functional role, however much or little qualified).  This allows a distinction in principle between an explicit NaN for a numeric field and a NULL for missing values.</p>
+
+<p>Unfortunately, many or most actual database tables fail to utilize these available distinctions (i.e. the specific configured and populated tables).  In practice, you are likely to see many combinations of empty strings, NaNs, actual NULLs, or other sentinels, even within SQL databases. This is not because any widely used RDBMS fails to support these different values and types, it is rather that in the history of various clients putting data into them, using various codebases, non-optimal choices were made.</p>
+
+<p>To run the code in the next cells, you need to obtain access to an RDBMS.  The PostgreSQL server running on my local system, in particular, has a database called <code>dirty</code>, and that in turn contains a table called <code>missing</code>.  If you use a different RDBMS, your driver will have a different name, and your engine will use a different scheme in its connection URL.  The particular user, password, host, and port will also vary.  Database servers also often use authentication methods other than a password to grant access.  However, the Python DB-API (<em>database API</em>) is quite consistent, and you will work with the connection object and engine in identical ways when you access other RDBMS's.  For illustrative purposes, we show the PostgreSQL configuration function <code>connect_local()</code> which is contained in <code>setup.py</code>.</p>
+
+In&nbsp;[4]:
+
+<pre># PostgreSQL configuration
+def connect_local():
+    user = &#39;cleaning&#39;
+    pwd = &#39;data&#39;
+    host = &#39;localhost&#39;
+    port = &#39;5432&#39;  
+    db = &#39;dirty&#39;
+    con = psycopg2.connect(database=db, host=host, user=user, password=pwd)
+    engine = create_engine(f&#39;postgresql://{user}:{pwd}@{host}:{port}/{db}&#39;)
+    return con, engine
+</pre>
+
+<p>With the connection established, we can examine some of our data in Python.</p>
+
+In&nbsp;[5]:
+
+<pre>con, engine = connect_local()
+cur = con.cursor()
+# Look at table named &quot;missing&quot;
+cur.execute(&quot;SELECT * FROM missing&quot;)
+for n, (a, b) in enumerate(cur):
+    print(f&quot;{n+1} | {str(a):&gt;4s} | {b}&quot;)
+</pre>
+
+<pre>1 |  nan | Not number
+2 | 1.23 | A number  
+3 | None | A null    
+4 | 3.45 | Santiago  
+5 | 6.78 |           
+6 | 9.01 | None
+</pre>
+
+<p>As Python objects, an SQL NULL is represented as the singleton None, which is a reasonable choice.  Let us review this friendly data representation.</p>
+<ul>
+<li>Row 1 contains a NaN (not computable) and a string describing the row;</li>
+<li>Row 2 contains a regular float value and a string describing it;</li>
+<li>Row 3 contains an SQL NULL (not available) and a string;</li>
+<li>Row 4 contains a regular float value and a regular string;</li>
+<li>Row 5 contains a regular float value and an empty string ("not applicable");</li>
+<li>Row 6 contains a regular float value and a NULL ("not available").</li>
+</ul>
+
+<p>In terms of actually supporting the distinction between a true NULL and a sentinel value like NaN, libraries are of mixed quality.  Pandas has made some strides with version 1.0 by introducing the special singleton <code>pd.NA</code> to be used as a "missing" indicator across data types, instead of <code>np.nan</code>, <code>None</code>, and <code>pd.NaT</code> (Not a Time).  However, as of this writing, the singleton is not utilized in any of the standard data readers, and getting the value into data requires special efforts.  I hope this will have improved by the time you read this.  R's Tidyverse does better because R itself has an <code>NA</code> special value.  Slightly confusingly, R also contains an <em>even more special</em> pseudo-value <code>NULL</code> which is used to indicate that something is undefined (as opposed to simply missing).  R's NULL can result from some expressions and function calls, but it cannot be an element in arrays or data frames.</p>
+
+In&nbsp;[6]:
+
+<pre>%%R
+# Notice NULL is simply ignored in the construction
+tibble(val = c(NULL, NA, NaN, 0), 
+       str = c(&quot;this&quot;, &quot;that&quot;, NA))
+</pre>
+
+<pre># A tibble: 3 x 2
+    val str  
+  &lt;dbl&gt; &lt;chr&gt;
+1    NA this 
+2   NaN that 
+3     0 NA   
+</pre>
+
+<p>What SQL calls NULL, R calls NA; NaN remains a separate value indicating "not computable."<sup><i>NaN</i></sup>  This allows R to interface correctly and unambiguously with SQL, or with the occasional other formats which also explicitly mark "missing" in a non-sentinel manner.</p>
+
+<i>NaN</i><br/>
+The IEEE-754 standard, in fact, reserves a large number of bit patterns as NaNs: 16 million of them for 32-bit floats, and vastly more for 64-bit floats.  Moreover, these many NaNs are divided into a generous number each for *signaling* versus *quiet* NaNs.  In concept, when the standard was developed, the choice of which of the millions of NaNs available (the "payload") could be used to record information about exactly what kind of operation led to the NaN occurring.  That said, no software used in data science—and nearly no software used in array and numeric computation—actually utilizes the distinction among the many NaNs.  In practical terms, NaN is equivalent to a singleton, like R's <code>NA</code>, Python's <code>None</code>, or Javascript's <code>null</code>.
+
+<p>This R code assumes the same PostgreSQL database is available as that used in the Python example.  As with the Python code, a different RDBMS will require a different driver name, and user, password, host, and port will vary in your configuration.</p>
+
+In&nbsp;[7]:
+
+<pre>%%R
+drv &lt;- dbDriver(&quot;PostgreSQL&quot;)
+con &lt;- dbConnect(drv, dbname = &quot;dirty&quot;,
+                 host = &quot;localhost&quot;, port = 5432,
+                 user = &quot;cleaning&quot;, password = &quot;data&quot;)
+sql &lt;- &quot;SELECT * FROM missing&quot;
+data &lt;- tibble(dbGetQuery(con, sql))
+data
+</pre>
+
+<pre># A tibble: 6 x 2
+       a b           
+   &lt;dbl&gt; &lt;chr&gt;       
+1 NaN    &#34;Not number&#34;
+2   1.23 &#34;A number  &#34;
+3  NA    &#34;A null    &#34;
+4   3.45 &#34;Santiago  &#34;
+5   6.78 &#34;          &#34;
+6   9.01  NA         
+</pre>
+
+<p>In contrast, Pandas 1.0 produces the less correct data frame. The <code>engine</code> object was configured and discussed above with the <code>connect_local()</code> function.</p>
+
+In&nbsp;[8]:
+
+<pre>pd.read_sql(&quot;SELECT * FROM missing&quot;, engine)
+</pre>
+
+Out[8]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>NaN</td>
+      <td>Not number</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1.23</td>
+      <td>A number</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NaN</td>
+      <td>A null</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3.45</td>
+      <td>Santiago</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>6.78</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>9.01</td>
+      <td>None</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Hierarchical Formats</h3><p>In formats like JSON that nest data flexibly, there is an obvious way of representing missing data: by not representing it at all.  If you perform hierarchical processing, you will need to check for the presence or absence of a given dictionary key at a given level.  The JSON specification itself does not address NaN values, which means that some systems producing data may choose to use the Javascript <code>null</code> value in its place, producing the ambiguity we have discussed above.  However, many specific libraries extend the definition to recognize NaN (and sometimes <code>inf</code>, which is also a floating-point number) as a value.  To illustrate:</p>
+
+In&nbsp;[9]:
+
+<pre>json.loads(&#39;[NaN, null, Infinity]&#39;)  # null becomes Python None
+</pre>
+
+Out[9]:
+
+<pre>[nan, None, inf]</pre>
+
+<p>Let us represent the same data of the SQL table illustrated above in a (relatively) compact way.  Notice, however, that since in the Python <code>json</code> library NaN is a recognized value, we <em>could</em> explicitly represent all missing keys and match them with <code>null</code> as needed.  Obviously, we data scientists do not usually generate the data we need to consume; so the format we get is the one we need to process.</p>
+
+<p>We can read this particular data into a Pandas DataFrame easily, subject to the sentinel limitation.  Since a data frame imposes a tabular format, the missing row/column positions must be filled with some value, in this case with a NaN as sentinel.  Of course, as discussed in chapter 2 (<em>Data Ingestion – Hierarchical Formats</em>), nested data may simply not be amenable to being represented in a tabular way.</p>
+
+In&nbsp;[10]:
+
+<pre>json_data = &#39;&#39;&#39;
+{&quot;a&quot;: {&quot;1&quot;: NaN, &quot;2&quot;: 1.23, &quot;4&quot;: 3.45, &quot;5&quot;: 6.78, &quot;6&quot;: 9.01},
+ &quot;b&quot;: {&quot;1&quot;: &quot;Not number&quot;, &quot;2&quot;: &quot;A number&quot;, &quot;3&quot;: &quot;A null&quot;,
+       &quot;4&quot;: &quot;Santiago&quot;, &quot;5&quot;: &quot;&quot;}
+}&#39;&#39;&#39;
+</pre>
+
+In&nbsp;[11]:
+
+<pre>pd.read_json(json_data).sort_index()
+</pre>
+
+Out[11]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>NaN</td>
+      <td>Not number</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1.23</td>
+      <td>A number</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>NaN</td>
+      <td>A null</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>3.45</td>
+      <td>Santiago</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6.78</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>9.01</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Let us also process this JSON data in a more hierarchical and procedural way for illustration, classifying special/missing values as we encounter them.  For the example, we assume that the top level is a dictionary of dictionaries, but obviously we could walk other structures as well if needed.</p>
+
+In&nbsp;[12]:
+
+<pre>data = json.loads(json_data)
+rows = {row for dct in data.values() 
+            for row in dct.keys()}
+
+for row in sorted(rows):
+    for col in data.keys():
+        val = data[col].get(row)
+        if val is None:
+            print(f&quot;Row {row}, Col {col}: Missing&quot;)
+        elif isinstance(val, float) and math.isnan(val):
+            print(f&quot;Row {row}, Col {col}: Not a Number&quot;)
+        elif not val:
+            print(f&quot;Row {row}, Col {col}: Empty value {repr(val)}&quot;)
+</pre>
+
+<pre>Row 1, Col a: Not a Number
+Row 3, Col a: Missing
+Row 5, Col b: Empty value &#39;&#39;
+Row 6, Col b: Missing
+</pre>
+
+<h3>Sentinels</h3>
+
+<p>In textual data formats, mainly delimited and fixed width files, missing data is indicated either by absence or by a sentinel.  Both delimited and fixed width formats are able to omit a certain field in a row—albeit, in fixed width, this does not distinguish among an empty string, a string of spaces, and a missing value.  Two commas next to each other in CSV should be unambiguous for "no value." Ideally, this absence should be used to indicate missingness, and potentially allow some other sentinel to indicate "Not Applicable", "Not Calculable", "No Middle Name", or other specific markers for known values that fall outside the domain of a variable.  In practice, however, the "best practice" I recommend here is often not what is used in the data sets you will actually need to work with.</p>
+
+<p>Use of sentinels is not limited to text formats.  Often in SQL, for example, TEXT or CHAR columns that could, in principle, be made nullable and use NULL to indicate mising values instead use sentinels (and not always single sentinels; in practice they often acquire multiple markers over multiple generations of software changes).  Sometimes formats such as JSON that can hold text values likewise use sentinels rather than omitting keys.  Even in formats like HDF5 that enforce data typing, sometimes sentinel numeric values are used to indicate missing values rather than relying on NaN as a special marker (which has its own problems, discussed above).</p>
+
+<p>In Pandas, in particular, as of version 1.0, the following sentinel values are recognized by default as meaning "missing" when reading delimited or fixed width files: '', '#N/A', '#N/A N/A', '#NA', '-1.#IND', '-1.#QNAN', '-NaN', '-nan', '1.#IND', '1.#QNAN', '<NA>', 'N/A', 'NA', 'NULL', 'NaN', 'n/a', 'nan', 'null'. Some of these must arise in domains or from tools I am personally unfamiliar with, but many I have seen.  However, I have also encountered numerous sentinels not in that list.  You will need to consider sentinels for your specific data set, and such defaults are only some first guesses the tool provides.  Other tools will have different defaults.</p>
+
+<p>Libraries for working with data sets, often as data frames, will have mechanisms to specify the particular values to treat as sentinels for missing data.  Let us look at an example that is closely based on real-world data obtained from the United States National Oceanic and Atmospheric Administration (NOAA).  This data was, in fact, provided as CSV files;  a more descriptive filename is used here, and many of the columns are omitted.  But only one data value is changed in the example.  In other words, this is a data set I actually had to work with outside of writing this book, and the issues discussed were not ones I knew about in advance of doing that.</p>
+
+<p>The data set we read below concerns weather measurements at a particular weather station.  The station at Sorstokken, Norway, is chosen here more-or-less at random from thousands available. Others stations employ the same encoding, which is nowhere obviously documented.  Unfortunately, undocumented or underdocumented field contraints are the rule in published data, not the exception.  The column names are somewhat abbreviated, but not too hard to guess the meaning of: temperature (℉), maximum wind gust speed (mph), etc.</p>
+
+In&nbsp;[13]:
+
+<pre>sorstokken = pd.read_csv(&#39;data/sorstokken-no.csv.gz&#39;)
+sorstokken
+</pre>
+
+Out[13]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>39.7</td>
+      <td>6.2</td>
+      <td>52.1</td>
+      <td>30.4</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>2019-01-02</td>
+      <td>36.4</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>29.8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1001499999</td>
+      <td>2019-01-03</td>
+      <td>36.5</td>
+      <td>3.3</td>
+      <td>999.9</td>
+      <td>35.6</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1001499999</td>
+      <td>UNKNOWN</td>
+      <td>45.6</td>
+      <td>2.2</td>
+      <td>22.0</td>
+      <td>44.8</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>295</th>
+      <td>1001499999</td>
+      <td>2019-12-17</td>
+      <td>40.5</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>39.2</td>
+    </tr>
+    <tr>
+      <th>296</th>
+      <td>1001499999</td>
+      <td>2019-12-18</td>
+      <td>38.8</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>38.2</td>
+    </tr>
+    <tr>
+      <th>297</th>
+      <td>1001499999</td>
+      <td>2019-12-19</td>
+      <td>45.5</td>
+      <td>6.1</td>
+      <td>999.9</td>
+      <td>42.7</td>
+    </tr>
+    <tr>
+      <th>298</th>
+      <td>1001499999</td>
+      <td>2019-12-20</td>
+      <td>51.8</td>
+      <td>6.2</td>
+      <td>35.0</td>
+      <td>41.2</td>
+    </tr>
+  </tbody>
+</table>
+<p>299 rows × 6 columns</p>
+
+<p>We notice a few things in the view of a selection of the table.  The DATE value UNKNOWN is included (by my construction).  Also, some GUST values are 999.9 (in the original data).  The use of several 9 digits as a sentinel is a common convention.  The number of 9s used varies, however, as well as does the position of a decimal point if any is used.  Another common convention is using a -1 as a sentinel for numeric values that semantically must be positive for legitimate values.  For example, the -1 convention might sensibly be used for wind gust speed, but it could not be for degrees Fahrenheit or Celsius which can perfectly well have the value -1 for ordinary Earth surface temperatures.  On the other hand, if we were using the same units to measure the temperatures inside an iron forge (melting point of iron is 2,800℉/1,538℃), -1 would be safely outside the possible operating range.</p>
+
+<p>Looking at the minimum and maximum values of a given variable is often a clue about the sentinels used.  For numbers—and also for dates—a value that is <em>unreasonably large</em> or <em>unreasonably small</em> is generally used for a sentinel.  This can go wrong where legitimate measurements later exceed their initially anticipated range.</p>
+
+In&nbsp;[14]:
+
+<pre>pd.DataFrame([sorstokken.min(), sorstokken.max()])
+</pre>
+
+Out[14]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>27.2</td>
+      <td>1.2</td>
+      <td>17.1</td>
+      <td>16.5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>UNKNOWN</td>
+      <td>88.1</td>
+      <td>999.9</td>
+      <td>999.9</td>
+      <td>63.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Here we see that TEMP and DEWP seem always to fall within a "reasonable" range.  DATE alerts us to a problem value this way; it might also do so, but possibly more subtly, if the sentinel had been, e.g. 1900-01-01, which is an actual date but one from before NOAA measurements were taken.  Likewise, VISIB and GUST have unreasonably high and <em>special</em> looking values.  For string values, sentinels are quite likely to occur right in the middle of valid values.  "No Middle Name" is alphabetically between "Naomi" and "Nykko."  Let us look more closely at these variables with sentinels.  Outliers and standard deviation (σ) are discussed more in a later section.</p>
+
+In&nbsp;[15]:
+
+<pre>print(&quot;Normal max:&quot;)
+for col in [&#39;VISIB&#39;, &#39;GUST&#39;]:
+        s = sorstokken[col]
+        print(col, s[s &lt; 999.9].max(), 
+              &quot;...standard deviation w/ &amp; w/o sentinel:&quot;,
+              f&quot;{s.std():.1f} / {s[s &lt; 999.9].std():.1f}&quot;)
+</pre>
+
+<pre>Normal max:
+VISIB 6.8 ...standard deviation w/ &amp; w/o sentinel: 254.4 / 0.7
+GUST 62.2 ...standard deviation w/ &amp; w/o sentinel: 452.4 / 8.1
+</pre>
+
+<p>I believe VISIB is measured in miles, and seeing a thousand miles is unreasonable.  GUST wind speed is in MPH, and likewise 999.9 is not something that will occur on Earth.  However, one should worry when sentinels are within three orders of magnitude of actual values, as here.  For power law distributed values, even that rule of thumb about orders of magnitude is of little help.</p>
+
+<p>In Pandas and other tools, we can instruct the tool to look for specific sentinels, and substitute specific values.  Of course, we could do so after data is read into a data structure using regular data frame filtering and manipuation techniques.  If we can do so at read time, so much the better.  Here we look for sentinels on a column-specific basis:</p>
+
+In&nbsp;[16]:
+
+<pre>sorstokken = pd.read_csv(&#39;data/sorstokken-no.csv.gz&#39;, 
+                         na_values={&#39;DATE&#39;: &#39;UNKNOWN&#39;, 
+                                    &#39;VISIB&#39;: &#39;999.9&#39;,
+                                    &#39;GUST&#39;: &#39;999.9&#39;},
+                         parse_dates=[&#39;DATE&#39;])
+sorstokken.head()
+</pre>
+
+Out[16]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>39.7</td>
+      <td>6.2</td>
+      <td>52.1</td>
+      <td>30.4</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>2019-01-02</td>
+      <td>36.4</td>
+      <td>6.2</td>
+      <td>NaN</td>
+      <td>29.8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1001499999</td>
+      <td>2019-01-03</td>
+      <td>36.5</td>
+      <td>3.3</td>
+      <td>NaN</td>
+      <td>35.6</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1001499999</td>
+      <td>NaT</td>
+      <td>45.6</td>
+      <td>2.2</td>
+      <td>22.0</td>
+      <td>44.8</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1001499999</td>
+      <td>2019-01-06</td>
+      <td>42.5</td>
+      <td>1.9</td>
+      <td>NaN</td>
+      <td>42.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The topics in this section are largely driven by data formats themselves.  Let us turn to anomalies caused more often by collection processes.</p>
+

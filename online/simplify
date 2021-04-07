@@ -1,0 +1,35 @@
+#!/usr/bin/env python
+
+import sys
+import re
+
+fname = sys.argv[1]
+with open(fname) as fh:
+    html = fh.read()
+    html = '<h1' + html.split('<h1', maxsplit=1)[1]
+    nocss = [
+        r' id="[^"]*"',
+        r' class="[^"]*"',
+        r'<div[^>]*>',
+        r'</div[^>]*>',
+        r'<span[^>]*>',
+        r'</span[^>]*>',
+        r'<a +href="#.*?</a>',
+        r'</body>',
+        r'</html>',
+        r'(?s)<style.*?</style>',
+    ]
+    for remove in nocss:
+        html = re.sub(remove, '', html)
+    html = re.sub(r'\n(\n *)+', r'\n\n', html)
+
+parts = html.split('<h2>')
+intro = parts[0]
+sections = ["<h2>" + part for part in parts[1:]]
+
+for i, segment in enumerate([intro] + sections):
+    segname = fname.replace('.html', f'-fragment-{i}.html')
+    print(segname)
+    with open(segname, 'w') as fh:
+        fh.write(segment)
+

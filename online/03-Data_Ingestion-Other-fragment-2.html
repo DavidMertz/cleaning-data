@@ -1,0 +1,140 @@
+<h2>Portable Document Format</h2>
+
+<blockquote><p>This functionary grasped it in a perfect agony of joy, opened it with 
+a trembling hand, cast a rapid glance at its contents, and then, 
+scrambling and struggling to the door, rushed at length unceremoniously 
+from the room and from the house.<br/>–Edgar Allan Poe</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Identifying tabular regions</li>
+<li>Extracting plain text</li>
+</ul>
+
+<p>There are a great many commercial tools to extract data which has become hidden away in PDF (portable document format) files.  Unfortunately, many organizations—government, corporate, and others—issue reports in PDF format but do not provide data formats more easily accessible to computer analysis and abstraction.  This is common enough to have provided impetus for a cottage industry of tools for semi-automatically extracting data back out of these reports.  This book does not recommend use of proprietary tools about which there is no guarantee of maintenance and improvement over time; as well, of course, those tools cost money and are an impediment to cooperation among data scientists who work together on projects without necessarily residing in the same "licensing zone."</p>
+
+<p>There are two main elements that are likely to interest us in a PDF file.  An obvious one is tables of data, and those are often embedded in PDFs.  Otherwise, a PDF can often simply be treated as a custom text format, as we discuss in a section below.  Various kinds of lists, bullets, captions, or simply paragraph text, might have data of interest to us.</p>
+
+<p>There are two open source tools I recommend for extraction of data from PDFs.  One of these it the command-line tool <code>pdftotext</code> which is part of the <strong>Xpdf</strong> and derived <strong>Poppler</strong> software suites.  The second is a Java tool called <strong>tabula-java</strong>.  Tabula-java is in turn the underlying engine for the GUI tool <strong>Tabula</strong>, and also has language bindings for Ruby (<strong>tabula-extractor</strong>), Python (<strong>tabula-py</strong>), R (<strong>tabulizer</strong>), and Node.js (<strong>tabula-js</strong>).  Tabula creates a small web server that allows interaction within a browser to do operations like creating lists of PDFs and selecting regions where tables are located.  The Python and R bindings also allow direct creation of data frames or arrays, with the R binding incorporating an optional graphical widget for region selection.</p>
+
+<p>For this discussion, we do not use any of the language bindings, nor the GUI tools.  For one-off selection of one-page data sets, the selection tools could be useful, but for automation of recurring document updates or families of similar documents, scripting is needed.  Moreover, while the various language bindings are perfectly suitable for scripting, we can be somewhat more language agnostic in this section by limiting ourselves to the command-line tool of the base library.</p>
+
+<p>As an example for this section, let us use a PDF that was output from the preface of this book itself.  There may have been small wording changes by the time you read this, and the exact formatting of the printed book or ebook will surely be somewhat different from this draft version.  However, this nicely illustrates tables rendered in several different styles that we can try to extract as data.  There are three tables, in particular, which we would like to capture.</p>
+
+<p><img src="img/preface-1.png" alt="Preface page 5" width="50%"/></p>
+<p><strong>Image: Page 5 of Book Preface</strong></p>
+
+<p>On page 5 of the draft preface, a table is rendered by both Pandas and tibble, with corresponding minor presentation differences.  On page 7 another table is included that looks somewhat different again.</p>
+
+<p><img src="img/preface-2.png" alt="Preface page 7" width="50%"/></p>
+<p><strong>Image: Page 7 of Book Preface</strong></p>
+
+<p>Running tabula-java requires a rather long command line, so I have created a small bash script to wrap it on my personal system:</p>
+<pre>#!/bin/bash
+# script: tabula
+# Adjust for your personal system path
+TPATH=&#39;/home/dmertz/git/tabula-java/target&#39;
+JAR=&#39;tabula-1.0.4-SNAPSHOT-jar-with-dependencies.jar&#39;
+java -jar &quot;$TPATH/$JAR&quot; $@
+</pre>
+
+<p>Extraction will sometimes automatically recognize tables per page with the <code>--guess</code> option, but you can get better control by specifying a portion of a page where tabula-java should look for a table.  We simply output to STDOUT in the following code cells, but outputting to a file is just another option switch.</p>
+
+In&nbsp;[15]:
+
+<pre>%%bash
+tabula -g -t -p5 data/Preface-snapshot.pdf
+</pre>
+
+<pre>[1]:,,Last_Name,First_Name,Favorite_Color,Age
+&#34;&#34;,Student_No,,,,
+&#34;&#34;,1,Johnson,Mia,periwinkle,12.0
+&#34;&#34;,2,Lopez,Liam,blue-green,13.0
+&#34;&#34;,3,Lee,Isabella,&lt;missing&gt;,11.0
+&#34;&#34;,4,Fisher,Mason,gray,NaN
+&#34;&#34;,5,Gupta,Olivia,sepia,NaN
+&#34;&#34;,6,Robinson,Sophia,blue,12.0
+</pre>
+
+<p>Tabula does a good, but not perfect, job. The Pandas style of setting the name of the index column below the other headers threw it off slightly.  There is also a spurious first column that is usually empty strings, but has a header as the output cell number.  However, these small defects are very easy to clean up, and we have a very nice CSV of the actual data in the table.</p>
+
+<p>Remember from just above, however, that page 5 actually had <em>two tables</em> on it.  Tabula-java only captured the first one, which is not unreasonable, but is not all the data we might want.  Slightly more custom instructions (determined by moderate trial-and-error to determine the region of interest) can capture the second one.</p>
+
+In&nbsp;[16]:
+
+<pre>%%bash
+tabula -a&#39;%72,13,90,100&#39; -fTSV -p5 data/Preface-snapshot.pdf
+</pre>
+
+<pre>First	Last	Age
+&lt;chr&gt;	&lt;chr&gt;	
+bl&gt;		
+Mia	Johnson	12
+Liam	Lopez	13
+Isabella	Lee	11
+Mason	Fisher	NaN
+Olivia	Gupta	NaN
+Sophia	Robinson	12
+</pre>
+
+<p>To illustrate the output options, we chose tab-delimited rather than comma-separated for the output.  A JSON output is also available. Moreover, by adjusting the left margin (as percent, but as typographic points is also an option), we can eliminate the unecessary row numbers.  As before, the ingestion is good but not perfect.  The tibble formatting of data type markers is superfluous for us.  Discarding the two rows with unnecessary data is straightforward.</p>
+
+<p>Finally for this example, let us capture the table on page 7 that does not have any of those data frame library extra markers.  This one is probably more typical of the tables you will encounter in real work.  For the example, we use points rather than page percentage to indicate the position of the table.</p>
+
+In&nbsp;[17]:
+
+<pre>%%bash
+tabula -p7 -a&#39;120,0,220,500&#39; data/Preface-snapshot.pdf
+</pre>
+
+<pre>Number,Color,Number,Color
+1,beige,6,alabaster
+2,eggshell,7,sandcastle
+3,seafoam,8,chartreuse
+4,mint,9,sepia
+5,cream,10,lemon
+</pre>
+
+<p>The extraction here is perfect, although the table itself is less than ideal in that it it repeats the number/color pairs twice.  However, that is likewise easy enough to modify using data frame libraries.</p>
+
+<p>The tool tabula-java, as the name suggests, is only really useful for identifying tables.  In contrast, pdftotext creates a <em>best-effort</em> purely text version of a PDF.  Most of the time this is quite good.  From that, standard text processing and extraction techniques usually work well, including those that parse tables.  However, since an entire document (or a part of it selected by pages) is output, that lets us work with other elements like bullet lists, raw prose, or other identifiable data elements of a document.</p>
+
+In&nbsp;[18]:
+
+<pre>%%bash
+# Start with page 7, tool writes to .txt file 
+# Use layout mode to preserve horizontal position
+pdftotext -f 7 -layout data/Preface-snapshot.pdf
+# Remove 25 spaces from start of lines
+# Wrap other lines that are too wide
+sed -E &#39;s/^ {,25}//&#39; data/Preface-snapshot.txt |
+    fmt -s | 
+    head -20
+</pre>
+
+<pre>• Missing data in the Favorite Color field should be substituted with
+the string &lt;missing&gt;.
+• Student ages should be between 9 and 14, and all other values are
+considered missing data.
+• Some colors are numerically coded, but should be dealiased. The
+mapping is:
+
+Number     Color      Number    Color
+      1       beige          6     alabaster
+      2       eggshell       7     sandcastle
+      3       seafoam        8     chartreuse
+      4       mint           9     sepia
+      5       cream          10    lemon
+
+Using the small test data set is a good way to test your code. But try
+also manually adding more
+rows with similar, or different, problems in them, and see how well your
+code produces a reasonable
+result.
+</pre>
+
+<p>The tabular part in the middle would be simple to read as a fixed width format.  The bullets at top or the paragraph at bottom might be useful for other data extraction purposes.  In any case, it is plain text at this point, which is easy to work with.</p>
+
+<p>Let us turn now to analyzing images, mostly for their metadata and overall statistical characteristics.</p>
+

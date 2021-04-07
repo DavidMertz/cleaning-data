@@ -1,0 +1,163 @@
+<h2>Exercises</h2>
+
+<p>The two exercises in this chapter ask you to look for anomalies first in quantitative data, then in categorical data.</p>
+
+<h3>A Famous Experiment</h3>
+
+<p>The Michelson–Morley experiment was an attempt in the late 19th century to detect the existence of the <em>luminiferous aether</em>, a widely assumed medium that would carry light waves.  This was the most famous "failed experiment" in the history of physics in that it did not detect what it was looking for—something we now know not to exist at all.  The general idea was to measure the speed of light under different orientations of the equipment relative to the direction of movement of the earth, since relative movement of the ether medium would add or subtract from the speed of the wave.  Yes, it does not work that way under the theory of relativity, but it was a reasonable guess 150 years ago.</p>
+
+<p>Apart from the physics questions, the data set derived by the Michelson-Morley experiment is widely available, including as a sample built into R.  The same data is available at:</p>
+<blockquote><p><a href="https://www.gnosis.cx/cleaning/morley.dat">https://www.gnosis.cx/cleaning/morley.dat</a></p>
+</blockquote>
+<p>Figuring out the format, which is not complex, is a good first step of this exercise (and typical of real data science work).</p>
+
+<p>The specific numbers in this data are measurements of the speed of light in km/s with a zero point of 299,000.  So, for example, the mean measurement in experiment 1 was 299,909 km/s.  Let us look at the data in the R bundle.</p>
+
+In&nbsp;[47]:
+
+<pre>%%R -o morley
+data(morley)
+morley %&gt;%
+    group_by(`Expt`) %&gt;%
+    summarize(Mean = mean(Speed), Count = max(Run))
+</pre>
+
+<pre>`summarise()` ungrouping output (override with `.groups` argument)
+# A tibble: 5 x 3
+   Expt  Mean Count
+  &lt;int&gt; &lt;dbl&gt; &lt;int&gt;
+1     1  909     20
+2     2  856     20
+3     3  845     20
+4     4  820.    20
+5     5  832.    20
+</pre>
+
+<p>In the summary, we just look at the number of runs of each experimental setup, and the mean across that setup.  The raw data has 20 measurements within each setup.</p>
+
+<p>Using whatever programming language and tools you prefer, identify the outliers first within each setup (defined by an <code>Expt</code> number) and then within the data collection as a whole.  The hope in the original experiment was that each setup would show a significant difference in central tendency, and indeed their means are somewhat different.  This book and chapter does not explore confidence levels and null hypotheses in any detail, but create a visualization that aids you in gaining visual insight into how much apparent difference exists between the several setups.</p>
+
+<p>If you discard the outliers within each setup, are the differences between setups increased or decreased? Answer with either a visualization or by looking at statistics on the reduced groups.</p>
+
+<h3>Misspelled Words</h3>
+
+<p>For this exercise we return to the 25,000 human measurements we have used to illustrate a number of concepts.  However, in this variation of the data set, each row has a person's first name (pulled from the US Social Security Agency list of common first names over the last century; apologies that the names lean Anglocentric because of the past history of US population and immigration trends).</p>
+
+<p>The data set for this exercise can be found at:</p>
+<blockquote><p><a href="https://www.gnosis.cx/cleaning/humans-names.csv">https://www.gnosis.cx/cleaning/humans-names.csv</a></p>
+</blockquote>
+
+<p>Unfortunately, our hypothetical data collectors for this data set are simply terrible typists, and they make typos when entering names with alarming frequency.  There are some number of intended names in this data set, but quite a few simple miscodings of those names as well.  The problem is: how do we tell a real name from a typo?</p>
+
+<p>There are a number of ways to measure the similarity of strings, and that provide a clue as to likely typos.  One general class of approach is in terms of <em>edit distance</em> between strings. The R package <strong>stringdist</strong>, for example provides Damerau-Levenshtein, Hamming, Levenshtein, and optimal sting alignment, as measures of edit distance.  Less edit-specific fuzzy matching techniques utilize a "bag of n-grams" approach, and include q-gram, cosine distance, and Jaccard distance. Some heuristic metrics like Jaro and Jaro-Winkler are also included in <code>stringdist</code> along with the other measures mentioned.  Soundex, soundex variants, and metaphone look for similarity of the sounds of words as pronounced, but are therefore specific to language and even regional dialect.</p>
+
+<p>In a reversal of the more common pattern of Python versus R libraries, Python is the one that scatters string similarity measures over numerous libraries, each including just a few measures.  However, <strong>python-Levenshtein</strong> is a very nice package including most of these measures.  If you want cosine similarity, you may have to use <code>sklearn.metrics.pairwise</code> or another module.  For phonetic comparisons, <strong>fonetika</strong> and <strong>soundex</strong> both support multiple languages (but different languages for each; English is in common for almost all packages).</p>
+
+<p>On my personal system, I have a command-line utility called <code>similarity</code> that I use to measure how close strings are to each other.  This particular few line script measures Levenshtein distance, but also normalizes it to the length of the longer string.  A short name will have a small numeric measure of distance, even betweeen dissimilar strings, while long strings that are close overall can have a larger measure before normalization (depending on what measure is chosen, but for most of them).  A few examples show this.</p>
+
+In&nbsp;[48]:
+
+<pre>%%bash 
+similarity David Davin
+</pre>
+
+<pre>Levenshtein distance: 1
+Similarity ratio: 0.8
+</pre>
+
+In&nbsp;[49]:
+
+<pre>%%bash
+similarity David Maven
+</pre>
+
+<pre>Levenshtein distance: 3
+Similarity ratio: 0.4
+</pre>
+
+In&nbsp;[50]:
+
+<pre>%%bash
+similarity &quot;the quick brown fox jumped&quot; \
+           &quot;thee quikc brown fax jumbed&quot;
+</pre>
+
+<pre>Levenshtein distance: 5
+Similarity ratio: 0.814814814815
+</pre>
+
+<p>For this exercise, your goal is to identify every <em>genuine</em> name, and correct all the misspelled ones to the correct canonical spelling.  Keep in mind that sometimes multiple legitimate names are actually close to each other in terms of similarity measures.  However, it is probably reasonable to assume that <em>rare</em> spellings are typos, at least if they are also relatively similar to common spellings.  You may use whatever programming language, library, and metric you feel is the most useful for the task.</p>
+
+<p>Reading in the data, we see it is similar to the human measures we have seen before.</p>
+
+In&nbsp;[51]:
+
+<pre>names = pd.read_csv(&#39;data/humans-names.csv&#39;)
+names.head()
+</pre>
+
+Out[51]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Name</th>
+      <th>Height</th>
+      <th>Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>James</td>
+      <td>167.089607</td>
+      <td>64.806216</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>David</td>
+      <td>181.648633</td>
+      <td>78.281527</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Barbara</td>
+      <td>176.272800</td>
+      <td>87.767722</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>John</td>
+      <td>173.270164</td>
+      <td>81.635672</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Michael</td>
+      <td>172.181037</td>
+      <td>82.760794</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>It is easy to see that some "names" occur very frequently and others only rarely.  Look at the middling values as well in working on this exercise.</p>
+
+In&nbsp;[52]:
+
+<pre>names.Name.value_counts()
+</pre>
+
+Out[52]:
+
+<pre>Elizabeth    1581
+Barbara      1568
+Jessica      1547
+Jennifer     1534
+             ... 
+Josep           1
+iWlliam         1
+Joseeph         1
+eJennifer       1
+Name: Name, Length: 249, dtype: int64</pre>
+

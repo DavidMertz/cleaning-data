@@ -1,0 +1,448 @@
+<h2>Other Formats</h2>
+
+<blockquote><p>Let a hundred flowers bloom; let a hundred schools of thought contend.<br/>
+–Confucian saying</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Binary columnar data files</li>
+<li>Hierarchical array data</li>
+<li>Single-file RDBMS</li>
+</ul>
+
+<p>A variety of data formats that you may encounter can be used for holding tabular data.  For the most part these do not introduce any special new cleanliness concerns that we have not addressed in earlier sections.  Properties of the data themselves are discussed in later chapters.  The data type options vary between storage formats, but the same kinds of general concerns that we discussed with RDBMS's apply to all of them.  In the main, from the perspective of this book, these formats simply require somewhat different APIs to get at their underlying data, but all provide data types per column.  The formats addressed herein are not an exhaustive list, and clearly new ones may arise or increase in significance after the time of this writing.  But the principles of access should be similar for formats not discussed.</p>
+
+<p>The closely related formats <strong>HDF5</strong> and <strong>NetCDF</strong> (discussed below) are largely interoperable, and both provide ways of storing multiple arrays, each with metadata associated and also allowing highly dimensional data, not simply tabular 2-D arrays.  Unlike with the data frame model, arrays within these scientific formats are of homogeneous type throughout.  That is, there is no mechanism (by design) to store a text column and a numeric column within the same object, nor even numeric columns of different bit-widths.  However, since they allow multiple arrays in the same file, full generality is available, just in a different way than within the SQL or data frame model.</p>
+
+<p><strong>SQLite</strong> (discussed below) is a file format that provides a relational database, consisting potentially of multiple tables, within a single file.  It is extremely widely used, being present and used everywhere from on every iOS and Android device up to the largest supercomputer clusters.  An interface for SQLite is part of the Python standard library and is available for nearly all other programming languages.</p>
+
+<p><strong>Apache Parquet</strong> (discussed below) is a column-oriented data store.  What this amounts to is simply a way to store data frames or tables to disk, but in a manner that optimizes common operations that typically vectorize along columns rather than along rows.  A similar philosophy motivates columnar RDBMS's like <strong>Apache Cassandra</strong> and <strong>MonetDB</strong>, both of which are SQL databases, simply with different query optimization possibilities.  <strong>kdb+</strong> is an older, and non-SQL, approach to a similar problem.  PostgreSQL and <strong>MariaDB</strong><sup><i>mariadb</i></sup> also both have optional storage formats that use column organization.  Generally these internal optimizations are not direct concerns for data science, but Parquet requires its own non-SQL APIs.</p>
+
+<i>mariadb</i><br/>
+MariaDB is a fork of MySQL, created by MySQL creator Monty Widenius.  It was motivated by intellectual property freedom concerns after Oracle acquired MySQL in 2009.  For the most part, the design and features are similar to those of MySQL, although some advanced features have diverged since that split.  You may be using MariaDB, in fact, even if you are unaware of doing so, since the shell tool and drivers still generally retain the name <code>mysql</code> for compatibility.
+
+<hr>
+<p>There are a number of binary data formats that are reasonably widely used, but I do not specifically discuss in this book.  Many other formats have their own virtues, but I have attempted to limit the discussion to the handful that I feel you are <em>most likely</em> to encounter in regular work as a data scientist.  Some additional formats are listed below, with characterization mostly adapted from their respective home pages.  You can see in the descriptions which discussed formats they most resemble, and generally the identical data integrity and quality concerns apply as in the formats I discuss.  Differences are primarily in performance characteristics: how big are the files on disk, how fast can they be read and written under different scenarios, and so on.</p>
+
+<ul>
+<li><strong>Feather</strong> (and <strong>Arrow</strong>): Feather is basically a direct serialization of the Arrow in-memory format for storage on disk with a very thin adaptor layer.</li>
+</ul>
+<blockquote><p>Apache Arrow is a development platform for in-memory analytics. It specifies a standardized language-independent columnar memory format for flat and hierarchical data, organized for efficient analytic operations on modern hardware.</p>
+</blockquote>
+
+<ul>
+<li><strong>Apache Avro</strong>: Avro is a data serialization system that provides rich data structures, a compact, fast, binary data format, and a container file to store persistent data.  It integrates with dynamic languages without code generation being needed (unlike in similar systems such as <strong>Thrift</strong> and <strong>Protocol Buffers</strong>).</li>
+</ul>
+
+<ul>
+<li><strong>bcolz</strong>: As described by the project.</li>
+</ul>
+<blockquote><p>bcolz provides columnar, chunked data containers that can be compressed either in-memory and on-disk. Column storage allows for efficiently querying tables, as well as for cheap column addition and removal. It is based on NumPy, and uses it as the standard data container to communicate with bcolz objects, but it also comes with support for import/export facilities to/from HDF5/PyTables tables and pandas dataframes.</p>
+</blockquote>
+
+<ul>
+<li><strong>Zarr</strong>: As described by the project.</li>
+</ul>
+<blockquote><p>Zarr provides classes and functions for working with N-dimensional arrays that behave like NumPy arrays but whose data is divided into chunks and each chunk is compressed. If you are already familiar with HDF5 then Zarr arrays provide similar functionality, but with some additional flexibility.</p>
+</blockquote>
+
+<h3>HDF5 and NetCDF-4</h3>
+
+<p>There is a slightly convoluted history of the Hierarchical Data Format, which was begun by the National Center for Supercomputing Applications (NCSA) in 1987.  HDF4 was significantly over-engineered, and is far less widely used now.  HDF5 simplified the file structure of HDF4.  It consists of <em>datasets</em>, which are multidimensional arrays of a single data type, and <em>groups</em>, which are container structures holding datasets and other groups.  Both groups and datasets may have attributes attached to them, which are any pieces of named metadata.  What this, in effect, does is emulate a filesystem within a single file.  The nodes or "files" within this virtual filesystem are array objects.  Generally, a single HDF5 file will contain a variety of related data for working with the same underlying problem.</p>
+
+<p>The Network Common Data Form (NetCDF) is a library of functions for storing and retrieving array data.  The project itself is nearly as old as HDF, and is an open standard that was developed and supported by a variety of scientific agencies. As of its version 4, it supports using HDF5 as storage backend; earlier versions used some other file formats, and current NetCDF software requires continued support for those older formats.  Occasionally NetCDF-4 files do enough special things with their contents that reading them with generic HDF5 libraries is awkward.</p>
+
+<p>Generic HDF5 files typically have an extension of <code>.h5</code>, <code>.hdf5</code>, <code>.hdf</code>, or <code>.he5</code>.  These should all represent the same binary format, and other extensions occur sometimes too. Some corresponding extensions for HDF4 also exist.  Oddly, even though NetCDF can consist of numerous underlying file formats, they all seem standardized on the <code>.nc</code> extension.</p>
+
+<h4>Tools and Libraries</h4>
+
+<p>Although I generally do not rely on GUI tools, in the case of viewing the fairly complex structure of HDF5, they can help.  For example, a file from NASA's Earth Science Data collection is included in this book's sample data repository.  Overall, NASA collects petabytes of Users can freely register to obtain data sets from NASA, which in aggregate is petabytes of information.  This particular HDF5/NetCDF file contains datasets for surface pressure, vertical temperature profiles, surface and vertical wind profiles, tropopause pressure, boundary layer top pressure, and surface geopotential for a 98 minute period.  In particular, some of the data is spatially 3-dimensional.</p>
+
+<p>A view of a small portion of the data using the open source viewer <strong><a href="https://hdf-compass.readthedocs.io/en/latest/index.html">HDF Compass</a></strong> illustrates some of the structure.  The particular dataset viewed is one of 16 in the file.  This DELP dataset is about <em>pressure thickness</em>, and contains both an array of 32-bit values and 8 attributes describing the dataset.  You can see in the screenshot below that this particular GUI tool presents the 3rd dimension as a selection widget, and the first two dimensions in a tabular view.</p>
+
+<p><img src="img/HDFCompass.png" alt="HDF Compass NASA data" width="65%"/></p>
+<p><strong>Image: HDF Compass NASA Data</strong></p>
+
+<p>Within Python, there are two popular open source libraries for working with HDF5, <strong>PyTables</strong> and <strong>h5py</strong>.  For working with NetCDF specifically, there is a library <strong>netcdf4-python</strong> as well.  If you wish to read data from HDF5 files, and not to add NetCDF specific metadata, one of the general HDF5 tools is fine (h5py handles special metadata better than PyTables).</p>
+
+<p>PyTables and h5py have moderately different attitudes.  H5py stays close to HDF5 spec itself while PyTables attempts to provide a higher-level "Pythonic" interface.  PyTables has the advantage that its data model borrows from, and acknowledges, a library for XML access that this author wrote way back in 2000; however, that advantage may be less relevant for general readers than for me personally.  In the R world, the library <strong>rhdf5</strong> is available.</p>
+
+<p>In libraries for working with HDF5 data, a degree of laziness is allowed when dealing with large data sets.  In the Python interfaces, data sets are virtualized NumPy arrays; importantly you can perform slice operations into these arrays, and only actually read into memory the indicated data.  You may be dealing with terabytes of underlying information, but process or modify only megabytes at a time (or at all), with efficient reading and writing from regions of on disk arrays.</p>
+
+<p>The names for data files used by NASA are verbose but contain detailed indication in the names themselves of the nature of the data sets within them.  Let us open one file, and take a look at a summary of its data sets.  We will show the data set name, its dimensions, its data type, its shape, and the 'units' attribute that these all happen to have.  In general, attributes may have any names, but NASA has conventions about which to use.</p>
+
+In&nbsp;[54]:
+
+<pre>import h5py
+h5fname = (&#39;data/earthdata/OMI-Aura_ANC-OMVFPITMET&#39;
+           &#39;_2020m0216t225854-o82929_v003&#39;
+           &#39;-2020m0217t090311.nc4&#39;)
+
+data = h5py.File(h5fname, mode=&#39;r&#39;)
+
+for name, arr in data.items():
+    print(f&quot;{name:6s} | {str(arr.shape):14s} | &quot;
+          f&quot;{str(arr.dtype):7s} | {arr.attrs[&#39;units&#39;][0]}&quot;)
+</pre>
+
+<pre>DELP   | (1494, 60, 47) | float32 | Pa
+PBLTOP | (1494, 60)     | float32 | Pa
+PHIS   | (1494, 60)     | float32 | m+2 s-2
+PS     | (1494, 60)     | float32 | Pa
+T      | (1494, 60, 47) | float32 | K
+TROPPB | (1494, 60)     | float32 | Pa
+U      | (1494, 60, 47) | float32 | m s-1
+U10M   | (1494, 60)     | float32 | m s-1
+V      | (1494, 60, 47) | float32 | m s-1
+V10M   | (1494, 60)     | float32 | m s-1
+lat    | (1494, 60)     | float32 | degrees_north
+lev    | (47,)          | int16   | 1
+line   | (1494,)        | int16   | 1
+lon    | (1494, 60)     | float32 | degrees_east
+sample | (60,)          | int16   | 1
+time   | (1494,)        | float64 | seconds since 1993-01-01 00:00:00
+</pre>
+
+<p>We can lazily create a memory view into only part of one of the dataset arrays.  In the example, we have opened in read-only mode, but if we had opened using the <code>'r+'</code> or <code>'a'</code> modes we could change the file.  Use the <code>'w'</code> mode with extreme caution since it will overwrite an existing file.  If the mode allows modification on disk, calling <code>data.flush()</code> or <code>data.close()</code> will write any changes back to the HDF5 source.</p>
+
+<p>Let us create a view of only a small section of the 3-dimensional V dataset.  We are not particularly concerned here with understanding the domain of the data, but just demonstrating the APIs.  In particular, notice that we have used a stride in one dimension to show that the general NumPy style of complex memory views is available.  Only the data referenced is actually put into main memory while the rest stays on disk.</p>
+
+In&nbsp;[55]:
+
+<pre># A 3-D block from middle of DELP array
+middle = data[&#39;V&#39;][::500, 10:12, :3]
+middle
+</pre>
+
+Out[55]:
+
+<pre>array([[[17.032158  , 12.763597  ,  3.7710803 ],
+        [16.53227   , 12.759642  ,  4.1722884 ]],
+
+[[ 4.003829  , -1.0843939 , -6.7918572 ],
+        [ 3.818467  , -1.0030019 , -6.6708655 ]],
+
+[[-2.7798688 ,  0.24923703, 20.513933  ],
+        [-2.690715  ,  0.2226392 , 20.473366  ]]], dtype=float32)</pre>
+
+<p>If we modify the data in the view <code>middle</code>, it will be written back when we flush or close the handle (if not in read-only mode).  We might also use our data slice for other computations or data science purposes.  For example, perhaps such a selection acts as tensors that are input into a neural network.  In a simpler case, perhaps we simply want to find some statistics or reduction/abstraction on the data.</p>
+
+In&nbsp;[56]:
+
+<pre>middle.mean(axis=1)
+</pre>
+
+Out[56]:
+
+<pre>array([[16.782215  , 12.76162   ,  3.9716845 ],
+       [ 3.911148  , -1.0436978 , -6.7313614 ],
+       [-2.735292  ,  0.23593812, 20.493649  ]], dtype=float32)</pre>
+
+<hr>
+<p>Working with HDF5 files in R—or most any other language—is generally similar to doing so from Python. Let us take a look with the R library <strong>rhdf5</strong>.</p>
+
+In&nbsp;[57]:
+
+<pre>%%R -i h5fname
+library(rhdf5)
+h5ls(h5fname)
+</pre>
+
+<pre>   group   name       otype  dclass            dim
+0      /   DELP H5I_DATASET   FLOAT 47 x 60 x 1494
+1      / PBLTOP H5I_DATASET   FLOAT      60 x 1494
+2      /   PHIS H5I_DATASET   FLOAT      60 x 1494
+3      /     PS H5I_DATASET   FLOAT      60 x 1494
+4      /      T H5I_DATASET   FLOAT 47 x 60 x 1494
+5      / TROPPB H5I_DATASET   FLOAT      60 x 1494
+6      /      U H5I_DATASET   FLOAT 47 x 60 x 1494
+7      /   U10M H5I_DATASET   FLOAT      60 x 1494
+8      /      V H5I_DATASET   FLOAT 47 x 60 x 1494
+9      /   V10M H5I_DATASET   FLOAT      60 x 1494
+10     /    lat H5I_DATASET   FLOAT      60 x 1494
+11     /    lev H5I_DATASET INTEGER             47
+12     /   line H5I_DATASET INTEGER           1494
+13     /    lon H5I_DATASET   FLOAT      60 x 1494
+14     / sample H5I_DATASET INTEGER             60
+15     /   time H5I_DATASET   FLOAT           1494
+</pre>
+
+<p>You may notice that the order of dimensions is transposed in R versus Python, so we have to account for that in our selection of a region of interest.  However, generally the operation of slicing in R is very similar to that in NumPy.  The function <code>h5save()</code> is used to write data that was modified back to disk.</p>
+
+In&nbsp;[58]:
+
+<pre>%%R -i h5fname
+V = h5read(h5fname, &#39;V&#39;)
+V[1:2, 10:12, 10:11]
+</pre>
+
+<pre>, , 1
+
+[,1]     [,2]     [,3]
+[1,] 17.69524 17.23481 16.57238
+[2,] 12.46370 12.44905 12.47155
+
+, , 2
+
+[,1]     [,2]     [,3]
+[1,] 17.71876 17.25898 16.56942
+[2,] 12.42049 12.40599 12.43139
+
+</pre>
+
+<hr>
+<p>The NASA data shown does not use group hierarchies, only top-level datasets.  Let us look at a toy data collection that nests groups and datasets.</p>
+
+In&nbsp;[59]:
+
+<pre>make_h5_hierarchy()  # initialize the HDF5 file
+f = h5py.File(&#39;data/hierarchy.h5&#39;, &#39;r+&#39;)
+dset = f[&#39;/deeply/nested/group/my_data&#39;]
+print(dset.shape, dset.dtype)
+</pre>
+
+<pre>(10, 10, 10, 10) int32
+</pre>
+
+<p>We see that we have a 4-dimensional array of integer data.  Perhaps some metadata description was attached to it as well.  Let us also view—and then modify—some section of the data since we have opened in <code>'r+'</code> mode.  After we change the data, we can write it back to disk.  We could similarly change or add attributes in a regular dictionary style; for instance:</p>
+<pre>dset.attrs[mykey] = myvalue
+</pre>
+<p>Let us show a slice from the dataset.</p>
+
+In&nbsp;[60]:
+
+<pre>for key, val in dset.attrs.items():
+    print(key, &quot;→&quot;, val)
+print()
+print(&quot;Data block:\n&quot;, dset[5, 3, 2:4, 8:])
+</pre>
+
+<pre>author → David Mertz
+citation → Cleaning Data Book
+shape_type → 4-D integer array
+
+Data block:
+ [[-93 -53]
+ [ 18 -37]]
+</pre>
+
+<p>Now we modify the same slice of data we displayed, then close the file handle to write it back to disk.</p>
+
+In&nbsp;[61]:
+
+<pre>dset[5, 3, 2:4, 8:] = np.random.randint(-99, 99, (2, 2))
+print(dset[5, 3, 2:4, 8:])
+f.close()                   # write change to disk
+</pre>
+
+<pre>[[-45 -76]
+ [-96 -21]]
+</pre>
+
+<p>We can walk the hierarchy in Python's <code>h5py</code> package, but it is somewhat manual to loop through paths.  R's <code>rhdf5</code> provides a nice utility function <code>h5ls()</code> that lets us see more of the structure of this test file.</p>
+
+In&nbsp;[62]:
+
+<pre>%%R 
+library(rhdf5)
+h5ls(&#39;data/hierarchy.h5&#39;)
+</pre>
+
+<pre>                   group      name       otype  dclass               dim
+0                      /    deeply   H5I_GROUP                          
+1                /deeply    nested   H5I_GROUP                          
+2         /deeply/nested     group   H5I_GROUP                          
+3   /deeply/nested/group   my_data H5I_DATASET INTEGER 10 x 10 x 10 x 10
+4                /deeply      path   H5I_GROUP                          
+5           /deeply/path elsewhere   H5I_GROUP                          
+6 /deeply/path/elsewhere     other H5I_DATASET INTEGER                20
+7           /deeply/path that_data H5I_DATASET   FLOAT             5 x 5
+</pre>
+
+<h3>SQLite</h3>
+
+<p>In essence, SQLite is simply another RDBMS from the point of view of a data scientist.  For a developer or systems engineer, it has some special properties, but for readers of this book, you will get data from an SQLite file via SQL queries.  Somewhat similarly to HDF5, an SQLite file—often given extensions <code>.sqlite</code>, <code>.db</code>, or <code>.db3</code> (but not as standardized as with some file types)—can contain many tables.  In SQL, we automatically get joins and subqueries to combine data from multiple tables, whereas there is no similar standard about combining data from multiple HDF5 datasets.</p>
+
+<p>The SQLite3 data format and server is extremely efficient, and queries are usually fast.  As with other SQL databases, it operates with <em>atomic transactions</em> that succeed or fail in their entirety.  This prevents a database from reaching a logically inconsistent state. However, it does not have a concurrent access model.  Or rather, it does not allow multiple simultaneous writers to a common database in the way that server-based RDBMSs do.  Many reader clients may open the same file simultaneously without difficulty; it only bogs down when many clients wish to perform write transactions.  There are ways to address this situation, but they are outside the scope of this particular book.</p>
+
+<p>An important advantage of SQLite over other RDBMS's is that distributing the single file that makes up the database is dead simple.  With other systems, you need to add credentials, and firewall rules, and the like, to give new users access; or alternately you need to export the  needed data to another format, typically CSV, that is both slow and somewhat lossy (i.e. data types).</p>
+
+<p>Data typing in SQLite is something of a chimera.  There are few basic data types, which we will discuss.  However, unlike nearly every other SQL database, SQLite carries data types per value, not per column.  This would seem to run into the same fragility that was discussed around spreadsheets, but in practice it is far less of a problem than with those.  One reason the types-per-value is not as much of a concern is because of the interface used to populate them; it is highly unusual to edit individual values in SQLite interactively, and far more common to issue programmatic SQL commands to INSERT or UPDATE many rows with data from a common source.</p>
+
+<p>However, apart from the data types, SQLite has a concept called <em>type affinity</em>.  Each column is given a preferred type that does not <em>prevent</em> other data types from occurring, but does nudge the preference toward the affinity of the column.  We can run the tool <code>sqlite</code> from the command line to get to the interactive SQLite prompt. For example (adapted from SQLite documentation):</p>
+<pre>sqlite&gt; CREATE TABLE mytable(a SMALLINT, b VARCHAR(10), c REAL);
+sqlite&gt; INSERT INTO mytable(a, b, c) VALUES(&#39;123&#39;, 456, 789);
+</pre>
+<p>Here a row will be inserted with an integer in the <code>a</code> column, TEXT in the <code>b</code> column, and a floating-point in the <code>c</code> column.  SQL syntax itself is loosely typed, but the underlying database makes type/casting decisions.  This is true of other RDBMS's too, but those are stricter about column data types.  So we can also run this in SQLite, which will fail with other databases:</p>
+<pre>sqlite&gt; INSERT INTO mytable(a, b, c) VALUES(&#39;xyz&#39;, 3.14, &#39;2.71&#39;);
+</pre>
+<p>Let us see what results:</p>
+<pre>sqlite&gt; SELECT * FROM mytable;
+123|456|789.0
+xyz|3.14|2.71
+</pre>
+
+<p>The SQLite interactive shell does not make data types entirely obvious, but running a query in Python will do so.</p>
+
+In&nbsp;[63]:
+
+<pre>import sqlite3
+db = sqlite3.connect(&#39;data/affinity.sqlite&#39;)
+cur = db.cursor()
+cur.execute(&quot;SELECT a, b, c FROM t1&quot;)
+for row in cur:
+    print([f&quot;{x.__class__.__name__} {x}&quot; for x in row])
+</pre>
+
+<pre>[&#39;int 123&#39;, &#39;str 456&#39;, &#39;float 789.0&#39;]
+[&#39;str xyz&#39;, &#39;str 3.14&#39;, &#39;float 2.71&#39;]
+</pre>
+
+<p>Column <code>a</code> prefers to hold an integer if it is set with something it can interpret as an integer, but will fall back to a more general data type if required.  Likewise, column <code>c</code> prefers a float, and it can interpret either an unquoted integer or a float-like string as such.</p>
+
+<p>The actual data types in SQLite are <em>exclusively</em> NULL, INTEGER, REAL, TEXT, and BLOB.  However, most of the type names in other SQL databases are aliases for these simple types.  We see that in the example, where <code>VARCHAR(10)</code> is an alias for <code>TEXT</code> and <code>SMALLINT</code> is an alias for <code>INTEGER</code>.  REAL values are always represented as 64-bit floating-point numbers.  Within INTEGER values, bit lengths of 1, 2, 3, 4, 6, or 8 are chosen for storage efficiency.  There is no datetime type in SQLite storage, but time-oriented SQL functions are happy to accept any of TEXT (ISO-8601 strings), REAL (days since November 24, 4714 B.C), or INTEGER (seconds since 1970-01-01T00:00:00).</p>
+
+<p>The overall takeaway for working with SQLite databases is that possibly a little extra care is needed in double checking your data types when reading data, but for the most part you can pretend it is strongly typed per column.  Truncation, clipping, and wrap-around issues will not occur.  There is no actual decimal data type, but only aliases; for data science—versus accounting or finance—this is rarely a concern.  But usual caveats about floating-point rounding issues will apply.</p>
+
+<h3>Apache Parquet</h3>
+
+<p>The Parquet format grew out of the <strong>Hadoop</strong> ecosystem, but at heart is simply an optimized, column-oriented file format for storing table-like data.  Parquet has a type system that focuses on numeric types.  It is not quite as simplified as SQLite, but also eschews providing every possible bit length, as NumPy or C/C++ do,  for example.  All integer types are signed. Everything that is not numeric is a byte-array that is cast for the needed purpose at the application level (i.e. not the storage format level).</p>
+
+<p>Having grown out of Hadoop tools, Parquet is especially well optimized for parallel computation.  A Parquet "file" is actually a directory containing a number of data files, with a <code>_metadata</code> file in that directory describing the layout and other details.</p>
+
+In&nbsp;[64]:
+
+<pre>%%bash
+ls -x data/multicsv.parq
+</pre>
+
+<pre>_common_metadata  _metadata	   part.0.parquet   part.1.parquet
+part.10.parquet   part.11.parquet  part.12.parquet  part.13.parquet
+part.14.parquet   part.15.parquet  part.16.parquet  part.17.parquet
+part.18.parquet   part.19.parquet  part.2.parquet   part.20.parquet
+part.21.parquet   part.22.parquet  part.23.parquet  part.24.parquet
+part.25.parquet   part.26.parquet  part.27.parquet  part.28.parquet
+part.29.parquet   part.3.parquet   part.4.parquet   part.5.parquet
+part.6.parquet	  part.7.parquet   part.8.parquet   part.9.parquet
+</pre>
+
+<p>Sometimes the file system is a parallel and distributed system such as Hadoop File System (<strong>HDS</strong>) that further supports computational efficiency on large data sets.  In such case, Parquet does various clever sharding of data, efficient compression (using varying strategies), optimization of contiguous reads, and has been analyzed and revised to improve its typical use cases, for both speed and storage size.</p>
+
+<p>Some of the tools or libraries supporting Parquet are <strong>Apache Hive</strong>, <strong>Cloudera Impala</strong>, <strong>Apache Pig</strong>, and <strong>Apache Spark</strong>, all of which live in the parallel computation space.  However, there are available interfaces for Python and R as well (and other languages).  Many of the higher level tools address Parquet data with an SQL layer.</p>
+
+<p>For Python, the libraries <strong>pyarrow</strong> and <strong>fastparquet</strong> provide a direct interface to the file format.  While these libraries are general, they are designed primarily to translate Parquet data into data frames (usually Pandas, sometimes Dask, Vaex, or others).  Within the R world, <strong>sparklyr</strong> is an interface into Spark, but requires a running Spark instance (a local installation is fine).  The <strong>arrow</strong> package is a direct reader, similar to the Python libraries.</p>
+
+<p>In general, if you are working with genuinely big data, the Hadoop or Spark tools—accompanied by appropriate computing clusters—are a good choice.  Dask is an approach to parallelism on Python, which is very good; other approaches like MPI are available for R, Python, and many other languages.  However, Hadoop and Spark are the tools to which the most attention has been paid in regard to efficient and large scale parallel computation.</p>
+
+<p>Even if you only need to worry about medium sized data (hundred of thousands to millions of rows) rather than big data (hundreds of millions to billions of rows), Parquet is still a fast format to work with.  Moreover, it has the generally desirable property of typing data by column that makes data at least one small step closer to being clean and tidy.</p>
+
+<p>As an example, let us read the medium sized data set we generated earlier with Dask.  Both Pandas and Dask will use either pyarrow or fastparquet, depending on what is installed.</p>
+
+In&nbsp;[65]:
+
+<pre>pd.read_parquet(&#39;data/multicsv.parq/&#39;)
+</pre>
+
+Out[65]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>timestamp</th>
+      <th>id</th>
+      <th>name</th>
+      <th>x</th>
+      <th>y</th>
+    </tr>
+    <tr>
+      <th>index</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2000-01-01 00:00:00</td>
+      <td>979</td>
+      <td>Zelda</td>
+      <td>0.802163</td>
+      <td>0.166619</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2000-01-01 00:00:01</td>
+      <td>1019</td>
+      <td>Ingrid</td>
+      <td>-0.349999</td>
+      <td>0.704687</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2000-01-01 00:00:02</td>
+      <td>1007</td>
+      <td>Hannah</td>
+      <td>-0.169853</td>
+      <td>-0.050842</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2000-01-01 00:00:03</td>
+      <td>1034</td>
+      <td>Ursula</td>
+      <td>0.868090</td>
+      <td>-0.190783</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>86396</th>
+      <td>2000-01-10 23:59:56</td>
+      <td>998</td>
+      <td>Jerry</td>
+      <td>0.589575</td>
+      <td>0.412477</td>
+    </tr>
+    <tr>
+      <th>86397</th>
+      <td>2000-01-10 23:59:57</td>
+      <td>1011</td>
+      <td>Yvonne</td>
+      <td>0.047785</td>
+      <td>-0.202337</td>
+    </tr>
+    <tr>
+      <th>86398</th>
+      <td>2000-01-10 23:59:58</td>
+      <td>1053</td>
+      <td>Oliver</td>
+      <td>0.690303</td>
+      <td>-0.639954</td>
+    </tr>
+    <tr>
+      <th>86399</th>
+      <td>2000-01-10 23:59:59</td>
+      <td>1009</td>
+      <td>Ursula</td>
+      <td>0.228775</td>
+      <td>0.750066</td>
+    </tr>
+  </tbody>
+</table>
+<p>2592000 rows × 5 columns</p>
+
+<p>We could distribute the below read using <code>dask.dataframe</code> and just the same syntax, i.e. <code>dd.read_parquet(...)</code>.  For large data sets the this could keep the inactive segments out of core and distribute work over all the cores on the local machine.  However, for medium to small data like this, Pandas is faster in avoiding the coordination overhead.</p>
+
+<p>Although we have utilized the concept of data frames already, using both Python with Pandas and R with tibbles, it is worth looking at just what the underlying abstraction consists of.  We will briefly look at a number of different data frame implementations in varying programming languages to understand what they have in common (with is a lot).</p>
+
