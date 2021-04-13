@@ -7,7 +7,7 @@ and may not be reproduced without prior written permission.  Review
 and evaluation of this repository content is welcomed by it author,
 but only local checkouts for personal use are permitted.
 
-## Notes for reviewers (thanks Micah Dubinko):
+## Notes from reviewers (thanks Micah Dubinko):
 
 ### Conda approach
 
