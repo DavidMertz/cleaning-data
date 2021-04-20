@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /tag/*
+Disallow: /category/*
+Disallow: /reviews/emily/
+Disallow: /demo/
+
+
+Sitemap: http://kasturioil.com/sitemap.xml

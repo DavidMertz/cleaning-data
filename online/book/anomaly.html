@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Title -->
+    <title>Welcome</title>
+  
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <!-- Font awesome CSS -->
+    <link rel="stylesheet" href="assets/css/font-awesome.min.css">
+    <!-- Animate CSS -->
+    <link rel="stylesheet" href="assets/css/animate.min.css">
+  
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Responsive CSS -->
+    <link rel="stylesheet" href="assets/css/responsive.css">
+
+    <!-- jQuery -->
+    <script src="assets/js/jquery-1.11.3.min.js"></script>
+
+</head>
+
+<body>
+
+    <!-- prelaoder end -->
+    <!--left bar area-->
+    <div class="left-bar-area">
+        <div class="logo">
+            <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
+        </div>
+        <div class="main-menu">
+            <div class="menu-switch">
+                <span class="menu-bar-one"></span>
+                <span class="menu-bar-two"></span>
+                <span class="menu-bar-three"></span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home" data-toggle="tooltip" data-placement="right" title="Launch Binder"><i class="fa fa-rocket"></i></a></li>
+                    <!--<li><a href="#about" data-toggle="tooltip" data-placement="right" title="Fullscreen mode"><i class="fa fa-expand"></i></a></li>
+                    <li><a href="#work" data-toggle="tooltip" data-placement="right" title="Download PDF"><i class="fa fa-download"></i></a></li>
+                    -->
+                </ul>
+            </nav>
+        </div>
+        <div class="social">
+            <a href="#"><img src="https://media.glassdoor.com/sqll/438946/packt-squarelogo-1474954463150.png"></a>
+             <a href="#"><img src="https://i.pinimg.com/originals/29/f6/41/29f641b507ccb60bb7a62a830b988736.jpg"></a>
+            </div> 
+        </div>
+    <!--left bar area end-->
+    <!--Nav Menu Start -->
+    <nav class="mainmenu">
+
+        <ul class="menu-list">
+            <li class="intro"><a href="inner.html">Introduction</a></li>
+            <li><a href="inner.html">Preface</a></li>
+            <li><a href="tabular.html">Tabular Formats</a></li>
+            <li><a href="hierarchical.html">Hierarchical Formats</a></li>
+            <li><a href="repurposing.html">Repurposing Data Sources</a></li>
+            <li><a href="anomaly.html">Anomaly Detection</a></li>
+            <li><a href="data-quality.html">Data Quality</a></li>
+            <li><a href="value-imputation.html">Value Imputation</a></li>
+            <li><a href="feature-engineering.html">Feature Engineering</a></li>
+            <li><a href="closure.html">Closure</a></li>
+            <li><a href="glossary.html">Glossary</a></li>
+        </ul>
+    </nav>
+    <!--hero area start-->
+    
+    <!--Slider area End -->
+    <!--Services Area Start-->
+    <section class="section-padding pt-60">
+    <nav class="navigation" id="mainNav">
+    <h5><i class="fa fa-list"></i> Content</h5>
+        <label class="dropdown">
+            <div class="dd-button">
+                <a href="#Missing">Missing data</a>
+            </div>
+            <input type="checkbox" class="dd-input" id="test">
+            <ul class="dd-menu">
+                <li><a href="#Sql">SQL</a></li>
+                <li><a href="#Hierarchical">Hierarchical Formats</a></li>
+                <li><a href="#Sentinels">Sentinels</a></li>
+            </ul>
+        </label>
+        <a class="navigation__link" href="#Miscoded">Miscoded Data
+</a>
+<a class="navigation__link" href="#Fixed">Fixed Bounds
+</a>
+        <label class="dropdown">
+          <div class="dd-button">
+            <a href="#Outliers">Outliers</a>
+          </div>
+          <input type="checkbox" class="dd-input" id="test">
+          <ul class="dd-menu">
+            <li><a href="#Z-Score">Z-Score</a></li>
+            <li><a href="#Interquartile">Interquartile Range</a></li>
+          </ul>
+        </label>        
+        <a class="navigation__link" href="#Multivariate">Multivariate Outliers</a>
+        <label class="dropdown">
+          <div class="dd-button">
+            <a href="#Exercises">Exercises</a>
+          </div>
+          <input type="checkbox" class="dd-input" id="test">
+          <ul class="dd-menu">
+             <li><a href="#Famous">A Famous Experiment</a></li>
+            <li><a href="#Misspelled">Misspelled Words</a></li>
+          </ul>
+        </label>
+        <a class="navigation__link" href="#Deno">Denouement</a>
+    </ul>
+</nav>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="section-title">
+                        <h2>Anomaly Detection</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                
+                <div class="col-md-9 col-sx-6">
+
+<div class="single-service sbg-2 wow  mt">
+
+<!--<h1>Anomaly Detection</h1>-->
+
+<blockquote><p>The map is not the territory and data is not the world observed. 
+Data is messy, inconsistent, and unreliable. The world is messier, 
+less consistent, and less reliable.<br/>-c.f. Alfred Korzybski.</p>
+</blockquote>
+
+<p>When we think about anomaly detection, there are two distinct, and mostly independent, concepts that go by the name.  The topic of this chapter is perhaps the less exciting of the two.  Security and cryptography researchers, importantly, look for anomalies that can represent fraud, forgery, and system intrusion attempts.  By the intention of perpetrators, these outliers in the normal patterns of data are subtle and hard to detect, and a conflict exists between those wishing to falsify data and those wishing to detect that falsification.</p>
+
+<p>The concept of interest to us in this book is more quotidian.  We wish to detect those cases where data goes bad in the ordinary course of its collection, collation, transmission, and transcription.  Perhaps an instrument gives a bad reading some or all of the time.  Perhaps some values are systematically altered in the course of reencoding to a different data format.  Perhaps the wrong units of measure were used for a subset of the data.  And so on.  By accident, these broader checks may occasionally identify changes that reflect actual malice, but more often they will simply detect errors, and <em>perhaps</em> bias (but less often, since bias still is usually towards <em>plausible</em> values).</p>
+
+<p>Anomaly detection has an especially close connection to chapter 5 (<em>Data Quality</em>), and often to the topic of chapter 6 (<em>Value Imputation</em>).  The loose contrast between this chapter and the next one on data quality is that anomalies are individual data values that can be diagnosed as probably wrong, whereas data quality more broadly looks at <em>patterns</em> of the data set as a whole that can present or identify problems.  When anomalies <em>are</em> detected it sometimes makes sense to impute more likely values rather than discard those observations altogether.  In terms of the structure of this book, the lessons of this chapter will allow you to identify and mark anomalies as "missing" while chapter 6 will pick up with filling in those better imputed values (imputation is simply replacing missing data points with values that are likely, or at least plausible).</p>
+
+<p>These connected chapters-4 5, and 6-form a broader unit, and roughly describe a pipeline or series of steps.  That is, given your inevitably flawed data you might first look for anomalies and mark them missing.  Next you might look for more systematic attributes of your data set, and remediate them in various ways.  Finally, you might impute (or drop) data that was either missing to start with or marked so because of properties this chapter will help you detect.  The step past the final step of this sequence is the actual modeling or analysis you perform, and is the subject of many excellent books, but not of this one.<sup><b>cleancode</b></sup></p>
+
+<b>cleancode</b><br/>
+My mention of these steps is a good opportunity to repeat an admonishment that has occurred elsewhere herein.  The steps of your data processing pipeline should be coded and documented carefully and reproducibly.  It is often easy and tempting to make changes to data sets in an exploratory way-as this book does-but in the process lose a good record of exactly what steps were taken.  The exploration is an integral part of data science, but reproducibility should not be lost in that process.  Good practice is to retain your original data set-in whatever data format it originally presents itself-and generate the final version via scripts (maintained in version control) rather than within notebooks or interactive shells.  Care must always be taken to allow someone else to repeatably move from the raw original data set to the version that is fed into a machine learning model or other analytic tool. Keeping an audit trail of what tool or function produced what change is hygenic practice.
+
+<hr>
+<p>Before we get to the sections of this chapter, let us run our standard setup code.</p>
+
+In&nbsp;[1]:
+
+<br><pre>from src.setup import *
+%load_ext rpy2.ipython
+</pre>
+
+In&nbsp;[2]:
+
+<br><pre>%%capture --no-stdout err
+%%R
+library(tidyverse)
+require(&quot;RPostgreSQL&quot;)
+</pre>
+
+</div>
+
+
+<div class="single-service sbg-2 wow  mt" id="Missing">
+<h2>Missing Data</h2>
+
+<blockquote><p>Gregory: Is there any other point to which you would wish to draw my attention?<br/>
+Holmes: To the curious incident of the dog in the night-time.<br/>
+Gregory: The dog did nothing in the night-time.<br/>
+Holmes: That was the curious incident.<br/>-Arthur Conan Doyle</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Sentinels versus explicit absence</li>
+<li>Semantics of NULL, NaN, and N/A</li>
+<li>Nullable columns in SQL</li>
+<li>Absence in hierarchies</li>
+<li>Pitfalls of sentinels</li>
+</ul>
+
+<p>Some data formats explicitly support missing data while other formats use a special values, known as a sentinel value, of one sort or another to indicate missingness.  Non-tabular formats may indicate missing data simply by not including any value in a position where it might otherwise occur.  However, sentinel values are sometimes ambiguous, unfortunately.</p>
+
+<p>In particular, within many data formats, and within most data frame libraries, missing numeric values are represented by the special IEEE-754 floating-point value NaN (Not-a-Number).  The problem here is that NaN, by design and intention, can arise as the result of some attempts at computation that are not obviously unreasonable.  While such an unrepresentable value is indeed <em>unavailable</em>, this is potentially semantically different from data that was simply never collected in the first place.  As a small digression, let us look at coaxing a NaN to arise in an "ordinary" computation (albeit a contrived one).</p>
+
+In&nbsp;[3]:
+
+<br><pre>for n in range(7, 10):
+    exp1 = 2**n
+    a = (22/7) ** exp1 
+    b = p ** exp1
+    # Compute answer in two &quot;equivalent&quot; ways
+    res1 = (a * a) / (b * b)
+    res2 = (a / b) * (a / b)
+    print(f&quot;n={n}:\n  &quot;
+          f&quot;method1: {res1:.3f}\n  &quot;
+          f&quot;method2: {res2:.3f}&quot;)
+</pre>
+
+<br><pre>n=7:
+  method1: 1.109
+  method2: 1.109
+n=8:
+  method1: 1.229
+  method2: 1.229
+n=9:
+  method1: nan
+  method2: 1.510
+</pre>
+
+<p>Parallel to the pitfall of missing floats being represented as NaNs, missing strings are almost always represented as <em>strings</em>.  Generally, one or more reserved values such as 'N/A' or the empty string are used when a string value is missing.  However, those sentinels do not clearly distinguish between "not applicable" and "not available" which are subtly different.</p>
+
+<p>As a toy example, we might have collected names of people, including "middle name."  Having a sentinel value for middle name would not distinguish between survey subjects who have no middle name and those who merely had not provided it.  Reaching just slightly for a data science purpose: perhaps we wish to find the correlation between certain middle names and demographic characteristics.  In the United States, for example, the middle name "Santiago" would be strongly associated with Hispanic family origin; a survey subject who provided no middle name might nonetheless have that middle name.  In principle, a string field could contain different sentinels for, e.g. "No middle name" and "No response" but data sets are <em>very rarely</em> careful in those distinctions.</p>
+
+<div id="Sql">
+<h3>SQL</h3>
+
+<p>In SQL databases, an explicit NULL is available for all column types.  Whether a particular column is "nullable" is determined by the database administrator (or whoever had that functional role, however much or little qualified).  This allows a distinction in principle between an explicit NaN for a numeric field and a NULL for missing values.</p>
+
+<p>Unfortunately, many or most actual database tables fail to utilize these available distinctions (i.e. the specific configured and populated tables).  In practice, you are likely to see many combinations of empty strings, NaNs, actual NULLs, or other sentinels, even within SQL databases. This is not because any widely used RDBMS fails to support these different values and types, it is rather that in the history of various clients putting data into them, using various codebases, non-optimal choices were made.</p>
+
+<p>To run the code in the next cells, you need to obtain access to an RDBMS.  The PostgreSQL server running on my local system, in particular, has a database called <code>dirty</code>, and that in turn contains a table called <code>missing</code>.  If you use a different RDBMS, your driver will have a different name, and your engine will use a different scheme in its connection URL.  The particular user, password, host, and port will also vary.  Database servers also often use authentication methods other than a password to grant access.  However, the Python DB-API (<em>database API</em>) is quite consistent, and you will work with the connection object and engine in identical ways when you access other RDBMS's.  For illustrative purposes, we show the PostgreSQL configuration function <code>connect_local()</code> which is contained in <code>setup.py</code>.</p>
+
+In&nbsp;[4]:
+
+<br><pre># PostgreSQL configuration
+def connect_local():
+    user = &#39;cleaning&#39;
+    pwd = &#39;data&#39;
+    host = &#39;localhost&#39;
+    port = &#39;5432&#39;  
+    db = &#39;dirty&#39;
+    con = psycopg2.connect(database=db, host=host, user=user, password=pwd)
+    engine = create_engine(f&#39;postgresql://{user}:{pwd}@{host}:{port}/{db}&#39;)
+    return con, engine
+</pre>
+
+<p>With the connection established, we can examine some of our data in Python.</p>
+
+In&nbsp;[5]:
+
+<br><pre>con, engine = connect_local()
+cur = con.cursor()
+# Look at table named &quot;missing&quot;
+cur.execute(&quot;SELECT * FROM missing&quot;)
+for n, (a, b) in enumerate(cur):
+    print(f&quot;{n+1} | {str(a):&gt;4s} | {b}&quot;)
+</pre>
+
+<br><pre>1 |  nan | Not number
+2 | 1.23 | A number  
+3 | None | A null    
+4 | 3.45 | Santiago  
+5 | 6.78 |           
+6 | 9.01 | None
+</pre>
+
+<p>As Python objects, an SQL NULL is represented as the singleton None, which is a reasonable choice.  Let us review this friendly data representation.</p>
+<ul>
+<li>Row 1 contains a NaN (not computable) and a string describing the row;</li>
+<li>Row 2 contains a regular float value and a string describing it;</li>
+<li>Row 3 contains an SQL NULL (not available) and a string;</li>
+<li>Row 4 contains a regular float value and a regular string;</li>
+<li>Row 5 contains a regular float value and an empty string ("not applicable");</li>
+<li>Row 6 contains a regular float value and a NULL ("not available").</li>
+</ul>
+
+<p>In terms of actually supporting the distinction between a true NULL and a sentinel value like NaN, libraries are of mixed quality.  Pandas has made some strides with version 1.0 by introducing the special singleton <code>pd.NA</code> to be used as a "missing" indicator across data types, instead of <code>np.nan</code>, <code>None</code>, and <code>pd.NaT</code> (Not a Time).  However, as of this writing, the singleton is not utilized in any of the standard data readers, and getting the value into data requires special efforts.  I hope this will have improved by the time you read this.  R's Tidyverse does better because R itself has an <code>NA</code> special value.  Slightly confusingly, R also contains an <em>even more special</em> pseudo-value <code>NULL</code> which is used to indicate that something is undefined (as opposed to simply missing).  R's NULL can result from some expressions and function calls, but it cannot be an element in arrays or data frames.</p>
+
+In&nbsp;[6]:
+
+<br><pre>%%R
+# Notice NULL is simply ignored in the construction
+tibble(val = c(NULL, NA, NaN, 0), 
+       str = c(&quot;this&quot;, &quot;that&quot;, NA))
+</pre>
+
+<br><pre>
+# A tibble: 3 x 2
+    val str  
+  &lt;dbl&gt; &lt;chr&gt;
+1    NA this 
+2   NaN that 
+3     0 NA   
+</pre>
+
+<p>What SQL calls NULL, R calls NA; NaN remains a separate value indicating "not computable."<sup><b>NaN</b></sup>  This allows R to interface correctly and unambiguously with SQL, or with the occasional other formats which also explicitly mark "missing" in a non-sentinel manner.</p>
+
+<b>NaN</b><br/>
+The IEEE-754 standard, in fact, reserves a large number of bit patterns as NaNs: 16 million of them for 32-bit floats, and vastly more for 64-bit floats.  Moreover, these many NaNs are divided into a generous number each for *signaling* versus *quiet* NaNs.  In concept, when the standard was developed, the choice of which of the millions of NaNs available (the "payload") could be used to record information about exactly what kind of operation led to the NaN occurring.  That said, no software used in data science-and nearly no software used in array and numeric computation-actually utilizes the distinction among the many NaNs.  In practical terms, NaN is equivalent to a singleton, like R's <code>NA</code>, Python's <code>None</code>, or Javascript's <code>null</code>.
+
+<p>This R code assumes the same PostgreSQL database is available as that used in the Python example.  As with the Python code, a different RDBMS will require a different driver name, and user, password, host, and port will vary in your configuration.</p>
+
+In&nbsp;[7]:
+
+<br><pre>%%R
+drv &lt;- dbDriver(&quot;PostgreSQL&quot;)
+con &lt;- dbConnect(drv, dbname = &quot;dirty&quot;,
+                 host = &quot;localhost&quot;, port = 5432,
+                 user = &quot;cleaning&quot;, password = &quot;data&quot;)
+sql &lt;- &quot;SELECT * FROM missing&quot;
+data &lt;- tibble(dbGetQuery(con, sql))
+data
+</pre>
+
+<br><pre># A tibble: 6 x 2
+       a b           
+   &lt;dbl&gt; &lt;chr&gt;       
+1 NaN    &#34;Not number&#34;
+2   1.23 &#34;A number  &#34;
+3  NA    &#34;A null    &#34;
+4   3.45 &#34;Santiago  &#34;
+5   6.78 &#34;          &#34;
+6   9.01  NA         
+</pre>
+
+<p>In contrast, Pandas 1.0 produces the less correct data frame. The <code>engine</code> object was configured and discussed above with the <code>connect_local()</code> function.</p>
+
+In&nbsp;[8]:
+
+<br><pre>pd.read_sql(&quot;SELECT * FROM missing&quot;, engine)
+</pre>
+
+Out[8]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>NaN</td>
+      <td>Not number</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1.23</td>
+      <td>A number</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>NaN</td>
+      <td>A null</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3.45</td>
+      <td>Santiago</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>6.78</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>9.01</td>
+      <td>None</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div id="Hierarchical">
+
+<h3>Hierarchical Formats</h3><p>In formats like JSON that nest data flexibly, there is an obvious way of representing missing data: by not representing it at all.  If you perform hierarchical processing, you will need to check for the presence or absence of a given dictionary key at a given level.  The JSON specification itself does not address NaN values, which means that some systems producing data may choose to use the Javascript <code>null</code> value in its place, producing the ambiguity we have discussed above.  However, many specific libraries extend the definition to recognize NaN (and sometimes <code>inf</code>, which is also a floating-point number) as a value.  To illustrate:</p>
+
+In&nbsp;[9]:
+
+<br><pre>json.loads(&#39;[NaN, null, Infinity]&#39;)  # null becomes Python None
+</pre>
+
+Out[9]:
+
+<br><pre>[nan, None, inf]</pre>
+
+<p>Let us represent the same data of the SQL table illustrated above in a (relatively) compact way.  Notice, however, that since in the Python <code>json</code> library NaN is a recognized value, we <em>could</em> explicitly represent all missing keys and match them with <code>null</code> as needed.  Obviously, we data scientists do not usually generate the data we need to consume; so the format we get is the one we need to process.</p>
+
+<p>We can read this particular data into a Pandas DataFrame easily, subject to the sentinel limitation.  Since a data frame imposes a tabular format, the missing row/column positions must be filled with some value, in this case with a NaN as sentinel.  Of course, as discussed in chapter 2 (<em>Data Ingestion - Hierarchical Formats</em>), nested data may simply not be amenable to being represented in a tabular way.</p>
+
+In&nbsp;[10]:
+
+<br><pre>json_data = &#39;&#39;&#39;
+{&quot;a&quot;: {&quot;1&quot;: NaN, &quot;2&quot;: 1.23, &quot;4&quot;: 3.45, &quot;5&quot;: 6.78, &quot;6&quot;: 9.01},
+ &quot;b&quot;: {&quot;1&quot;: &quot;Not number&quot;, &quot;2&quot;: &quot;A number&quot;, &quot;3&quot;: &quot;A null&quot;,
+       &quot;4&quot;: &quot;Santiago&quot;, &quot;5&quot;: &quot;&quot;}
+}&#39;&#39;&#39;
+</pre>
+
+In&nbsp;[11]:
+
+<br><pre>pd.read_json(json_data).sort_index()
+</pre>
+
+Out[11]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>NaN</td>
+      <td>Not number</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1.23</td>
+      <td>A number</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>NaN</td>
+      <td>A null</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>3.45</td>
+      <td>Santiago</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6.78</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>9.01</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Let us also process this JSON data in a more hierarchical and procedural way for illustration, classifying special/missing values as we encounter them.  For the example, we assume that the top level is a dictionary of dictionaries, but obviously we could walk other structures as well if needed.</p>
+
+In&nbsp;[12]:
+
+<br><pre>data = json.loads(json_data)
+rows = {row for dct in data.values() 
+            for row in dct.keys()}
+
+for row in sorted(rows):
+    for col in data.keys():
+        val = data[col].get(row)
+        if val is None:
+            print(f&quot;Row {row}, Col {col}: Missing&quot;)
+        elif isinstance(val, float) and math.isnan(val):
+            print(f&quot;Row {row}, Col {col}: Not a Number&quot;)
+        elif not val:
+            print(f&quot;Row {row}, Col {col}: Empty value {repr(val)}&quot;)
+</pre>
+
+<br><pre>Row 1, Col a: Not a Number
+Row 3, Col a: Missing
+Row 5, Col b: Empty value &#39;&#39;
+Row 6, Col b: Missing
+</pre>
+</div>
+
+<div id="Sentinels">
+
+<h3>Sentinels</h3>
+
+<p>In textual data formats, mainly delimited and fixed width files, missing data is indicated either by absence or by a sentinel.  Both delimited and fixed width formats are able to omit a certain field in a row-albeit, in fixed width, this does not distinguish among an empty string, a string of spaces, and a missing value.  Two commas next to each other in CSV should be unambiguous for "no value." Ideally, this absence should be used to indicate missingness, and potentially allow some other sentinel to indicate "Not Applicable", "Not Calculable", "No Middle Name", or other specific markers for known values that fall outside the domain of a variable.  In practice, however, the "best practice" I recommend here is often not what is used in the data sets you will actually need to work with.</p>
+
+<p>Use of sentinels is not limited to text formats.  Often in SQL, for example, TEXT or CHAR columns that could, in principle, be made nullable and use NULL to indicate mising values instead use sentinels (and not always single sentinels; in practice they often acquire multiple markers over multiple generations of software changes).  Sometimes formats such as JSON that can hold text values likewise use sentinels rather than omitting keys.  Even in formats like HDF5 that enforce data typing, sometimes sentinel numeric values are used to indicate missing values rather than relying on NaN as a special marker (which has its own problems, discussed above).</p>
+
+<p>In Pandas, in particular, as of version 1.0, the following sentinel values are recognized by default as meaning "missing" when reading delimited or fixed width files: '', '#N/A', '#N/A N/A', '#NA', '-1.#IND', '-1.#QNAN', '-NaN', '-nan', '1.#IND', '1.#QNAN', '<NA>', 'N/A', 'NA', 'NULL', 'NaN', 'n/a', 'nan', 'null'. Some of these must arise in domains or from tools I am personally unfamiliar with, but many I have seen.  However, I have also encountered numerous sentinels not in that list.  You will need to consider sentinels for your specific data set, and such defaults are only some first guesses the tool provides.  Other tools will have different defaults.</p>
+
+<p>Libraries for working with data sets, often as data frames, will have mechanisms to specify the particular values to treat as sentinels for missing data.  Let us look at an example that is closely based on real-world data obtained from the United States National Oceanic and Atmospheric Administration (NOAA).  This data was, in fact, provided as CSV files;  a more descriptive filename is used here, and many of the columns are omitted.  But only one data value is changed in the example.  In other words, this is a data set I actually had to work with outside of writing this book, and the issues discussed were not ones I knew about in advance of doing that.</p>
+
+<p>The data set we read below concerns weather measurements at a particular weather station.  The station at Sorstokken, Norway, is chosen here more-or-less at random from thousands available. Others stations employ the same encoding, which is nowhere obviously documented.  Unfortunately, undocumented or underdocumented field contraints are the rule in published data, not the exception.  The column names are somewhat abbreviated, but not too hard to guess the meaning of: temperature (?), maximum wind gust speed (mph), etc.</p>
+
+In&nbsp;[13]:
+
+<br><pre>sorstokken = pd.read_csv(&#39;data/sorstokken-no.csv.gz&#39;)
+sorstokken
+</pre>
+
+Out[13]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>39.7</td>
+      <td>6.2</td>
+      <td>52.1</td>
+      <td>30.4</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>2019-01-02</td>
+      <td>36.4</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>29.8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1001499999</td>
+      <td>2019-01-03</td>
+      <td>36.5</td>
+      <td>3.3</td>
+      <td>999.9</td>
+      <td>35.6</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1001499999</td>
+      <td>UNKNOWN</td>
+      <td>45.6</td>
+      <td>2.2</td>
+      <td>22.0</td>
+      <td>44.8</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>295</th>
+      <td>1001499999</td>
+      <td>2019-12-17</td>
+      <td>40.5</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>39.2</td>
+    </tr>
+    <tr>
+      <th>296</th>
+      <td>1001499999</td>
+      <td>2019-12-18</td>
+      <td>38.8</td>
+      <td>6.2</td>
+      <td>999.9</td>
+      <td>38.2</td>
+    </tr>
+    <tr>
+      <th>297</th>
+      <td>1001499999</td>
+      <td>2019-12-19</td>
+      <td>45.5</td>
+      <td>6.1</td>
+      <td>999.9</td>
+      <td>42.7</td>
+    </tr>
+    <tr>
+      <th>298</th>
+      <td>1001499999</td>
+      <td>2019-12-20</td>
+      <td>51.8</td>
+      <td>6.2</td>
+      <td>35.0</td>
+      <td>41.2</td>
+    </tr>
+  </tbody>
+</table>
+<p>299 rows * 6 columns</p>
+
+<p>We notice a few things in the view of a selection of the table.  The DATE value UNKNOWN is included (by my construction).  Also, some GUST values are 999.9 (in the original data).  The use of several 9 digits as a sentinel is a common convention.  The number of 9s used varies, however, as well as does the position of a decimal point if any is used.  Another common convention is using a -1 as a sentinel for numeric values that semantically must be positive for legitimate values.  For example, the -1 convention might sensibly be used for wind gust speed, but it could not be for degrees Fahrenheit or Celsius which can perfectly well have the value -1 for ordinary Earth surface temperatures.  On the other hand, if we were using the same units to measure the temperatures inside an iron forge (melting point of iron is 2,800?/1,538?), -1 would be safely outside the possible operating range.</p>
+
+<p>Looking at the minimum and maximum values of a given variable is often a clue about the sentinels used.  For numbers-and also for dates-a value that is <em>unreasonably large</em> or <em>unreasonably small</em> is generally used for a sentinel.  This can go wrong where legitimate measurements later exceed their initially anticipated range.</p>
+
+In&nbsp;[14]:
+
+<br><pre>pd.DataFrame([sorstokken.min(), sorstokken.max()])
+</pre>
+
+Out[14]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>27.2</td>
+      <td>1.2</td>
+      <td>17.1</td>
+      <td>16.5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>UNKNOWN</td>
+      <td>88.1</td>
+      <td>999.9</td>
+      <td>999.9</td>
+      <td>63.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Here we see that TEMP and DEWP seem always to fall within a "reasonable" range.  DATE alerts us to a problem value this way; it might also do so, but possibly more subtly, if the sentinel had been, e.g. 1900-01-01, which is an actual date but one from before NOAA measurements were taken.  Likewise, VISIB and GUST have unreasonably high and <em>special</em> looking values.  For string values, sentinels are quite likely to occur right in the middle of valid values.  "No Middle Name" is alphabetically between "Naomi" and "Nykko."  Let us look more closely at these variables with sentinels.  Outliers and standard deviation (s) are discussed more in a later section.</p>
+
+In&nbsp;[15]:
+
+<br><pre>print(&quot;Normal max:&quot;)
+for col in [&#39;VISIB&#39;, &#39;GUST&#39;]:
+        s = sorstokken[col]
+        print(col, s[s &lt; 999.9].max(), 
+              &quot;...standard deviation w/ &amp; w/o sentinel:&quot;,
+              f&quot;{s.std():.1f} / {s[s &lt; 999.9].std():.1f}&quot;)
+</pre>
+
+<br><pre>Normal max:
+VISIB 6.8 ...standard deviation w/ &amp; w/o sentinel: 254.4 / 0.7
+GUST 62.2 ...standard deviation w/ &amp; w/o sentinel: 452.4 / 8.1
+</pre>
+
+<p>I believe VISIB is measured in miles, and seeing a thousand miles is unreasonable.  GUST wind speed is in MPH, and likewise 999.9 is not something that will occur on Earth.  However, one should worry when sentinels are within three orders of magnitude of actual values, as here.  For power law distributed values, even that rule of thumb about orders of magnitude is of little help.</p>
+
+<p>In Pandas and other tools, we can instruct the tool to look for specific sentinels, and substitute specific values.  Of course, we could do so after data is read into a data structure using regular data frame filtering and manipuation techniques.  If we can do so at read time, so much the better.  Here we look for sentinels on a column-specific basis:</p>
+
+In&nbsp;[16]:
+
+<br><pre>
+sorstokken = pd.read_csv(&#39;data/sorstokken-no.csv.gz&#39;, 
+na_values = {&#39;DATE&#39;: &#39;UNKNOWN&#39;, 
+            &#39;VISIB&#39;: &#39;999.9&#39;,
+            &#39;GUST&#39;: &#39;999.9&#39;},
+parse_dates=[&#39;DATE&#39;])
+sorstokken.head()
+</pre>
+
+Out[16]:
+
+<table border="1" class="table-strapped">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATION</th>
+      <th>DATE</th>
+      <th>TEMP</th>
+      <th>VISIB</th>
+      <th>GUST</th>
+      <th>DEWP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1001499999</td>
+      <td>2019-01-01</td>
+      <td>39.7</td>
+      <td>6.2</td>
+      <td>52.1</td>
+      <td>30.4</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1001499999</td>
+      <td>2019-01-02</td>
+      <td>36.4</td>
+      <td>6.2</td>
+      <td>NaN</td>
+      <td>29.8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1001499999</td>
+      <td>2019-01-03</td>
+      <td>36.5</td>
+      <td>3.3</td>
+      <td>NaN</td>
+      <td>35.6</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1001499999</td>
+      <td>NaT</td>
+      <td>45.6</td>
+      <td>2.2</td>
+      <td>22.0</td>
+      <td>44.8</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1001499999</td>
+      <td>2019-01-06</td>
+      <td>42.5</td>
+      <td>1.9</td>
+      <td>NaN</td>
+      <td>42.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The topics in this section are largely driven by data formats themselves.  Let us turn to anomalies caused more often by collection processes.</p>
+</div>
+</NA></p></div>
+
+
+<div class="single-service sbg-2 wow  mt" id="Miscoded">
+
+<h2>Miscoded Data</h2>
+
+<blockquote><p>"When I use a word," Humpty Dumpty said, in rather a scornful 
+tone, "it means just what I choose it to mean-neither more 
+nor less."<br/>-Lewis Carroll</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Categorical and ordinal constraints</li>
+<li>Encoded values and metadata definitions</li>
+<li>Rare categories</li>
+</ul>
+
+<p>When I discuss miscoded data in this section, I am primarily addressing categorical data, also called "factors" in R (and sometimes elsewhere).  Ordinal data might be included too inasmuch as it has known bounds.  For example, if a ranking scale is specified as ranging from 1 to 10, any values outside of that numeric range-or if genuinely ordinal, any values that are not integral-must be miscoded in some manner.</p>
+
+<p>Quantitative data can obviously be miscoded as well, in some sense.  A data entry intending a value of 55 might be carelessly entered as 555.  But equally, a value intended as 55 might be mis-entered as 54, which is less likely to be caught as obviously wrong.  In any event, examination of quantitative features for errors is addressed in the later sections of this chapter.  Numbers, especially real numbers (or complex numbers, integers, fractions, etc.) do not present as immediately wrong, but only in their distribution or domain constraints.</p>
+
+<p>For an ordinal value, verifying its type and range should assure the validity of the coding, in most cases (ordinals with non-contiguous integers as valid values do occur sometimes, but less common).  In the <a href="https://archive.ics.uci.edu/ml/datasets/Dermatology">Dermatology Data Set</a> available from the UCI Machine Learning Repository, most fields are coded as 0, 1, 2, or 3. One field is only 0 or 1, the age and target (the skin condition) are continuous and factor variables, respectively.  In this example, nothing is miscoded; note that verifying that is <em>not</em> the same as knowing all values are <em>correct</em>.</p>
+
+In&nbsp;[17]:
+
+<br><pre>from src.dermatology import *
+(pd.DataFrame(
+    [derm.min(), derm.max(), derm.dtypes])
+     .T
+     .rename(columns={0:&#39;min&#39;, 1:&#39;max&#39;, 2:&#39;dtype&#39;})
+)
+</pre>
+
+Out[17]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>min</th>
+      <th>max</th>
+      <th>dtype</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>erythema</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>scaling</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>definite borders</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>itching</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>inflammatory monoluclear inflitrate</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>band-like infiltrate</th>
+      <td>0</td>
+      <td>3</td>
+      <td>int64</td>
+    </tr>
+    <tr>
+      <th>Age</th>
+      <td>0</td>
+      <td>75</td>
+      <td>float64</td>
+    </tr>
+    <tr>
+      <th>TARGET</th>
+      <td>cronic dermatitis</td>
+      <td>seboreic dermatitis</td>
+      <td>object</td>
+    </tr>
+  </tbody>
+</table>
+<p>35 rows * 3 columns</p>
+
+<p>Minimum, maximum and verifying use of integer data type is sufficient to assure ordinals are not miscoded.  Categorical variables are <em>sometimes</em> encoded in an ordinal fashion, but often consist of words naming their values.  For example, the below data set is very similar to the one used in an exercise of chapter 6.  However, in this version, some errors exist that we will look at in the next several sections.  This data contains (hypothetical) height, weight, hair length, and favorite color of 25,000 suvey subjects.</p>
+
+In&nbsp;[18]:
+
+<br><pre>humans = pd.read_csv(&#39;data/humans-err.csv&#39;)
+# random_state for deterministic sample
+humans.sample(5, random_state=1)  
+</pre>
+
+Out[18]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>21492</th>
+      <td>176.958650</td>
+      <td>72.604585</td>
+      <td>14.0</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>9488</th>
+      <td>169.000221</td>
+      <td>79.559843</td>
+      <td>0.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>16933</th>
+      <td>171.104306</td>
+      <td>71.125528</td>
+      <td>5.5</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>12604</th>
+      <td>174.481084</td>
+      <td>79.496237</td>
+      <td>8.1</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>8222</th>
+      <td>171.275578</td>
+      <td>77.094118</td>
+      <td>14.6</td>
+      <td>green</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>As one would expect semantically, <code>Favorite</code> is a categorical value, with a small number of legitimate values.  Generally the way to examine such a feature for miscoding starts with examing the unique values it takes.  Obviously, if documentation exists as to the expected values that can help us.  However, keep in mind a software developers' motto that "documentation" is a synonym for "<em>lies</em>." It may not accurately reflect the data itself.</p>
+
+In&nbsp;[19]:
+
+<br><pre>humans.Favorite.unique()
+</pre>
+
+Out[19]:
+
+<br><pre>array([&#39;red&#39;, &#39;green&#39;, &#39;blue&#39;, &#39;Red&#39;, &#39; red&#39;, &#39;gr??n&#39;, &#39;blue&#39;,
+       &#39;chartreuse&#39;], dtype=object)</pre>
+
+<p>At an initial look at unique values, we already see several likely problems.  For example, <code>' red'</code> with a space at the beginning is a common kind of data entry error, and we can most likely assume it was intended simply as <code>'red'</code>.  On the other hand, <code>'Red'</code> capitalized versus in lower case is not necessarily self-evident as to which is correct.  The string <code>'blue'</code> looks like another misspelling of the English word.  Something strange is happening with the <code>'green'</code> still; we will return to that.</p>
+
+<p>To get a sense of the intention of the data, we can check whether some variations are rare with others common.  This is often a strong hint.</p>
+
+In&nbsp;[20]:<br>
+
+<pre>humans.Favorite.value_counts()
+</pre>
+
+Out[20]:<br>
+
+<pre>
+red           9576
+blue          7961
+green         7458
+gr??n            1
+ red             1
+blue             1
+chartreuse       1
+Red              1
+Name: Favorite, dtype: int64</pre>
+
+<p>These counts tell us a lot.  The color <code>'chartreuse'</code> is a perfectly good color name, albeit a less commonly used word. It <em>could</em> be a legitimate value, but most likely its rarity indicates some sort of improper entry, given that only three colors (modulo some spelling issues we are working on) seem to be otherwise available.  Most likely, we will want to mark this value as missing for later processing.  But <em>only</em> most likely; there may be domain knowledge that indicates that despite its rarity, it is a value we wish to consider.  If documentation exists describing it, that lends weight to the option of simply keeping it.</p>
+
+<p>The rare occurrence of <code>' red'</code> with a leading space and <code>'Red'</code> capitalized give us strong support for the assumption that they are simply miscoded version of 'red'.  However, if we were roughly evenly split on capitalized and lowercase versions, or even if neither was <em>rare</em>, the correct action is less clear.  Nonetheless, in many cases, canonicalization or normalization to one particular case (case folding) would be good practice, and data frame tools make this easy to vectorize on large data sets.  However, sometimes capitalization represent intended differences, for example in otherwise identical last names that have distinct capitalization among different families.  Likewise, in many scientific fields, short names or formulae can be case-sensitive and should not be case-folded.  Having a sense of the content domain remains important.</p>
+
+<p>We are left with the curious case of the two greens.  They look identical; likewise, for example a trailing space in the above categorical values would not be visible on screen.  Manually looking closer at those values is needed here.</p>
+
+In&nbsp;[21]:<br>
+
+<pre>for color in sorted(humans.Favorite.unique()):
+    print(f&quot;{color:&gt;10s}&quot;, [ord(c) for c in color])
+</pre>
+<br>
+<pre>       
+       red [32, 114, 101, 100]
+       Red [82, 101, 100]
+      blue [98, 108, 117, 101]
+      blue [98, 108, 252, 101]
+chartreuse [99, 104, 97, 114, 116, 114, 101, 117, 115, 101]
+     green [103, 114, 101, 101, 110]
+     gr??n [103, 114, 1077, 1077, 110]
+       red [114, 101, 100]
+</pre>
+
+<p>What we find here from the Unicode code points is that one of our greens in fact has two Cyrillic 'ye' characters rather than Roman 'e's.  This substitution of near-identical glyphs is often-as in this instance of a sneaky book author-a result of malice or deception.  However, in the large world of human languages, it genuinely can occur that a particular string of characters innocently resembles some other string it is not.  Other than perhaps making it more difficult to type some strings at the particular keyboard with which you are familiar, this visual similarity is not per se a data integrity issue.  However, here, with the one mixed-language version also being rare, clearly it is something to correct to the regular English word in Roman letters.</p>
+
+<p>Once we have made decisions about the remediations desired-in a manner sensitive to domain knowledge-we can translate troublesome values.  For example:</p>
+
+In&nbsp;[22]:
+
+<br><pre>humans.loc[humans.Favorite.isin([&#39;Red&#39;, &#39; red&#39;]), &#39;Favorite&#39;] = &#39;red&#39;
+humans.loc[humans.Favorite == &#39;chartreuse&#39;, &#39;Favorite&#39;] = None
+humans.loc[humans.Favorite == &#39;blue&#39;, &#39;Favorite&#39;] = &#39;blue&#39;
+humans.loc[humans.Favorite == &#39;gr??n&#39;, &#39;Favorite&#39;] = &#39;green&#39;
+humans.Favorite.value_counts()
+</pre>
+
+Out[22]:
+
+<br><pre>
+red      9578
+blue     7962
+green    7459
+Name: Favorite, dtype: int64</pre>
+
+<p>Let us turn to areas where domain knowledge can inform anomaly detection.</p>
+
+</div>
+
+
+
+<div class="single-service sbg-2 wow  mt" id="Fixed">
+
+<h2>Fixed Bounds</h2>
+
+<blockquote><p>Cricket is an art. Like all arts it has a technical foundation. To enjoy it 
+does not require technical knowledge, but analysis that is not technically
+based is mere impressionism<br/>-C.L.R. James, <em>Beyond A Boundary</em></p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Domain versus measurement limits</li>
+<li>Imputation and clipping</li>
+<li>Improbability versus impossibility</li>
+<li>Exploring hypotheses for data errors</li>
+</ul>
+
+<p>Based on our domain knowledge of the problem and data set at hand, we may know of fixed bounds for particular variables.  For example, we might know that the tallest human who has lived was Robert Pershing Wadlow at 271? ; and that the shortest adult was Chandra Bahadur Dangi at 55? .  Values outside this range are probably unreasonable to allow in our data set.  In fact, we may perhaps wish to assume much stricter bounds; as an example, let us choose between 92? and 213? (which will include the <em>vast</em> majority of all adult humans).  Let us check whether our humans data set conforms with these bounds.</p>
+
+In&nbsp;[23]:
+
+<br><pre>((humans.Height &lt; 92) | (humans.Height &gt; 213)).any()
+</pre>
+
+Out[23]:
+
+<br><pre>False</pre>
+
+<p>For height, then, our domain specific fixed bounds are not exceeded in the data set.  What about the variable <code>Hair_Length</code>?  From the actual physical meaning of the measurement, hair cannot be negative length.  However, let us stipulate as well that the measuring tape used for our observations was 120? (i.e. hypothetical domain knowledge), and that, therefore, a length more than that cannot be completely legitimate (such a length is rare, but not impossible among humans).  First, let us look at the hair lengths that exceed the measuring instrument.</p>
+
+In&nbsp;[24]:
+
+<br><pre>humans.query(&#39;Hair_Length &gt; 120&#39;)
+</pre>
+
+Out[24]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1984</th>
+      <td>165.634695</td>
+      <td>62.979993</td>
+      <td>127.0</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>8929</th>
+      <td>175.186061</td>
+      <td>73.899992</td>
+      <td>120.6</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>14673</th>
+      <td>174.948037</td>
+      <td>77.644434</td>
+      <td>130.1</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>14735</th>
+      <td>176.385525</td>
+      <td>68.735397</td>
+      <td>121.7</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>16672</th>
+      <td>173.172298</td>
+      <td>71.814699</td>
+      <td>121.4</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>17093</th>
+      <td>169.771111</td>
+      <td>77.958278</td>
+      <td>133.2</td>
+      <td>blue</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>There are just a few samples with a hair length longer than a possible measurement.  However, all of these numbers are only modestly longer than the measuring instrument or scale.  Without more information on the collection procedure, it is not possible to be confident of the source of the error.  Perhaps some subjects made their own estimates of their very long hair length rather than use the instrument.  Perhaps one data collection site actually had a longer measuring tape that was not documented in our metadata or data description.  Or perhaps there is a transcription error, such as adding a decimal point; e.g. maybe the 124.1? hair was 24.1? in reality. Or perhaps the unit was confused, and millimeters were actually measured rather than centimeters (as is standard in hair clippers and other barbering equipment).</p>
+
+<p>In any case, this problem affects only 6 of the 25,000 observations.  Dropping those rows would not lose a large amount of data, so that is a possibility.  Imputing values would perhaps be reasonable (for example, stipulating these 6 subjects had average hair length).  Value imputation is the subject of chapter 6, and options are discussed there in more detail; at this stage, the first pass might be marking those values as missing.</p>
+
+<p>However, for these out-of-range values that cluster relatively close to legitimate values, clipping the values to the documented maximum might also be a reasonable approach.  The operation "clip" is also sometimes called "clamp," "crop," or "trim" depending on the library you are working with.  The general idea is simply that a value outside of a certain bound is treated as if it is that bound itself.  We can version our data as we modify it.</p>
+
+In&nbsp;[25]:
+
+<br><pre>humans2 = humans.copy()  # Retain prior versions of data set
+humans2[&#39;Hair_Length&#39;] = humans2.Hair_Length.clip(upper=120)
+humans2[humans2.Hair_Length &gt; 119]
+</pre>
+
+Out[25]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1984</th>
+      <td>165.634695</td>
+      <td>62.979993</td>
+      <td>120.0</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>4146</th>
+      <td>173.930107</td>
+      <td>72.701456</td>
+      <td>119.6</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>8929</th>
+      <td>175.186061</td>
+      <td>73.899992</td>
+      <td>120.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>9259</th>
+      <td>179.215974</td>
+      <td>82.538890</td>
+      <td>119.4</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>14673</th>
+      <td>174.948037</td>
+      <td>77.644434</td>
+      <td>120.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>14735</th>
+      <td>176.385525</td>
+      <td>68.735397</td>
+      <td>120.0</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>16672</th>
+      <td>173.172298</td>
+      <td>71.814699</td>
+      <td>120.0</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>17093</th>
+      <td>169.771111</td>
+      <td>77.958278</td>
+      <td>120.0</td>
+      <td>blue</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A slightly lower threshold for a filter shows that 119.6 was left unchanged, but the values over 120.0 were all set to 120 exactly.</p>
+
+<p>The too big values were not difficult to massage.  Let us look at the physical lower bound of zero next. A value of exactly zero is perfectly reasonable.  Many people shave their head or are otherwise bald.  This is invented data, pulled from a distribution that feels vaguely reasonable to this author, so do not put too much weight in the exact distributions of lengths.  Just note that zero length is a relatively common occurrence in actual humans.</p>
+
+In&nbsp;[26]:
+
+<br><pre>humans2[humans2.Hair_Length == 0]
+</pre>
+
+Out[26]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>6</th>
+      <td>177.297182</td>
+      <td>81.153493</td>
+      <td>0.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>217</th>
+      <td>171.893967</td>
+      <td>68.553526</td>
+      <td>0.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>240</th>
+      <td>161.862237</td>
+      <td>76.914599</td>
+      <td>0.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>354</th>
+      <td>172.972247</td>
+      <td>73.175032</td>
+      <td>0.0</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>24834</th>
+      <td>170.991301</td>
+      <td>67.652660</td>
+      <td>0.0</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>24892</th>
+      <td>177.002643</td>
+      <td>77.286141</td>
+      <td>0.0</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>24919</th>
+      <td>169.012286</td>
+      <td>74.593809</td>
+      <td>0.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>24967</th>
+      <td>169.061308</td>
+      <td>65.985481</td>
+      <td>0.0</td>
+      <td>green</td>
+    </tr>
+  </tbody>
+</table>
+<p>517 rows * 4 columns</p>
+
+<p>However, what about the impossible negative lengths?  We can easily create a filter to look at those also.</p>
+
+In&nbsp;[27]:
+
+<br><pre>neg_hair = humans2[humans2.Hair_Length &lt; 0]
+neg_hair
+</pre>
+
+Out[27]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>493</th>
+      <td>167.703398</td>
+      <td>72.567763</td>
+      <td>-1.0</td>
+      <td>blue</td>
+    </tr>
+    <tr>
+      <th>528</th>
+      <td>167.355393</td>
+      <td>60.276190</td>
+      <td>-20.7</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>562</th>
+      <td>172.416114</td>
+      <td>60.867457</td>
+      <td>-68.1</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>569</th>
+      <td>177.644146</td>
+      <td>74.027147</td>
+      <td>-5.9</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>24055</th>
+      <td>172.831608</td>
+      <td>74.096660</td>
+      <td>-13.3</td>
+      <td>red</td>
+    </tr>
+    <tr>
+      <th>24063</th>
+      <td>172.687488</td>
+      <td>69.466838</td>
+      <td>-14.2</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>24386</th>
+      <td>176.668430</td>
+      <td>62.984811</td>
+      <td>-1.0</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>24944</th>
+      <td>172.300925</td>
+      <td>72.067862</td>
+      <td>-24.4</td>
+      <td>red</td>
+    </tr>
+  </tbody>
+</table>
+<p>118 rows * 4 columns</p>
+
+<p>There are a moderate number of these obviously miscoded rows.  As elsewhere, simply dropping the problem rows is often a reasonable approach.  However, a quick glance at the tabular data, as well as some slight forensics, suggest that quite likely a negative sign snuck into many reasonable values.  It is at least <em>plausible</em> that these quantities are right, but simply with inverted sign.  Let us look at some statstics of the problem values.  Just for fun, we will look at very similar summaries using both R and Pandas.</p>
+
+In&nbsp;[28]:
+
+<br><pre>%%R -i neg_hair
+summary(neg_hair$Hair_Length)
+</pre>
+
+<br><pre>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ -95.70  -38.08  -20.65  -24.35   -5.60   -0.70 
+</pre>
+
+In&nbsp;[29]:
+
+<br><pre>neg_hair.Hair_Length.describe()
+</pre>
+
+Out[29]:
+
+<br><pre>count    118.000000
+mean     -24.348305
+std       22.484691
+min      -95.700000
+25%      -38.075000
+50%      -20.650000
+75%       -5.600000
+max       -0.700000
+Name: Hair_Length, dtype: float64</pre>
+
+<p>The general statistics do not contradict this sign-inversion hypothesis.  However, before we draw a conclusion, let us continue to look at these bad values more closely for this exercise.  There might be additional patterns.</p>
+
+In&nbsp;[30]:
+
+<br><pre>plt.hist(neg_hair.Hair_Length, bins=30)
+plt.title(&quot;Distribution of invalid negative hair length&quot;)
+plt.savefig(&quot;img/(Ch04)Distribution of invalid negative hair length.png&quot;)
+</pre>
+
+<div style="text-align: center;">
+    <img src="http://kasturioil.com/1/book/assets/img/anomaly.png">
+</div><br>
+
+<p>This distribution of negative values roughly matches the distribution of positive ones.  There are a larger number of people with short hair of varying short lengths, and a tail of fewer people at longer lengths.  However, at a glance, the region close to zero seems to be a bit <em>too much</em> of a peak.  For the one hundred or so rows of data in the example, you could eyeball them all manually, but for larger data sets, or larger bounds-violation sets, honing in on nuances programmatically is more general.</p>
+
+In&nbsp;[31]:
+
+<br><pre>neg_hair.Hair_Length.value_counts()
+</pre>
+
+Out[31]:
+
+<br><pre>-1.0     19
+-41.6     2
+-6.8      2
+-30.1     2
+         ..
+-3.3      1
+-51.4     1
+-25.1     1
+-4.8      1
+Name: Hair_Length, Length: 93, dtype: int64</pre>
+
+<p>Indeed there is a pattern here.  There are 19 values of <em>exactly</em> -1, and only 1 or two occurrences of each other invalid negative value.  It seems very likely that something different is happening between the -1 error and the other negative value errors.  Perhaps -1 was used as a sentinel, for example.  Of course, it is also possible that -1 could result from the stipulated sign-inversion error; we cannot entirely separate those two possibilities.</p>
+
+<p>The working hypothesis I would probably use to handle this problem in the data set (if not simply drop everything questionable outright) would be to mark the -1 values as <em>missing</em> but invert the sign of other negative values.</p>
+
+In&nbsp;[32]:
+
+<br><pre>humans3 = humans2.copy()     # Versioned changes to data
+
+# The &quot;sentinel&quot; negative value means missing
+humans3.loc[humans3.Hair_Length == -1, &#39;Hair_Length&#39;] = None
+
+# All other values simply become non-negative
+humans3[&#39;Hair_Length&#39;] = humans3.Hair_Length.abs()
+
+plt.hist(humans3.Hair_Length, bins=30)
+plt.title(&quot;Distribution of corrected hair lengths&quot;)
+plt.savefig(&quot;img/(Ch04)Distribution of corrected hair lengths.png&quot;)
+</pre>
+
+<div style="text-align: center;">
+    <img src="http://kasturioil.com/1/book/assets/img/anomaly2.png">
+</div><br>
+
+<p>We have performed a typical cleaning of bounded values.  Let us turn to values without sharp bounds, but with general distribution statistics.</p>
+
+
+
+</div>
+
+
+<div class="single-service sbg-2 wow  mt" id="Outliers">
+
+    <h2>Outliers</h2>
+
+<blockquote><p>If Congress had meant to so limit the Act, it surely would have used words 
+to that effect.<br/>-Tennessee Valley Auth. v. Hill, 437 U.S. 153 (1978)</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Z-score and unexpected values</li>
+<li>Interquartile range</li>
+<li>Standard deviation and frequency of occurrence</li>
+</ul>
+
+<p>In continuous data, values that fall within normative ranges might still be strongly uncharacteristic within those bounded expectations.  In the simplest case, this occurs when a value is very different from other values of the same variable.  The standard way to characterize the expectedness of a value is a measure called z-score.  This value is simply the distance of each point from the mean of the variable, divided by the standard deviation of the variable.</p>
+$$Z = \frac{x - \mu}{\sigma}$$<p>Where $\mu$ is sample mean, and $\sigma$ is standard deviation.</p>
+
+<p>This measure is most precise for data that follows a normal distribution, but generally it is useful for any data that is unimodal (having one peak), somewhat symmetric, and scale dependent.  In more ordinary language, we just want to look for the histogram of a data variable having one peak, and tapering off at roughly the same rate on both sides.  Completely normal distribution is unusual in real-world data.</p>
+
+<p>A slightly different way of identifying outliers is often used as well.  Box and whisker plots (usually simply called boxplots) will often include outliers as separate visual elements.  While it is possible to use z-score in such a visualization, more often these plots utilize interquartile range (IQR) and a fixed multiplier to define outliers.  The different techniques will produce similar, but not identical, answers.</p>
+
+
+<div id="Z-Score"> 
+<h3>Z-Score</h3>
+
+<p>We can see that height and weight in our data set follow a generally normal-like distribution by visualizing them.  We have seen just above that hair length, after correction, is strictly single tailed.  However, the one-sided drop-off from a mode at 0 is close enough to one tail of a normal distribution, that z-score is still reasonable to consider.</p>
+
+In&nbsp;[33]:
+
+<br><pre>fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+ax1.hist(humans3.Height, bins=50)
+ax2.hist(humans3.Weight, bins=50)
+ax1.set_title(&quot;Distribution of Height&quot;)
+ax2.set_title(&quot;Distribution of Weight&quot;)
+fig.savefig(&quot;img/(Ch04)Distribution of Height and Weight.png&quot;)
+</pre>
+
+<div style="text-align: center;">
+    <img src="http://kasturioil.com/1/book/assets/img/anomaly3.png">
+</div><br>
+
+<p>If we wish to be more precise in quantifying normality of variables, we can use statistical tests such and Anderson-Darling, Shapiro-Wilk, or Skewness-Kurtosis All.  Each of these techniques tries to reject the hypothesis that a distribution is normal.  For different p-values (probabilities), different test statistics determine a threshold for this rejection (although for large samples, even small deviations from normality will reject the hypothesis, but not matter from the point of view of z-score being useful).  In Anderson-Darling, if the test statistic is not much more than 1.0 the curve is definitely <em>normal enough</em> to measure outliers with z-score.  The inverse does not hold, however; many non-normal curves are still reasonable to use z-score with.  Essentially, we just need to avoid this measure for power law or exponential distributions, and for curves that are strongly multi-modal. Let us perform Anderson-Darling tests on our height, weight, and hair length variables.Let us perform Anderson-Darling tests on our height, weight, and hair length variables.</p>
+
+In&nbsp;[34]:
+
+<br><pre>from scipy.stats import anderson
+
+for var in (&#39;Height&#39;, &#39;Weight&#39;, &#39;Hair_Length&#39;):
+    data = humans3[var][humans3[var].notnull()]
+    stat = anderson(data, &#39;norm&#39;).statistic
+    print(f&quot;Anderson-Darling statistic for {var:&lt;12s}: {stat:6.2f}&quot;)
+</pre>
+
+<br><pre>Anderson-Darling statistic for Height      :   0.24
+Anderson-Darling statistic for Weight      :   0.54
+Anderson-Darling statistic for Hair_Length : 578.19
+</pre>
+
+<p>Having recognized that hair length is not normal, but that it shows a one-sided decay along a linear scale nonetheless, we can add z-scores for all of our quantitative variables to the working data frame.  As before, as good practice of keeping versions of our modifications, we copy the data to a new data frame before the next transformations.  We ignore the delta degrees of freedom parameter in our calculation of standard deviation because it is trivial with 25 thousand samples (if we had only 10 or 20 samples, it could matter).  The degrees of freedom concerns the anticipated variance within a total population based on a sample; but these only vary significantly when samples are tens of observations, not tens of thousands.The degrees of freedom concerns the anticipated variance within a total population based on a sample; but these only vary significantly when samples are tens of observations, not tens of thousands.</p>
+
+In&nbsp;[35]:
+
+<br><pre>humans4 = humans3.copy()
+
+for var in (&#39;Height&#39;, &#39;Weight&#39;, &#39;Hair_Length&#39;):
+    zscore = (humans4[var] - humans4[var].mean()) / humans4[var].std()
+    humans4[f&quot;zscore_{var}&quot;] = zscore
+    
+humans4.sample(5, random_state=1)
+</pre>
+
+Out[35]:<br>
+<div class="table-responsive"> 
+<table border="1" class="table-striped">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+      <th>zscore_Height</th>
+      <th>zscore_Weight</th>
+      <th>zscore_Hair_Length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>21492</th>
+      <td>176.958650</td>
+      <td>72.604585</td>
+      <td>14.0</td>
+      <td>red</td>
+      <td>0.880831</td>
+      <td>-0.042032</td>
+      <td>-0.568786</td>
+    </tr>
+    <tr>
+      <th>9488</th>
+      <td>169.000221</td>
+      <td>79.559843</td>
+      <td>0.0</td>
+      <td>blue</td>
+      <td>-0.766210</td>
+      <td>0.997585</td>
+      <td>-1.225152</td>
+    </tr>
+    <tr>
+      <th>16933</th>
+      <td>171.104306</td>
+      <td>71.125528</td>
+      <td>5.5</td>
+      <td>red</td>
+      <td>-0.330758</td>
+      <td>-0.263109</td>
+      <td>-0.967294</td>
+    </tr>
+    <tr>
+      <th>12604</th>
+      <td>174.481084</td>
+      <td>79.496237</td>
+      <td>8.1</td>
+      <td>blue</td>
+      <td>0.368085</td>
+      <td>0.988078</td>
+      <td>-0.845397</td>
+    </tr>
+    <tr>
+      <th>8222</th>
+      <td>171.275578</td>
+      <td>77.094118</td>
+      <td>14.6</td>
+      <td>green</td>
+      <td>-0.295312</td>
+      <td>0.629028</td>
+      <td>-0.540656</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<br>
+
+<p>The choice of a z-score threshold is very domain and problem dependent.  A rule of thumb is often to use a z-score of absolute value more than 3 as a cut-off to define outliers.  But what is <em>expected</em> very much depends on the size of a data set.  In statistics, we sometimes recall the "68-95-99.7 Rule" which lists the percentage of observations that fall within one, two, or three standard deviations in a normal distribution.  At any distance from the mean, <em>some</em> observations would be expected if they are numerous enough, but the number diminishes rapidly with more standard deviations distance.</p>
+
+<p>Let us look at that common z-score threshold of 3.  Remember that we are working with 25,000 samples here, so generally we expect to find roughly 75 of them outside of 3 standard deviations, under the "68-95-99.7 rule" discussed below.  Let us look at the table for height, but just check the number of rows outside this bound for the other variables.</p>
+
+In&nbsp;[36]:
+
+<br><pre>humans4[humans4.zscore_Height.abs() &gt; 3]
+</pre>
+
+Out[36]:<br>
+<div class="table-responsive">
+<table border="1" class="table-striped">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+      <th>zscore_Height</th>
+      <th>zscore_Weight</th>
+      <th>zscore_Hair_Length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>138</th>
+      <td>187.708718</td>
+      <td>86.829633</td>
+      <td>19.3</td>
+      <td>green</td>
+      <td>3.105616</td>
+      <td>2.084216</td>
+      <td>-0.320304</td>
+    </tr>
+    <tr>
+      <th>174</th>
+      <td>187.537446</td>
+      <td>79.893761</td>
+      <td>37.5</td>
+      <td>blue</td>
+      <td>3.070170</td>
+      <td>1.047496</td>
+      <td>0.532971</td>
+    </tr>
+    <tr>
+      <th>412</th>
+      <td>157.522316</td>
+      <td>62.564977</td>
+      <td>6.8</td>
+      <td>blue</td>
+      <td>-3.141625</td>
+      <td>-1.542673</td>
+      <td>-0.906345</td>
+    </tr>
+    <tr>
+      <th>1162</th>
+      <td>188.592435</td>
+      <td>86.155948</td>
+      <td>53.1</td>
+      <td>red</td>
+      <td>3.288506</td>
+      <td>1.983518</td>
+      <td>1.264351</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>22945</th>
+      <td>157.293031</td>
+      <td>44.744929</td>
+      <td>18.4</td>
+      <td>red</td>
+      <td>-3.189077</td>
+      <td>-4.206272</td>
+      <td>-0.362499</td>
+    </tr>
+    <tr>
+      <th>23039</th>
+      <td>187.845548</td>
+      <td>88.554510</td>
+      <td>6.9</td>
+      <td>blue</td>
+      <td>3.133934</td>
+      <td>2.342037</td>
+      <td>-0.901657</td>
+    </tr>
+    <tr>
+      <th>24244</th>
+      <td>158.153049</td>
+      <td>59.725932</td>
+      <td>13.8</td>
+      <td>green</td>
+      <td>-3.011091</td>
+      <td>-1.967031</td>
+      <td>-0.578162</td>
+    </tr>
+    <tr>
+      <th>24801</th>
+      <td>189.310696</td>
+      <td>85.406727</td>
+      <td>2.3</td>
+      <td>green</td>
+      <td>3.437154</td>
+      <td>1.871531</td>
+      <td>-1.117320</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>51 rows * 7 columns</p>
+
+In&nbsp;[37]:
+
+<br><pre>print(&quot;Outlier weight:&quot;, (humans4.zscore_Weight.abs() &gt; 3).sum())
+print(&quot;Outlier hair length:&quot;, (humans4.zscore_Hair_Length.abs() &gt; 3).sum())
+</pre>
+
+<br><pre>Outlier weight: 67
+Outlier hair length: 285
+</pre>
+
+<p>We have already noted that hair length is single tailed, so we might expect approximately twice as many outliers.  The actual number is somewhat more than twice that many, but that is not itself an extreme divergence of values.  Height and weight actually have modestly lower kurtosis than we would expect from the normal distribution (the tails thin out slightly faster).  In any case, a z-score of 3 is probably too small to be useful for our sample size.  4 sigma is probably more relevant for our purpose of distinguishing merely unusual from probably-wrong observations, and maybe 4.5 for the one-tailed hair length.</p>
+
+<p>A table of the frequency of once-a-day observations falling outside of a given standard deviation (s) provides a helpful intuition.  A shorthand trick to remember the effect of sigma is the so-called <em>68-95-99.7 rule</em>; that is, the percentage of things falling within one, two, and three standard deviations.</p>
+
+  <table class="table table-striped">
+<thead><tr>
+<th>Range</th>
+<th>Proportion of observations</th>
+<th style="text-align:left">Frequency for daily event </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>± 1s</td>
+<td>1 in 3</td>
+<td style="text-align:left">Twice a week</td>
+</tr>
+<tr>
+<td>± 2s</td>
+<td>1 in 22</td>
+<td style="text-align:left">Every three weeks </td>
+</tr>
+<tr>
+<td>± 3s</td>
+<td>1 in 370</td>
+<td style="text-align:left">Yearly</td>
+</tr>
+<tr>
+<td>± 4s</td>
+<td>1 in  15,787</td>
+<td style="text-align:left">43 years (twice in a lifetime)</td>
+</tr>
+<tr>
+<td>± 5s</td>
+<td>1 in  1,744,278</td>
+<td style="text-align:left">5000 years (once in recorded history)</td>
+</tr>
+<tr>
+<td>± 6s</td>
+<td>1 in  506,797,346</td>
+<td style="text-align:left">1.4 million years (twice in history of humankind)</td>
+</tr>
+<tr>
+<td>± 7s</td>
+<td>1 in  390,682,215,445</td>
+<td style="text-align:left">1 billion years (four times in history of Earth) </td>
+</tr>
+</tbody>
+</table>
+
+<p>Let us see the outliers given the broader z-score bounds.</p>
+
+In&nbsp;[38]:
+
+<br><pre>cond = (
+    (humans4.zscore_Height.abs() &gt; 4) |
+    (humans4.zscore_Weight.abs() &gt; 4) |
+    (humans4.zscore_Hair_Length.abs() &gt; 4.5))
+humans4[cond] 
+</pre>
+
+Out[38]:<br>
+<div class="table-responsive">
+<table border="1" class="table-striped">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+      <th>zscore_Height</th>
+      <th>zscore_Weight</th>
+      <th>zscore_Hair_Length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>13971</th>
+      <td>153.107034</td>
+      <td>63.155154</td>
+      <td>4.4</td>
+      <td>green</td>
+      <td>-4.055392</td>
+      <td>-1.454458</td>
+      <td>-1.018865</td>
+    </tr>
+    <tr>
+      <th>14106</th>
+      <td>157.244415</td>
+      <td>45.062151</td>
+      <td>70.7</td>
+      <td>red</td>
+      <td>-3.199138</td>
+      <td>-4.158856</td>
+      <td>2.089496</td>
+    </tr>
+    <tr>
+      <th>22945</th>
+      <td>157.293031</td>
+      <td>44.744929</td>
+      <td>18.4</td>
+      <td>red</td>
+      <td>-3.189077</td>
+      <td>-4.206272</td>
+      <td>-0.362499</td>
+    </tr>
+  </tbody>
+</table>
+</div><br>
+<p>Using modest domain knowledge of human physical characteristics, even though they are outside the "norm," persons of  153? or 45kg are small, but not outside of bounds we would expect.  The small number of 4 sigma outliers are both short and light according to the data, which we would expect to be correlated to a relatively high degree, lending plausibility to the measurements.  Moreover, the height bounds we discussed in the above section on fixed bounds were considerably wider than this 4 sigma (or even 5 sigma) detects.  Therefore, while we <em>could</em> discard or mark missing values in these outliers rows, the analysis does not seem to motivate doing so.</p>
+</div>
+
+<div id="Interquartile">
+<h3>Interquartile Range</h3>
+
+<p>Using interquartile range (IQR) rather than z-score makes less of an assumption of normality of a distribution.  However, this technique will also fails to produce meaningful answers for power law or exponential data distributions.  If you can identify a distribution as one that ranges over many orders of magnitude like those, looking at the quartiles of either an Nth root or a logarithm of the raw data might still produce reasonable results.  The same transformation, in fact, can be equally relevant if you use z-score analysis.</p>
+
+<p>The idea of IQR is simply to look at the quartile cut-offs in a variable, and measure the numeric distance between the first and third quartile, i.e. between the 25% and 75% percentiles.  Exactly half the data is in that range, but we often also expect that most data will be within some distance beyond those cut-offs, defined as a multiplier of the range between cut-offs.  Most commonly, a multiplier of 1.5 is chosen; this is merely a convention that is often useful but lacks any deeper meaning.</p>
+
+<p>I include in this text a brief function to visualize boxplots that show the IQR defined outliers.  Normally, this functionality is only included in the source code repository for the book, but here I think it is worthwhile for readers to see the configuration that goes into these few lines in <strong>Matplotlib</strong> (other visualization libraries have similar capabilities; often higher-level abstractions with more visual pizzazz, in fact).</p>
+
+In&nbsp;[39]:
+
+<br><pre># Function defined but not run in this cell
+def show_boxplots(df, cols, whis=1.5):
+    # Create as many horizontal plots as we have columns
+    fig, axes = plt.subplots(len(cols), 1, figsize=(10, 2*len(cols)))
+    # For each one, plot the non-null data inside it
+    for n, col in enumerate(cols):
+        data = df[col][df[col].notnull()]
+        axes[n].set_title(f&#39;{col} Distribution&#39;)
+        # Extend whiskers to specified IQR multiplier
+        axes[n].boxplot(data, whis=whis, vert=False, sym=&#39;x&#39;)
+        axes[n].set_yticks([])
+    # Fix spacing of subplots at the end
+    fig.tight_layout()
+    plt.savefig(f&quot;img/boxplot-{&#39;_&#39;.join(cols)}.png&quot;)
+</pre>
+
+<p>While the default multiplier (the "whisker" width) is 1.5, we have already seen that the human data is large enough that values have to be relatively extreme to appear as genuinely <em>unlikely</em> to be genuine.  We choose, therefore, a whisker width of 2.5 instead.</p>
+
+In&nbsp;[40]:
+
+<br><pre>show_boxplots(humans4, [&quot;Height&quot;, &quot;Weight&quot;, &quot;Hair_Length&quot;], 2.5)
+</pre><br>
+
+<div style="text-align: center;">
+    <img src="http://kasturioil.com/1/book/assets/img/anomaly4.png">
+</div><br>
+
+<p>The central boxes represent the IQR, from 25% to 75% percentile.  The whiskers extend to multiplier times IQR above/below the box.  An x marks outliers past the whiskers.The central boxes represent the IQR, from 25% to 75% percentile.  The whiskers extend to multiplier times IQR above/below the box.  An x marks outliers past the whiskers.</p>
+
+<p>Only one outlier appears at this threshold for height, at the short end.  Likewise, only two appear for weight, both at the light end.  This was the same pattern we found with z-score.  Rather more "outlier" long hair length occurs, but we already had used a larger z-score to filter that more restrictively.  We could similarly use a larger <em>whisker</em> width to filter more hair lengths out, if we wished.</p>
+
+<p>While the visualization is handy, we want to find the actual data rows that are marked with x's in the plots.  Let us code that.  We find the quartiles, compute the IQR, then display the inlier ranges.</p>
+
+In&nbsp;[41]:
+
+<br><pre>quartiles = (
+    humans4[[&#39;Height&#39;, &#39;Weight&#39;]]
+    .quantile(q=[0.25, 0.50, 0.75, 1.0]))
+quartiles
+</pre>
+
+Out[41]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0.25</th>
+      <td>169.428884</td>
+      <td>68.428823</td>
+    </tr>
+    <tr>
+      <th>0.50</th>
+      <td>172.709078</td>
+      <td>72.930616</td>
+    </tr>
+    <tr>
+      <th>0.75</th>
+      <td>175.953541</td>
+      <td>77.367039</td>
+    </tr>
+    <tr>
+      <th>1.00</th>
+      <td>190.888112</td>
+      <td>98.032504</td>
+    </tr>
+  </tbody>
+</table>
+
+In&nbsp;[42]:
+
+<br><pre>IQR = quartiles.loc[0.75] - quartiles.loc[0.25]
+IQR
+</pre>
+
+Out[42]:
+
+<br><pre>Height    6.524657
+Weight    8.938216
+dtype: float64</pre>
+
+In&nbsp;[43]:
+
+<br><pre>for col, length in IQR.iteritems():
+    high = quartiles.loc[0.75, col] + 2.5*IQR[col]
+    low = quartiles.loc[0.25, col] - 2.5*IQR[col]
+    print(f&quot;Inliers for {col}: [{low:.3f}, {high:.3f}]&quot;)
+</pre>
+
+<br><pre>Inliers for Height: [153.117, 192.265]
+Inliers for Weight: [46.083, 99.713]
+</pre>
+
+<p>Actually filtering using the inlier range in this case gives us the same answer as the z-score approach.  Of necessity, the very shortest person is the shortest regardless of which outlier detection technique we use.  But selecting a domain motivated IQR multiplier may identify more or fewer outliers than using a domain motivated z-score, depending on actual data distributions.</p>
+
+In&nbsp;[44]:
+
+<br><pre>cond = (
+    (humans4.Height &gt; 192.265) |
+    (humans4.Height &lt; 153.117) |
+    (humans4.Weight &gt; 99.713)  |
+    (humans4.Weight &lt; 46.083))
+humans4[cond] 
+</pre>
+
+Out[44]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>Hair_Length</th>
+      <th>Favorite</th>
+      <th>zscore_Height</th>
+      <th>zscore_Weight</th>
+      <th>zscore_Hair_Length</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>13971</th>
+      <td>153.107034</td>
+      <td>63.155154</td>
+      <td>4.4</td>
+      <td>green</td>
+      <td>-4.055392</td>
+      <td>-1.454458</td>
+      <td>-1.018865</td>
+    </tr>
+    <tr>
+      <th>14106</th>
+      <td>157.244415</td>
+      <td>45.062151</td>
+      <td>70.7</td>
+      <td>red</td>
+      <td>-3.199138</td>
+      <td>-4.158856</td>
+      <td>2.089496</td>
+    </tr>
+    <tr>
+      <th>22945</th>
+      <td>157.293031</td>
+      <td>44.744929</td>
+      <td>18.4</td>
+      <td>red</td>
+      <td>-3.189077</td>
+      <td>-4.206272</td>
+      <td>-0.362499</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Univariate outliers can be important to detect, but sometimes it is a combination of features that becomes anomalous.</p>
+    
+</div></div>
+
+                    
+<div class="single-service sbg-2 wow  mt" id="Multivariate">
+<h2>Multivariate Outliers</h2>
+
+<blockquote><p>If you are not part of the solution, you are part of the precipitate.<br/>-Anonymous</p>
+</blockquote>
+
+<p><strong>Concepts</strong>:</p>
+<ul>
+<li>Variance in deterministic synthetic features</li>
+<li>Expectations of relative rarity</li>
+</ul>
+
+<p>Sometimes univariate features can fall within relatively moderate z-score boundaries, and yet combinations of those features are unlikely or unreasonable.  Perhaps an actual machine learning model might predict that combinations of features are likely to be wrong.  In this section we only look at simpler combinations of features to identify problematic samples.</p>
+
+<p>In chapter 7 (<em>Feature Engineering</em>) we discuss polynomial features.  That technique multiplies together the values of two or more variables pertaining to the same observation, and treats that as a new feature.  For example, perhaps neither height nor weight in our working example are outside a reasonable bound, and yet the multiplicative product of them is.  While this is definitely possible, we generally expect these features to be positively correlated to start with, so multiplication would probably only produce something new <em>slightly</em> outside the bounds already detected by univariate outlier detection.</p>
+
+<p>However, let us consider a derived feature that is well-motivated by the specific domain.  Body mass index (BMI) is a measure often used to measure healthy weights for people, and is defined as:</p>
+$$BMI = \frac{kg}{m^2}$$<p>That is, weight and height are in an inverse relationship in this derived quantity rather than multiplicatively combined.  Perhaps this multivariate derived features shows some problem outliers.  Let us construct another data frame version that discards previous calculated columns, but adds BMI and its z-score.</p>
+
+In&nbsp;[45]:
+
+<br><pre>humans5 = humans4[[&#39;Height&#39;, &#39;Weight&#39;]].copy()
+# Convert weight from cm to m
+humans5[&#39;BMI&#39;] = humans5.Weight / (humans5.Height/100)**2
+humans5[&quot;zscore_BMI&quot;] = (
+    (humans5.BMI - humans5.BMI.mean()) / 
+     humans5.BMI.std()
+)
+humans5
+</pre>
+
+Out[45]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>BMI</th>
+      <th>zscore_BMI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>167.089607</td>
+      <td>64.806216</td>
+      <td>23.212279</td>
+      <td>-0.620410</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>181.648633</td>
+      <td>78.281527</td>
+      <td>23.724388</td>
+      <td>-0.359761</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>176.272800</td>
+      <td>87.767722</td>
+      <td>28.246473</td>
+      <td>1.941852</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>173.270164</td>
+      <td>81.635672</td>
+      <td>27.191452</td>
+      <td>1.404877</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>24996</th>
+      <td>163.952580</td>
+      <td>68.936137</td>
+      <td>25.645456</td>
+      <td>0.618008</td>
+    </tr>
+    <tr>
+      <th>24997</th>
+      <td>164.334317</td>
+      <td>67.830516</td>
+      <td>25.117048</td>
+      <td>0.349063</td>
+    </tr>
+    <tr>
+      <th>24998</th>
+      <td>171.524117</td>
+      <td>75.861686</td>
+      <td>25.785295</td>
+      <td>0.689182</td>
+    </tr>
+    <tr>
+      <th>24999</th>
+      <td>174.949129</td>
+      <td>71.620899</td>
+      <td>23.400018</td>
+      <td>-0.524856</td>
+    </tr>
+  </tbody>
+</table>
+<p>25000 rows * 4 columns</p>
+
+<p>Looking for outliers in the derived feature, we see strong signals.  As was discussed, at a z-score of 4 and a data set of 25,000 records, we expect to see slightly more than one record appearing as an outlier by natural random distribution.  Indeed, the two z-scores we see below that are only slightly more than 4 in absolute value occurred in the data set before it was engineered to highlight the lesson of this section.</p>
+
+In&nbsp;[46]:
+
+<br><pre>humans5[humans5.zscore_BMI.abs() &gt; 4]
+</pre>
+
+Out[46]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Height</th>
+      <th>Weight</th>
+      <th>BMI</th>
+      <th>zscore_BMI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>21388</th>
+      <td>165.912597</td>
+      <td>90.579409</td>
+      <td>32.905672</td>
+      <td>4.313253</td>
+    </tr>
+    <tr>
+      <th>23456</th>
+      <td>187.110000</td>
+      <td>52.920000</td>
+      <td>15.115616</td>
+      <td>-4.741383</td>
+    </tr>
+    <tr>
+      <th>23457</th>
+      <td>158.330000</td>
+      <td>92.780000</td>
+      <td>37.010755</td>
+      <td>6.402625</td>
+    </tr>
+    <tr>
+      <th>24610</th>
+      <td>169.082822</td>
+      <td>47.250297</td>
+      <td>16.527439</td>
+      <td>-4.022805</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>As well as one example of a moderate outlier for high BMI and one for low BMI, we also have two more extreme values on each side.  In this case, these were constructed for the section, but similar multivariate outliers will occur in the wild.  The -4.74 z-score is not an extreme we would expect in 25,000 samples, but is perhaps not completely implausible.  However, the +6.4 z-score is astonomically unlikely to occur without a data error (or a construction by a book author).  Since BMI is a derived feature that combines height and weight-and moreover since each of those is within reasonable bounds on its own-the correct approach is almost surely simply to discard these problem rows.  Nothing in the data themselves guide us towards knowing whether weight or height is the problem value, and no remediation is sensible.</p>
+
+<p>Fortunately for this particular data set, only 2 (or <em>maybe</em> 4) samples display the problem under discussion.  We have plentiful data here, and no real harm is done by discarding those rows.  Obviously, the particular decisions made about z-score thresholds and disposition of particular data rows that are illustrated in this section and the last several are only examples.  You will need to decide within your problem and domain what are most relevant levels and tests, and what remediations to perform.</p>
+                    
+</div>
+
+
+
+<div class="single-service sbg-2 wow  mt" id="Exercises">
+<h2>Exercises</h2>
+
+<p>The two exercises in this chapter ask you to look for anomalies first in quantitative data, then in categorical data.</p>
+
+<h3>A Famous Experiment</h3>
+
+<p>The Michelson-Morley experiment was an attempt in the late 19th century to detect the existence of the <em>luminiferous aether</em>, a widely assumed medium that would carry light waves.  This was the most famous "failed experiment" in the history of physics in that it did not detect what it was looking for-something we now know not to exist at all.  The general idea was to measure the speed of light under different orientations of the equipment relative to the direction of movement of the earth, since relative movement of the ether medium would add or subtract from the speed of the wave.  Yes, it does not work that way under the theory of relativity, but it was a reasonable guess 150 years ago.</p>
+
+<p>Apart from the physics questions, the data set derived by the Michelson-Morley experiment is widely available, including as a sample built into R.  The same data is available at:</p>
+<blockquote><p><a href="https://www.gnosis.cx/cleaning/morley.dat">https://www.gnosis.cx/cleaning/morley.dat</a></p>
+</blockquote>
+<p>Figuring out the format, which is not complex, is a good first step of this exercise (and typical of real data science work).</p>
+
+<p>The specific numbers in this data are measurements of the speed of light in km/s with a zero point of 299,000.  So, for example, the mean measurement in experiment 1 was 299,909 km/s.  Let us look at the data in the R bundle.</p>
+
+In&nbsp;[47]:
+
+<br><pre>%%R -o morley
+data(morley)
+morley %&gt;%
+    group_by(`Expt`) %&gt;%
+    summarize(Mean = mean(Speed), Count = max(Run))
+</pre>
+
+<br><pre>`summarise()` ungrouping output (override with `.groups` argument)
+# A tibble: 5 x 3
+   Expt  Mean Count
+  &lt;int&gt; &lt;dbl&gt; &lt;int&gt;
+1     1  909     20
+2     2  856     20
+3     3  845     20
+4     4  820.    20
+5     5  832.    20
+</pre>
+
+<p>In the summary, we just look at the number of runs of each experimental setup, and the mean across that setup.  The raw data has 20 measurements within each setup.</p>
+
+<p>Using whatever programming language and tools you prefer, identify the outliers first within each setup (defined by an <code>Expt</code> number) and then within the data collection as a whole.  The hope in the original experiment was that each setup would show a significant difference in central tendency, and indeed their means are somewhat different.  This book and chapter does not explore confidence levels and null hypotheses in any detail, but create a visualization that aids you in gaining visual insight into how much apparent difference exists between the several setups.</p>
+
+<p>If you discard the outliers within each setup, are the differences between setups increased or decreased? Answer with either a visualization or by looking at statistics on the reduced groups.</p>
+</div>
+
+<div id="misspelled">
+
+<h3>Misspelled Words</h3>
+
+<p>For this exercise we return to the 25,000 human measurements we have used to illustrate a number of concepts.  However, in this variation of the data set, each row has a person's first name (pulled from the US Social Security Agency list of common first names over the last century; apologies that the names lean Anglocentric because of the past history of US population and immigration trends).</p>
+
+<p>The data set for this exercise can be found at:</p>
+<blockquote><p><a href="https://www.gnosis.cx/cleaning/humans-names.csv">https://www.gnosis.cx/cleaning/humans-names.csv</a></p>
+</blockquote>
+
+<p>Unfortunately, our hypothetical data collectors for this data set are simply terrible typists, and they make typos when entering names with alarming frequency.  There are some number of intended names in this data set, but quite a few simple miscodings of those names as well.  The problem is: how do we tell a real name from a typo?</p>
+
+<p>There are a number of ways to measure the similarity of strings, and that provide a clue as to likely typos.  One general class of approach is in terms of <em>edit distance</em> between strings. The R package <strong>stringdist</strong>, for example provides Damerau-Levenshtein, Hamming, Levenshtein, and optimal sting alignment, as measures of edit distance.  Less edit-specific fuzzy matching techniques utilize a "bag of n-grams" approach, and include q-gram, cosine distance, and Jaccard distance. Some heuristic metrics like Jaro and Jaro-Winkler are also included in <code>stringdist</code> along with the other measures mentioned.  Soundex, soundex variants, and metaphone look for similarity of the sounds of words as pronounced, but are therefore specific to language and even regional dialect.</p>
+
+<p>In a reversal of the more common pattern of Python versus R libraries, Python is the one that scatters string similarity measures over numerous libraries, each including just a few measures.  However, <strong>python-Levenshtein</strong> is a very nice package including most of these measures.  If you want cosine similarity, you may have to use <code>sklearn.metrics.pairwise</code> or another module.  For phonetic comparisons, <strong>fonetika</strong> and <strong>soundex</strong> both support multiple languages (but different languages for each; English is in common for almost all packages).</p>
+
+<p>On my personal system, I have a command-line utility called <code>similarity</code> that I use to measure how close strings are to each other.  This particular few line script measures Levenshtein distance, but also normalizes it to the length of the longer string.  A short name will have a small numeric measure of distance, even betweeen dissimilar strings, while long strings that are close overall can have a larger measure before normalization (depending on what measure is chosen, but for most of them).  A few examples show this.</p>
+
+In&nbsp;[48]:
+
+<br><pre>%%bash 
+similarity David Davin
+</pre>
+
+<br><pre>Levenshtein distance: 1
+Similarity ratio: 0.8
+</pre>
+
+In&nbsp;[49]:
+
+<br><pre>%%bash
+similarity David Maven
+</pre>
+
+<br><pre>Levenshtein distance: 3
+Similarity ratio: 0.4
+</pre>
+
+In&nbsp;[50]:
+
+<br><pre>%%bash
+similarity &quot;the quick brown fox jumped&quot; \
+           &quot;thee quikc brown fax jumbed&quot;
+</pre>
+
+<br><pre>Levenshtein distance: 5
+Similarity ratio: 0.814814814815
+</pre>
+
+<p>For this exercise, your goal is to identify every <em>genuine</em> name, and correct all the misspelled ones to the correct canonical spelling.  Keep in mind that sometimes multiple legitimate names are actually close to each other in terms of similarity measures.  However, it is probably reasonable to assume that <em>rare</em> spellings are typos, at least if they are also relatively similar to common spellings.  You may use whatever programming language, library, and metric you feel is the most useful for the task.</p>
+
+<p>Reading in the data, we see it is similar to the human measures we have seen before.</p>
+
+In&nbsp;[51]:
+
+<br><pre>names = pd.read_csv(&#39;data/humans-names.csv&#39;)
+names.head()
+</pre>
+
+Out[51]:
+
+<table border="1">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Name</th>
+      <th>Height</th>
+      <th>Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>James</td>
+      <td>167.089607</td>
+      <td>64.806216</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>David</td>
+      <td>181.648633</td>
+      <td>78.281527</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Barbara</td>
+      <td>176.272800</td>
+      <td>87.767722</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>John</td>
+      <td>173.270164</td>
+      <td>81.635672</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Michael</td>
+      <td>172.181037</td>
+      <td>82.760794</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>It is easy to see that some "names" occur very frequently and others only rarely.  Look at the middling values as well in working on this exercise.</p>
+
+In&nbsp;[52]:
+
+<br><pre>names.Name.value_counts()
+</pre>
+
+Out[52]:
+
+<br><pre>Elizabeth    1581
+Barbara      1568
+Jessica      1547
+Jennifer     1534
+             ... 
+Josep           1
+iWlliam         1
+Joseeph         1
+eJennifer       1
+Name: Name, Length: 249, dtype: int64</pre>
+
+</div>
+<div class="single-service sbg-2 wow  mt" id="Deno">
+<h2>Denouement</h2>
+
+<blockquote><p>When you have eliminated the impossible, whatever remains, 
+however improbable, must be the truth.<br/>
+-Arthur Conan Doyle</p>
+</blockquote>
+
+<p><strong>Topics</strong>: Missing Data; Sentinels; Miscoded Data; Fixed Bounds; Outliers</p>
+
+<p>The anomalies that we have discussed in this chapter fall into a few relatively distinct categories.  For the first kind, there are the special values that explicitly mark missing data, although those markers are sometimes subject to pitfalls.  However, an explicit indication of missingness is probably the most straightforward kind of anomaly.  A second kind of anomaly are categorical values that a miscoded; some finite number of values are proper (although not always clearly documented), and anything that isn't one of those few values is an anomaly.</p>
+
+<p>The third kind of anomaly is in continuous-or at least ranged-data values that fall outside of the bounds of our expectations.  These are also called <em>outliers</em>, although exactly how much a value has to lie outside typical values to be a problem is very domain and problem dependent.  Expectations may take the form of a priori that arise from domain knowledge of the measurement.  They may also arise from the distribution of data within a variable overall, and the deviation of one particular value from others measured as that variable.  At times, our expectations about bounds can even be multivariate, and some numeric combination of multiple variables produces a value outside of expectation bounds.</p>
+
+<p>For all of these kinds of anomalies, there are essentially two actions we might take.  We may decide to discard an observation or sample altogether if it has one of these problems.  Or alternately, we may simply more explicitly mark one feature within an observation as explicitly missing based on its value not being reliable.  When we modify values to the "missing" special value, keeping track of our changes and data versions is extremely important practice.  What we choose to do with those values marked as explicitly missing is a downstream decision that is discussed at more length in later chapters.</p>
+
+<p>In the next chapter we move from looking for problems with particular data points and into looking for problems with the overal “shape” of a data set.</p>
+
+
+
+    </div>
+</div>
+              
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        
+                        <div class="footer-copywrite">
+                            <p>Copyright @ 2021 all right reserved.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.min.js"></script>
+  
+    
+    <script src="assets/js/wow-1.3.0.min.js"></script>
+   
+    <script src="assets/js/waypoints.js"></script>
+
+    
+    <script src="assets/js/jquery.scrollUp.js"></script>
+
+    <script src="assets/js/active.js"></script>
+    
+    
+    <script>
+    $(document).ready(function() {
+        $('a[href*=#]').bind('click', function(e) {
+                e.preventDefault(); // prevent hard jump, the default behavior
+
+                var target = $(this).attr("href"); // Set the target as variable
+
+                // perform animated scrolling by getting top-position of target-element and set it as scroll target
+                $('html, body').stop().animate({
+                        scrollTop: $(target).offset().top
+                }, 600, function() {
+                        location.hash = target; //attach the hash (#jumptarget) to the pageurl
+                });
+
+                return false;
+        });
+});
+
+$(window).scroll(function() {
+        var scrollDistance = $(window).scrollTop();
+
+        // Show/hide menu on scroll
+        //if (scrollDistance >= 850) {
+        //      $('nav').fadeIn("fast");
+        //} else {
+        //      $('nav').fadeOut("fast");
+        //}
+    
+        // Assign active class to nav links while scolling
+        $('.page-section').each(function(i) {
+                if ($(this).position().top <= scrollDistance) {
+                        $('.navigation a.active').removeClass('active');
+                        $('.navigation a').eq(i).addClass('active');
+                }
+        });
+}).scroll();
+    </script>
+    
+    <script>
+    var selector = '.navigation__link';
+
+$(selector).on('click', function(){
+    $(selector).removeClass('active');
+    $(this).addClass('active');
+});
+    
+    </script>
+</body>
+
+
+</html>
