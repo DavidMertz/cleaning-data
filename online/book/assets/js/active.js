@@ -1,1 +1,65 @@
-(function($){"use strict";$('[data-toggle="tooltip"]').tooltip();$('.menu-switch').on('click',function(event){$('.mainmenu').toggleClass('active');$(this).toggleClass('active');event.preventDefault()});new WOW().init();$.scrollUp({scrollText:'<i class="fa fa-long-arrow-up"></i>',easingType:'linear',scrollSpeed:900,animation:'fade'});$(function(){$(".main-menu ul li a, .mainmenu ul li a").bind('click',function(event){var $anchor=$(this);$('html, body').stop().animate({scrollTop:$($anchor.attr('href')).offset().top},1000,'easeInOutExpo');event.preventDefault()})})}(jQuery))
+(function($){
+    "use strict";
+    $('[data-toggle="tooltip"]').tooltip();
+    $('.menu-switch').on('click',function(event){
+        $('.mainmenu').toggleClass('active');
+        $(this).toggleClass('active');
+        event.preventDefault()});
+        new WOW().init();
+        $.scrollUp({
+            scrollText:'<i class="fa fa-long-arrow-up"></i>',
+            easingType:'linear',
+            scrollSpeed:900,
+            animation:'fade'});
+        $(function(){
+            $(".main-menu ul li a, .mainmenu ul li a").bind('click',function(event){
+                var $anchor=$(this);
+                $('html, body').stop().animate({
+                    scrollTop:$($anchor.attr('href')).offset().top
+                },1000,'easeInOutExpo');
+        event.preventDefault()
+        })
+    })
+}(jQuery))
+
+$(document).ready(function () {
+    $('a[href*=#]').bind('click', function (e) {
+            e.preventDefault(); // prevent hard jump, the default behavior
+
+        var target = $(this).attr("href"); // Set the target as variable
+
+        // perform animated scrolling by getting top-position of target-element and set it as scroll target
+        $('html, body').stop().animate({
+            scrollTop: $(target).offset().top
+        }, 600, function () {
+            location.hash = target; //attach the hash (#jumptarget) to the pageurl
+        });
+
+        return false;
+    });
+});
+
+$(window).scroll(function () {
+    var scrollDistance = $(window).scrollTop();
+
+    // Show/hide menu on scroll
+    //if (scrollDistance >= 850) {
+    //      $('nav').fadeIn("fast");
+    //} else {
+    //      $('nav').fadeOut("fast");
+    //}
+
+    // Assign active class to nav links while scolling
+    $('.page-section').each(function (i) {
+        if ($(this).position().top <= scrollDistance) {
+            $('.navigation a.active').removeClass('active');
+            $('.navigation a').eq(i).addClass('active');
+        }
+    });
+}).scroll();
+        var selector = '.navigation__link';
+
+$(selector).on('click', function(){
+            $(selector).removeClass('active');
+    $(this).addClass('active');
+});

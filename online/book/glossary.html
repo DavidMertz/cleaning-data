@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,72 +25,60 @@
 </head>
 
 <body>
+<!--left bar area-->
+<div class="left-bar-area">
+    <div class="logo">
+        <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
+        <div class="menu-switch">
+            <span class="menu-bar-one"></span>
+            <span class="menu-bar-two"></span>
+            <span class="menu-bar-three"></span>
+        </div>
+    </div>
 
-    <!-- prelaoder end -->
-    <!--left bar area-->
-    <div class="left-bar-area">
-        <div class="logo">
-            <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
-        </div>
-        <div class="main-menu">
-            <div class="menu-switch">
-                <span class="menu-bar-one"></span>
-                <span class="menu-bar-two"></span>
-                <span class="menu-bar-three"></span>
-            </div>
-            <nav>
-                <ul>
-             <li><a href="#home" data-toggle="tooltip" data-placement="right" title="Launch Binder"><i class="fa fa-rocket"></i></a></li>
-                   <!-- <li><a href="#about" data-toggle="tooltip" data-placement="right" title="Fullscreen mode"><i class="fa fa-expand"></i></a></li>
-                    <li><a href="#work" data-toggle="tooltip" data-placement="right" title="Download PDF"><i class="fa fa-download"></i></a></li>
-                 -->
-                </ul>
-            </nav>
-        </div>
-        <div class="social">
-            <a href="#"><img src="https://media.glassdoor.com/sqll/438946/packt-squarelogo-1474954463150.png"></a>
-             <a href="#"><img src="https://i.pinimg.com/originals/29/f6/41/29f641b507ccb60bb7a62a830b988736.jpg"></a>
-            </div> 
-        </div>
-    <!--left bar area end-->
-    <!--Nav Menu Start -->
-    <nav class="mainmenu">
+    <div class="social">
+        <a href="https://www.packtpub.com/product/cleaning-data-for-effective-data-science/9781801071291">
+            <img src="https://media.glassdoor.com/sqll/438946/packt-squarelogo-1474954463150.png"></a>
+        <a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
+            <img src="https://i.pinimg.com/originals/29/f6/41/29f641b507ccb60bb7a62a830b988736.jpg"></a>
 
-        <ul class="menu-list">
-            <li class="intro"><a href="inner.html">Introduction</a></li>
-            <li><a href="inner.html">Preface</a></li>
-            <li><a href="tabular.html">Tabular Formats</a></li>
-            <li><a href="hierarchical.html">Hierarchical Formats</a></li>
-            <li><a href="repurposing.html">Repurposing Data Sources</a></li>
-                        <li><a href="anomaly.html">Anomaly Detection</a></li>
-                        <li><a href="data-quality.html">Data Quality</a></li>
-            <li><a href="value-imputation.html">Value Imputation</a></li>
-            <li><a href="feature-engineering.html">Feature Engineering</a></li>
-            <li><a href="closure.html">Closure</a></li>
-            <li><a href="glossary.html">Glossary</a></li>
-        </ul>
-    </nav>
-    <!--hero area start-->
-    
-    <!--Slider area End -->
-    <!--Services Area Start-->
-    <section class="section-padding pt-60">
-    <nav class="navigation" id="mainNav">
-    <h5><i class="fa fa-list"></i>Content</h5>
+    </div>
+</div>
+
+<!--Nav Menu Start -->
+<nav class="mainmenu">
+    <ul class="menu-list">
+        <li><a href="preface.html">Preface</a></li>
+        <li><a href="tabular.html">Tabular Formats</a></li>
+        <li><a href="hierarchical.html">Hierarchical Formats</a></li>
+        <li><a href="repurposing.html">Repurposing Data Sources</a></li>
+        <li><a href="anomaly.html">Anomaly Detection</a></li>
+        <li><a href="data-quality.html">Data Quality</a></li>
+        <li><a href="value-imputation.html">Value Imputation</a></li>
+        <li><a href="feature-engineering.html">Feature Engineering</a></li>
+        <li><a href="closure.html">Closure</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
     </ul>
 </nav>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="section-title">
-                        <h2>Glossary</h2>
-                    </div>
+
+<!--Services Area Start-->
+<section class="section-padding pt-60">
+<nav class="navigation" id="mainNav">
+<h5><i class="fa fa-list"></i>Content</h5>
+</ul>
+</nav>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="section-title">
+                    <h2>Glossary</h2>
                 </div>
             </div>
-            <div class="row">
-                
-                <div class="col-md-9 col-sx-6">
-                    <div class="single-service sbg-2 wow  mt" id="doing">
+        </div>
+        <div class="row">
+            
+            <div class="col-md-9 col-sx-6">
+                <div class="single-service sbg-2 wow  mt" id="doing">
 
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
@@ -261,7 +248,7 @@
 <h2 id="Curse-of-dimensionality">Curse of dimensionality</h2><p>The phrase "curse of dimensionality" was coined by Richard E. Bellman in 1957.  It applies to a number of different numeric or scientific fields.  In relation to machine learning, in particular, the problem is that as the number of dimensions increases, the size of the parameter space they occupy increases even faster.  Even very large data sets will occupy only a tiny portion of that parameter space defined by the dimensions.  Models are fairly uniformly poor at predicting or characterizing regions of parameter space where they have few or no observations to train on.</p>
 <p>A very rough rule of thumb is that you wish to have fewer than ? as many dimensions/features as you do observations.  However, even very large data sets perform best if feature engineering, dimensionality reduction, and/or feature selection can be used to reduce their parameter space to hundreds of dimensions (i.e. not thousands, often tens are better than hundreds).</p>
 <p>However, as a flip side of the curse of dimensionality, we also sometimes see a "blessing of dimensionality."  Linear models especially can perform very poorly with only a few dimensions to work with. The very same types of models can become very good if it is possible to obtain or construct additional (synthetic) features.  Generally, this blessing occurs when models move from, e.g. 5 to 10 features, not when they move from 100 to 200 features.</p>
-<p>As John von Neumann famously quipped: “With four parameters I can fit an elephant, and with five I can make him wiggle his trunk.”</p>
+<p>As John von Neumann famously quipped: ï¿½With four parameters I can fit an elephant, and with five I can make him wiggle his trunk.ï¿½</p>
 
 </div>
 </div>
@@ -1084,7 +1071,7 @@ $$\text{Recall}_{human} = \frac{5}{5 + 3} \approx 62\%$$<p>An overall recall for
 <div class="jp-Cell-inputWrapper"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
 <h2 id="tibble">tibble<a class="anchor-link" href="#tibble"></a></h2><p>The R library tibble is an implementation of the data frame abstraction, but one that tries to do <em>less</em> than other libraries.  Quoting from the official documentation:</p>
-<blockquote><p>Tibbles are data.frames that are lazy and surly: they do less (i.e. they don’t change variable names or types, and don’t do partial matching) and complain more (e.g. when a variable does not exist). This forces you to confront problems earlier, typically leading to cleaner, more expressive code.</p>
+<blockquote><p>Tibbles are data.frames that are lazy and surly: they do less (i.e. they donï¿½t change variable names or types, and donï¿½t do partial matching) and complain more (e.g. when a variable does not exist). This forces you to confront problems earlier, typically leading to cleaner, more expressive code.</p>
 </blockquote>
 <p>See also: <strong>data.frame</strong>, <strong>data.table</strong></p>
 
