@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Title -->
+    <title>Cleaning Data for Effective Data Science</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <!-- Font awesome CSS -->
+    <link rel="stylesheet" href="assets/css/font-awesome.min.css">
+    <!-- Animate CSS -->
+    <link rel="stylesheet" href="assets/css/animate.min.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Responsive CSS -->
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <!-- jQuery -->
+    <script src="assets/js/jquery-1.11.3.min.js"></script>
+</head>
+
+<body>
+<!--left bar area-->
+<div class="left-bar-area">
+    <div class="logo">
+        <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
+        <div class="menu-switch">
+            <span class="menu-bar-one"></span>
+            <span class="menu-bar-two"></span>
+            <span class="menu-bar-three"></span>
+        </div>
+    </div>
+
+    <div class="social">
+        <a href="https://www.packtpub.com/product/cleaning-data-for-effective-data-science/9781801071291">
+            <img src="https://media.glassdoor.com/sqll/438946/packt-squarelogo-1474954463150.png"></a>
+        <a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
+            <img src="https://i.pinimg.com/originals/29/f6/41/29f641b507ccb60bb7a62a830b988736.jpg"></a>
+
+    </div>
+</div>
+
+<!--Nav Menu Start -->
+<nav class="mainmenu">
+    <ul class="menu-list">
+        <li><a href="preface.html">Preface</a></li>
+        <li><a href="tabular.html">Tabular Formats</a></li>
+        <li><a href="hierarchical.html">Hierarchical Formats</a></li>
+        <li><a href="repurposing.html">Repurposing Data Sources</a></li>
+        <li><a href="anomaly.html">Anomaly Detection</a></li>
+        <li><a href="data-quality.html">Data Quality</a></li>
+        <li><a href="value-imputation.html">Value Imputation</a></li>
+        <li><a href="feature-engineering.html">Feature Engineering</a></li>
+        <li><a href="closure.html">Closure</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+    </ul>
+</nav>
+
+<script>
+    function bookText(section) {
+        var content = document.getElementById(section).innerHTML;
+        book_text = document.getElementById('book-text')
+        book_text.innerHTML = content;
+        book_text.className = "shadow"
+    }
+</script>
+
+<!--Services Area Start-->
+<section class="section-padding pt-60">
+<nav class="navigation" id="mainNav">
+    <h5><i class="fa fa-list"></i> Content</h5>
+    <a class="navigation__link" onclick="bookText('1')">Section 1</a>
+    <a class="navigation__link" onclick="bookText('2')">Section 2</a>
+    <a class="navigation__link" onclick="bookText('3')">... etc ...</a>
+
+</nav>
+<!-- Service Area End -->
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Feature Engineering</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-9 col-sx-6">
+            <blockquote>
+                <b>Chapter Coming Soon!</b>
+            </blockquote>
+        </div>
+        <div class="col-md-9 col-sx-6">
+            <div class="hidden" id="book-text"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="footer-copywrite">
+                        <p>Copyright @ 2021 all right reserved.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="assets/js/bootstrap.min.js"></script>
+<script src="assets/js/wow-1.3.0.min.js"></script>
+<script src="assets/js/waypoints.js"></script>
+<script src="assets/js/jquery.scrollUp.js"></script>
+<script src="assets/js/active.js"></script>
+
+</body>
+</html>
