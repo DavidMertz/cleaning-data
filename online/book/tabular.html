@@ -91,7 +91,7 @@
         Massaging Data Types</a>
       <a class="navigation__link sub" onclick="bookText('repeatr')">
         Repeating in R</a>
-      <a class="navigation__link" onclick="bookText('sqlwrong')">
+      <a class="navigation__link sub" onclick="bookText('sqlwrong')">
         Where SQL Goes Wrong</a>
       <a class="navigation__link" onclick="bookText('other')">
         Other Formats</a>
@@ -99,7 +99,7 @@
         HDF5 and NetCDF-4</a>
       <a class="navigation__link sub" onclick="bookText('sqlite')">
         SQLite</a>
-      <a class="navigation__link sub" onclick="bookText('parquet')">
+      <a class="navigation__link sub" onclick="bookText('buy')">
         Apache Parquet</a>
       <a class="navigation__link" onclick="bookText('dataframes')">
         Data Frames</a>
@@ -814,11 +814,13 @@ pd.DataFrame(lines)
   will not see those strings that do not follow the assumed pattern. However, later might also mean months later, when
   new data arrives.<sup><i>partnum</i></sup></p>
 
-<i>partnum</i><br />
+<div class="note">
+<i>partnum</i><br/>
 For example, in a former job of mine, we received client data about commercial products that had a "part number." That
 number was an actual integer, for many months, until it was not; it became a string that sometimes mixed letters with
 numerals. Unfortunately, other tooling had already made a wrong assumption about the undocumented data type (in this
 case an SQL schema, but it could be other code as well).
+</div>
 
 <p>Most data frame libraries are greedy about inferring data types—although all will allow manual specification to
   shortcut inference.</p>
@@ -1174,11 +1176,13 @@ dtype: object</pre>
   log files, and some other formats that simply utilize text, often with line-oriented records. In all of this, data
   typing is very loose and only genuinely exists in the data processing steps. That is often a great virtue.</p>
 
+<div class="note">
 <i>config</i><br />
 YAML usually contains relatively short configuration information rather than *data* in the prototypic sense. TOML is a
 similar format in this regard, as is the older INI format. All of these are really intended for hand editing, and hence
 are usually of small size, even though good APIs for reading and writing their data are common. While you <i>could</i>
 put a million records into any of these formats, you will rarely or never encounter that in practice.
+</div>
 
 <hr>
 <p>A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that
@@ -1355,30 +1359,33 @@ dtype: float64</pre>
   example. Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is
   not necessarily <em>good</em> data, it generally must pertain to the same feature.</p>
 
-<i>computation</i><br />
-Another danger of spreadsheets is not around data ingestion, per se, at all. Computation within spreadsheets is spread
+<div class="note">
+<i>computation</i><br/>
+<p>Another danger of spreadsheets is not around data ingestion, per se, at all. Computation within spreadsheets is spread
 among many cells in no obvious or easily inspectable order, leading to numerous large-scale disasterous consequences
 (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial
   transaction</a>; a <a
   href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic
   planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact
   tracing</a> in the UK). The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an
-entire organization devoted to chronicling such errors. They present a number of lovely quotes, including this one:
+entire organization devoted to chronicling such errors. They present a number of lovely quotes, including this one:</p>
 
-> There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny
+<p><i>There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny
 the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do
 is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely
 to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing,
 developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that
-extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
+extensive testing will not be needed.</i> –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
+</blockquote>
 
-In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear
+<p>In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear
 locations for branches or function calls; even in functional paradigms, compositions are explicitly stated. In
 spreadsheets it is anyone's guess what computation depends on what else, and what data ranges are actually included.
 Errors can occasionally be found accidentally, but program analysis and debugging are *nearly* impossible. Users who
 know only, or mostly, spreadsheets will likely object that *some* tools exist to identify dependencies within a
 spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be
-carried on a wheelbarrow.
+carried on a wheelbarrow.</p>
+</div>
 
 <p>Moreover, every cell in a spreadsheet can have a different data type. Usually the type is assigned by heuristic
   guesses within the spreadsheet interface. These are highly sensitive to the exact keystrokes used, the order cells are
@@ -1620,8 +1627,8 @@ TS 2: 2000-01-01 00:00:02	Timestamp
   sometimes strings looking just enough like date string that a human, but not a machine, might guess the intent; say
   'Decc 23,, 201.9').</p>
 
-<i>idempotent</i><br />
-
+<div class="note">
+<i>idempotent</i><br/>
 The word and concept *idempotent* is a useful one in mathematics, computer science, and generally in programming. It
 means that calling the same function again on its own output will continue to produce the same answer. This is related
 to the even fancier concept in mathematics of an *attractor*.
@@ -1633,6 +1640,7 @@ initial `x` is, you know that:
 ```python
 pd.to_datetime(x) == pd.to_datetime(pd.to_datetime(x))
 ```
+</div>
 
 <p>Let us look at using <code>pd.to_datetime()</code>.</p>
 
@@ -2622,12 +2630,14 @@ dtype: int16</pre>
   organization. Generally these internal optimizations are not direct concerns for data science, but Parquet requires
   its own non-SQL APIs.</p>
 
-<i>mariadb</i><br />
+<div class="note">
+<i>mariadb</i><br/>
 MariaDB is a fork of MySQL, created by MySQL creator Monty Widenius. It was motivated by intellectual property freedom
 concerns after Oracle acquired MySQL in 2009. For the most part, the design and features are similar to those of MySQL,
 although some advanced features have diverged since that split. You may be using MariaDB, in fact, even if you are
 unaware of doing so, since the shell tool and drivers still generally retain the name <code>mysql</code> for
 compatibility.
+</div>
 
 <hr>
 <p>There are a number of binary data formats that are reasonably widely used, but I do not specifically discuss in this
@@ -3274,11 +3284,13 @@ part.6.parquet	  part.7.parquet   part.8.parquet   part.9.parquet
   shown in other examples in this chapter, and performs all of the basic operations mentioned on the data
   set.<sup><i>setup</i></sup></p>
 
-<i>setup</i><br />
+<div class="note">
+<i>setup</i><br/>
 Configuring and replicating the environment used by this book for the Python and R code is described in the accompanying
 repository. However, configuring Hadoop and Spark are separate steps that are not quite so easy to encapsulate in a few
 configuration files. The steps are not <i>difficult</i>, but you will need to follow the official documentation
 accompanying these tools, or other tutorials available online.
+</div>
 
 <p>The next few lines were run inside the Spark shell. For composition of this book, a local instance of Hadoop and
   Spark were running, but this could as easily be a connection to a remote cluster. Upon launch you will see something

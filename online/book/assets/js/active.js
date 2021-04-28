@@ -74,13 +74,7 @@ the book context as well.</p>
 
 <p>In other words, I encourage you to <b>buy the book itself!</b></p>
 
-<p>That said, it's also worth nothing that all the code cells
-themselves that were used in writing this book within JupyterLab
-are available at the publisher's <a href="https://github.com/PacktPublishing/Cleaning-Data-for-Effective-Data-Science">
-GitHub page for the book</a>.  Some of the notebooks there are
-complete versions, others are stripped to code only (none, or
-little, of the surrounding prose).  This is certainly enough
-for you to experiment with running everything.</p>
+<img src="img/cover.png" width=50%"/>
 `
 
 function bookText(section) {
