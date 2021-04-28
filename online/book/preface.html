@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="assets/css/responsive.css">
     <!-- jQuery -->
     <script src="assets/js/jquery-1.11.3.min.js"></script>
+    <!-- Load mathjax -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-MML-AM_CHTML-full,Safe">
+    </script>
 </head>
 
 <body>
@@ -57,19 +60,10 @@
     </ul>
 </nav>
 
-<script>
-function bookText(section) {
-    var content = document.getElementById(section).innerHTML;
-    book_text = document.getElementById('book-text')
-    book_text.innerHTML = content;
-    book_text.className = "shadow"
-}
-</script>
-
 <!--Services Area Start-->
+
 <section class="section-padding pt-60">
 <nav class="navigation" id="mainNav">
-    <h5><i class="fa fa-list"></i> Content</h5>
     <a class="navigation__link" onclick="bookText('1')">Doing the Other 80% of the Work</a>
     <a class="navigation__link" onclick="bookText('2')">Types of Grime</a>
     <a class="navigation__link" onclick="bookText('3')">Nomenclature</a>
@@ -79,12 +73,17 @@ function bookText(section) {
     <a class="navigation__link" onclick="bookText('7')">Running the Book</a>
     <a class="navigation__link" onclick="bookText('8')">Using this Book</a>
     <a class="navigation__link" onclick="bookText('9')">Data Hygiene</a>
-
 </nav>
 <!-- Service Area End -->
 
 <div class="container">
     <div class="row">
+        <h2>Cleaning Data for Effective Data Science</h2>
+        <ul class="horizontal">
+            <li>Paperback: 498 pages</li>
+            <li>ISBN-13: 9781801071291</li>
+            <li>Date Of Publication: 30 March 2021</li>
+        </ul>
         <div class="col-md-12">
             <h1>Preface</h1>
         </div>

@@ -28,7 +28,7 @@ intro = parts[0]
 sections = ["<h2>" + part for part in parts[1:]]
 
 for i, segment in enumerate([intro] + sections):
-    segname = fname.replace('.html', f'-fragment-{i}.html')
+    segname = fname.replace('.html', f'-fragment-{i:03d}.html')
     print(segname)
     with open(segname, 'w') as fh:
         fh.write(segment)

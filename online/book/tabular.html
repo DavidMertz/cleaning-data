@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="assets/css/responsive.css">
   <!-- jQuery -->
   <script src="assets/js/jquery-1.11.3.min.js"></script>
+  <!-- Load mathjax -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-MML-AM_CHTML-full,Safe">
+  </script>
 </head>
 
 <body>
@@ -70,7 +73,6 @@
 <!--Services Area Start-->
 <section class="section-padding pt-60">
 <nav class="navigation" id="mainNav">
-  <h5><i class="fa fa-list"></i> Content</h5>
       <a class="navigation__link" onclick="bookText('start')">
         Introduction</a>
       <a class="navigation__link " onclick="bookText('tidy')">
@@ -120,6 +122,12 @@
 
 <div class="container">
   <div class="row">
+    <h2>Cleaning Data for Effective Data Science</h2>
+    <ul class="horizontal">
+      <li>Paperback: 498 pages</li>
+      <li>ISBN-13: 9781801071291</li>
+      <li>Date Of Publication: 30 March 2021</li>
+    </ul>
     <div class="col-md-12">
       <h1>Data Ingestion: Tabular Formats</h1>
     </div>
@@ -3289,7 +3297,7 @@ Type :help for more information.</code></pre>
   The pipe symbols (<code>|</code>) are simply part of the Spark shell interface to indicate a continuation line; they
   are not themselves the Scala code.</p>
 
-<pre>scala&gt; val df = spark.read.       // Local file or Hadoop resource
+<pre class="input">scala&gt; val df = spark.read.       // Local file or Hadoop resource
      |     options(Map(&quot;inferSchema&quot;-&gt;&quot;true&quot;,&quot;header&quot;-&gt;&quot;true&quot;)).
      |     csv(&quot;data/multicsv/&quot;)  // Directory of multiple CSVs
 df: org.apache.spark.sql.DataFrame = [
@@ -3298,13 +3306,14 @@ df: org.apache.spark.sql.DataFrame = [
 
 <p>The fluent code below simply performs the intended steps in order.</p>
 
-<pre><code>scala&gt; df.  // Working with loaded DataFrame
+<pre class="input"><code>scala&gt; df.  // Working with loaded DataFrame
      | filter($"x" &gt; ($"y" + 1)).  // x more than y+1 (per row)
      | groupBy($"name").           // group together same name
      | agg(avg($"x") as "Mean_x"). // mean within each group
      | sort($"Mean_x").            // order data by new column
      | show(5)
-
+</code></pre>
+<pre><code>
 +------+------------------+
 |  name|            Mean_x|
 +------+------------------+
@@ -3497,10 +3506,10 @@ rm -f data/multicsv/*.hdf5
   method calls. Indeed, object-oriented programming is rarely used in R in general. Instead, dplyr relies on the "pipe"
   operator (<code>%&gt;%</code>) which treats the result of the prior expression as the first argument to the next
   function called. This allows for rewriting compact but deeply nested expressions, such as the following:</p>
-<pre>round(exp(diff(log(x))), 1)
+<pre class="input">round(exp(diff(log(x))), 1)
 </pre>
 <p>In fluent style this becomes:</p>
-<pre>x %&gt;% 
+<pre class="input">x %&gt;% 
   log() %&gt;%
   diff() %&gt;%
   exp() %&gt;%
@@ -3512,7 +3521,7 @@ rm -f data/multicsv/*.hdf5
 
 <!-- cell -->
 
-<pre class="code">%%R 
+<pre class="input">%%R 
 files &lt;- dir(path = &quot;data/multicsv/&quot;, pattern = &quot;*.csv&quot;, full.names = TRUE)
 read_csv_quiet &lt;- function(file) { 
     read_csv(file, col_types = cols(&quot;T&quot;, &quot;n&quot;, &quot;f&quot;, &quot;n&quot;, &quot;n&quot;), progress = FALSE) }

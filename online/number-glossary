@@ -1,0 +1,22 @@
+#!/usr/bin/env python
+from glob import glob
+
+terms = sorted(glob("sections/Glossary-fragment*.html"))
+print('<nav class="navigation" id="mainNav">')
+
+with open('sections/Glossary_nav.html', 'w') as fh:
+    for n, fname in enumerate(terms):
+        definition = open(fname).read()
+        print(f'<div class="hidden" id="{n+1}">', file=fh)
+        print(definition, file=fh)
+        print("</div>", file=fh)
+
+        # Create the navigation link
+        term, _ = definition.split('</h2>')
+        term = term.replace('<h2>', '')
+        link = ('<a class="navigation__link" '
+                f'''onclick="bookText('{n+1}')">{term}</a>''')
+        print(f'    {link}')
+
+print('</nav>')
+
