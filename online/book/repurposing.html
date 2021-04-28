@@ -18,13 +18,16 @@
     <link rel="stylesheet" href="assets/css/responsive.css">
     <!-- jQuery -->
     <script src="assets/js/jquery-1.11.3.min.js"></script>
+    <!-- Load mathjax -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-MML-AM_CHTML-full,Safe">
+    </script>
 </head>
 
 <body>
 <!--left bar area-->
 <div class="left-bar-area">
     <div class="logo">
-        <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
+        <a href="index.html"><img src="img/home.png" width="50px" /></a>
         <div class="menu-switch">
             <span class="menu-bar-one"></span>
             <span class="menu-bar-two"></span>
@@ -56,15 +59,6 @@
         <li><a href="glossary.html">Glossary</a></li>
     </ul>
 </nav>
-
-<script>
-    function bookText(section) {
-        var content = document.getElementById(section).innerHTML;
-        book_text = document.getElementById('book-text')
-        book_text.innerHTML = content;
-        book_text.className = "shadow"
-    }
-</script>
 
 <!--Services Area Start-->
 <section class="section-padding pt-60">

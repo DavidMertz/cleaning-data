@@ -44,7 +44,9 @@ th {
 }
 
 blockquote {
-    margin-left: 20px;
+    background-color: white;
+    font-style: italic;
+    
 }
 
 pre {
@@ -89,6 +91,14 @@ ul.horizontal::before {
 .sub {
     margin-left: 2em;
 }
+
+div.note {
+    margin-left: 2em;
+    margin-bottom: 2em;
+    margin-right: 3em;
+    background-color: #e0f0ff;
+}
+
 
 .left-bar-area {
     width: 60px;

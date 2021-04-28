@@ -28,7 +28,7 @@
 <!--left bar area-->
 <div class="left-bar-area">
   <div class="logo">
-    <h2><a href="index.html"><i class="fa fa-home"></i></a></h2>
+    <a href="index.html"><img src="img/home.png" width="50px" /></a>
     <div class="menu-switch">
       <span class="menu-bar-one"></span>
       <span class="menu-bar-two"></span>
@@ -115,6 +115,12 @@
         Data Frames in R (data.table)</a>
       <a class="navigation__link sub" onclick="bookText('bash')">
         Bash for Fun</a>
+      <a class="navigation__link" onclick="bookText('buy')">
+        Exercises</a>
+      <a class="navigation__link sub" onclick="bookText('buy')">
+        Tidy Data from Excel</a>
+      <a class="navigation__link sub" onclick="bookText('buy')">
+        Tidy Data from SQL</a>
       <a class="navigation__link" onclick="bookText('denouement')">
         Denouement</a>
 </nav>
@@ -3694,7 +3700,9 @@ Kevin 0.664836
 <h2>Exercises</h2>
 <p>Putting together much of what we have learned in this chapter, the below exercises should allow you to utilize the
   techniques and idioms you have read about.</p>
+</div>
 
+<div class="hidden" id="exercise-2">
 <h3>Tidy Data from Excel</h3>
 
 <p>An Excel spreadsheet with some brief information on awards given to movies is available at:</p>
@@ -3742,7 +3750,9 @@ Kevin 0.664836
     data will show actors with awards for multiple films. Do your other reports correctly summarize the larger data set?
   </li>
 </ul>
+</div>
 
+<div class="hidden" id="exercise-2">
 <h3>Tidy Data from SQL</h3>
 
 <p>An SQLite database with roughly the same brief information as in the prior spreadsheet is available at:</p>

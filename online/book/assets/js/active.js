@@ -64,11 +64,34 @@ $(selector).on('click', function(){
     $(this).addClass('active');
 });
 
+
+var buy = `<h3>Note on this Online Version</h3>
+<p>Most, but not all of, of the published Packt title is
+available at this website.  Some mentions of code setup or running
+code cells will not apply to this static HTML, divided into short
+sections.  There might be a few other words that are more about
+the book context as well.</p>
+
+<p>In other words, I encourage you to <b>buy the book itself!</b></p>
+
+<p>That said, it's also worth nothing that all the code cells
+themselves that were used in writing this book within JupyterLab
+are available at the publisher's <a href="https://github.com/PacktPublishing/Cleaning-Data-for-Effective-Data-Science">
+GitHub page for the book</a>.  Some of the notebooks there are
+complete versions, others are stripped to code only (none, or
+little, of the surrounding prose).  This is certainly enough
+for you to experiment with running everything.</p>
+`
+
 function bookText(section) {
-    var content = document.getElementById(section).innerHTML;
+    if (section != "buy") {
+        var content = document.getElementById(section).innerHTML;
+    } else {
+        content = buy;
+    }
     book_text = document.getElementById('book-text')
     book_text.innerHTML = content;
-    book_text.className = "shadow"
+    book_text.className = "shadow";
 }
 
 init_mathjax = function() {
