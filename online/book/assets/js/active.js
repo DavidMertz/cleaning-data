@@ -65,7 +65,9 @@ $(selector).on('click', function(){
 });
 
 
-var buy = `<h3>Note on this Online Version</h3>
+
+function bookText(section) {
+    var buy = `<h3>Note on this Online Version</h3>
 <p>Most, but not all of, of the published Packt title is
 available at this website.  Some mentions of code setup or running
 code cells will not apply to this static HTML, divided into short
@@ -74,10 +76,8 @@ the book context as well.</p>
 
 <p>In other words, I encourage you to <b>buy the book itself!</b></p>
 
-<img src="img/cover.png" width=50%"/>
-`
+<img src="img/cover.png" width=50%"/>`;
 
-function bookText(section) {
     if (section != "buy") {
         var content = document.getElementById(section).innerHTML;
     } else {
@@ -87,6 +87,19 @@ function bookText(section) {
     book_text.innerHTML = content;
     book_text.className = "shadow";
 }
+
+function bookTitle() {
+    var title = `<h2>Cleaning Data for Effective Data Science</h2>
+    <ul class="horizontal">
+        <li>Paperback: 498 pages</li>
+        <li>ISBN-13: 9781801071291</li>
+        <li>Date Of Publication: 30 March 2021</li>
+    </ul>`;
+
+    book_title = document.getElementById('book-title');
+    book_title.innerHTML = title; 
+}
+bookTitle();
 
 function screen_size_warning() {
     var screen_warning = `<h2>Device Limitation</h2><p>
@@ -98,7 +111,7 @@ the table-of-contents available at right on those, or obtain <a href=
 the printed or e-book editions</a> that escape this concern.</p>
 
 <a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
-<img src="img/cover.png" width=50%"/></a>`
+<img src="img/cover.png" width=50%"/></a>`;
 
     screenres = document.body.clientWidth * window.devicePixelRatio;
     if (screenres < 1400) {
