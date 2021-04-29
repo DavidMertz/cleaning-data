@@ -88,6 +88,29 @@ function bookText(section) {
     book_text.className = "shadow";
 }
 
+function screen_size_warning() {
+    var screen_warning = `<h2>Device Limitation</h2><p>
+Because of typographic and layout issues, navigation among the
+sections of this chapter is not available on small devices or 
+narrow browser windows.  Please read on a larger screen, using 
+the table-of-contents available at right on those, or obtain <a href=
+"https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
+the printed or e-book editions</a> that escape this concern.</p>
+
+<a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
+<img src="img/cover.png" width=50%"/></a>`
+
+    screenres = document.body.clientWidth * window.devicePixelRatio;
+    if (screenres < 1400) {
+        book_text = document.getElementById('book-text')
+        book_text.innerHTML = screen_warning;
+        book_text.className = "shadow";
+        main_nav = document.getElementById("mainNav"); 
+        main_nav.outerHTML = "";
+    }
+}
+screen_size_warning();
+
 init_mathjax = function() {
     if (window.MathJax) {
     // MathJax loaded

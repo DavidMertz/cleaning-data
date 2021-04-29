@@ -4,7 +4,8 @@
 **/__pycache__/**
 .DS_STORE
 **/*.swp
-**/*.pyc
+**/*.py
+**/book.zip
 dask-worker-space/**
 .RData
 .Rhistory
