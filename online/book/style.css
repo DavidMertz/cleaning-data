@@ -46,7 +46,7 @@ th {
 blockquote {
     background-color: white;
     font-style: italic;
-    
+
 }
 
 pre {
@@ -139,25 +139,15 @@ div.note {
 .main-menu ul {
     margin: 0;
     padding: 0;
-    list-style: none
-}
-
-.main-menu ul li:last-child {
-    border-bottom: 1px solid #ecebeb
+    list-style: none;
 }
 
 .main-menu ul li {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid #ecebeb;
+    border-top: 1px solid black;
     padding-top: 15px;
-}
-
-.main-menu ul li a i {
-    color: #606060;
-    font-size: 28px;
-    padding-bottom: 15px
 }
 
 .social {
@@ -242,7 +232,7 @@ div.note {
 .mainmenu {
     position: fixed;
     width: 250px;
-    left: 40px;
+    left: 20px;
     height: auto;
     bottom: 100%;
     background: #a15b2d;
@@ -263,40 +253,34 @@ div.note {
 }
 
 .mainmenu ul li {
-    padding-bottom: 10px;
-    border-bottom: solid 1px rgb(52 52 52 / 9%);
-    margin-bottom: 10px;
+    padding-bottom: 5px;
+    padding-top: 5px;
+    border-bottom: solid 1px #3f3f3f;
+    margin-bottom: 5px;
 }
 
 .mainmenu ul li:nth-child(1) {
-    margin-top: 58px
+    margin-top: 25px
 }
 
 .mainmenu ul {
     display: table-cell;
-    vertical-align: top;
-    list-style: none;/col padding: 0;
+    list-style: none;
+    col padding: 0;
     margin: 0
 }
 
 .mainmenu ul li a {
     text-transform: capitalize;
-    color: #343434;
-    font-size: 13px;
-    font-weight: 400;
+    color: black;
+    font-size: 16px;
     display: block;
-    padding-left: 40px;
-    -webkit-transition: all 0.5s cubic-bezier(.4, 0, 1, 1) 0s;
-    transition: all 0.5s cubic-bezier(.4, 0, 1, 1) 0s;
-    box-shadow: 0 0 20px transparent;
+    padding-left: 10px;
+    transition: all 0.1s cubic-bezier(.4, 0, 1, 1) 0s;
 }
 
-.mainmenu ul li a:hover {
-    text-decoration: none
-}
-
-.mainmenu ul li.current a {
-    box-shadow: 0 0 20px rgba(0, 0, 0, .15)
+.mainmenu ul li:hover {
+    background-color: #e0e0e0;
 }
 
 #service {
@@ -359,20 +343,6 @@ div.note {
     box-shadow: 0 10px 30px #e9e9e9
 }
 
-li.has-sub.open a {
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-    border-bottom: solid 1px #000;
-}
-
-.sidebar-categories_menu ul li ul li a {
-    color: #000 !important;
-    text-decoration: none;
-    font-weight: 400 !important;
-    border-bottom: none !important;
-}
-
 .navigation {
     position: fixed;
     width: 20%;
@@ -384,21 +354,19 @@ li.has-sub.open a {
     border-left: solid 1px #efefef;
     overflow-x: hidden;
     overflow-y: auto !important;
-
-    ;
 }
 
 .navigation__link {
     display: block;
-    color: #737373;
+    color: #303030;
     text-decoration: none;
     padding: 1em;
     font-weight: bold;
-    border-top: solid 1px #efefef;
+    border-top: solid 1px #e0e0e0;
 }
 
 .navigation__link:hover {
-    background-color: #f7f7f7;
+    background-color: #e0e0e0;
     color: #000;
 }
 
