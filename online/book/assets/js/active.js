@@ -112,9 +112,9 @@ function footer() {
     <div class="row">
         <div class="col-md-9">
             <p><b>© 2021 Packt Publishing</b></p>
-            <p>Donations to author are welcomed:<br/>
+            <p>Donations to the author are welcomed:<br/>
             Paypal: <a href="https://www.paypal.com/donate?hosted_button_id=WSUSCPKT5PE9L">
-            (donation link)</a><br/>
+            Donation Link</a><br/>
             BTC: <a href="bitcoin:1GaxnVtRegebBDUknHL6ZPRLeAa8yfnFQE&label=Cleaning%20Data">
             1GaxnVtRegebBDUknHL6ZPRLeAa8yfnFQE</a><br/>
             ETH: <a href="etherium:0x300833A83e37a5374d01DfF395988ba287a6d0e1"&label=Cleaning%20Data">
