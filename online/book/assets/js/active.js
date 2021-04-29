@@ -1,30 +1,32 @@
-(function($){
+(function ($) {
     "use strict";
     $('[data-toggle="tooltip"]').tooltip();
-    $('.menu-switch').on('click',function(event){
+    $('.menu-switch').on('click', function (event) {
         $('.mainmenu').toggleClass('active');
         $(this).toggleClass('active');
-        event.preventDefault()});
-        new WOW().init();
-        $.scrollUp({
-            scrollText:'<i class="fa fa-long-arrow-up"></i>',
-            easingType:'linear',
-            scrollSpeed:900,
-            animation:'fade'});
-        $(function(){
-            $(".main-menu ul li a, .mainmenu ul li a").bind('click',function(event){
-                var $anchor=$(this);
-                $('html, body').stop().animate({
-                    scrollTop:$($anchor.attr('href')).offset().top
-                },1000,'easeInOutExpo');
         event.preventDefault()
+    });
+    new WOW().init();
+    $.scrollUp({
+        scrollText: '<i class="fa fa-long-arrow-up"></i>',
+        easingType: 'linear',
+        scrollSpeed: 900,
+        animation: 'fade'
+    });
+    $(function () {
+        $(".main-menu ul li a, .mainmenu ul li a").bind('click', function (event) {
+            var $anchor = $(this);
+            $('html, body').stop().animate({
+                scrollTop: $($anchor.attr('href')).offset().top
+            }, 1000, 'easeInOutExpo');
+            event.preventDefault()
         })
     })
 }(jQuery))
 
 $(document).ready(function () {
     $('a[href*=#]').bind('click', function (e) {
-            e.preventDefault(); // prevent hard jump, the default behavior
+        e.preventDefault(); // prevent hard jump, the default behavior
 
         var target = $(this).attr("href"); // Set the target as variable
 
@@ -57,10 +59,10 @@ $(window).scroll(function () {
         }
     });
 }).scroll();
-        var selector = '.navigation__link';
+var selector = '.navigation__link';
 
-$(selector).on('click', function(){
-            $(selector).removeClass('active');
+$(selector).on('click', function () {
+    $(selector).removeClass('active');
     $(this).addClass('active');
 });
 
@@ -90,6 +92,9 @@ the book context as well.</p>
 
 function bookTitle() {
     var title = `<h2>Cleaning Data for Effective Data Science</h2>
+    <h4><a href="http://kdm.training">David Mertz, Ph.D.</a>
+        <a href="mailto:mertz@kdm.training">&lt;mertz@kdm.training&gt;</a>
+    </h4>
     <ul class="horizontal">
         <li>Paperback: 498 pages</li>
         <li>ISBN-13: 9781801071291</li>
@@ -97,9 +102,32 @@ function bookTitle() {
     </ul>`;
 
     book_title = document.getElementById('book-title');
-    book_title.innerHTML = title; 
+    book_title.innerHTML = title;
 }
 bookTitle();
+
+function footer() {
+    var copyright = `
+    <div class="container">
+    <div class="row">
+        <div class="col-md-9">
+            <p><b>© 2021 Packt Publishing</b></p>
+            <p>Donations to author are welcomed:<br/>
+            Paypal: <a href="https://www.paypal.com/donate?hosted_button_id=WSUSCPKT5PE9L">
+            (donation link)</a><br/>
+            BTC: <a href="bitcoin:1GaxnVtRegebBDUknHL6ZPRLeAa8yfnFQE&label=Cleaning%20Data">
+            1GaxnVtRegebBDUknHL6ZPRLeAa8yfnFQE</a><br/>
+            ETH: <a href="etherium:0x300833A83e37a5374d01DfF395988ba287a6d0e1"&label=Cleaning%20Data">
+            0x300833A83e37a5374d01DfF395988ba287a6d0e1</a><br/>
+            </p>
+        </div>
+    </div>
+    </div>`;
+
+    document.querySelector('footer').innerHTML = copyright;
+    alert(footer_elem);
+}
+footer();
 
 function screen_size_warning() {
     var screen_warning = `<h2>Device Limitation</h2><p>
@@ -118,41 +146,41 @@ the printed or e-book editions</a> that escape this concern.</p>
         book_text = document.getElementById('book-text')
         book_text.innerHTML = screen_warning;
         book_text.className = "shadow";
-        main_nav = document.getElementById("mainNav"); 
+        main_nav = document.getElementById("mainNav");
         main_nav.outerHTML = "";
     }
 }
 screen_size_warning();
 
-init_mathjax = function() {
+init_mathjax = function () {
     if (window.MathJax) {
-    // MathJax loaded
+        // MathJax loaded
         MathJax.Hub.Config({
             TeX: {
                 equationNumbers: {
-                autoNumber: "AMS",
-                useLabelIds: true
+                    autoNumber: "AMS",
+                    useLabelIds: true
                 }
             },
             tex2jax: {
-                inlineMath: [ ['$','$'], ["\\(","\\)"] ],
-                displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
+                inlineMath: [['$', '$'], ["\\(", "\\)"]],
+                displayMath: [['$$', '$$'], ["\\[", "\\]"]],
                 processEscapes: true,
                 processEnvironments: true
             },
             displayAlign: 'center',
             CommonHTML: {
-                linebreaks: { 
-                automatic: true 
+                linebreaks: {
+                    automatic: true
                 }
             },
             "HTML-CSS": {
-                linebreaks: { 
-                automatic: true 
+                linebreaks: {
+                    automatic: true
                 }
             }
         });
-    
+
         MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
     }
 }
