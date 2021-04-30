@@ -88,7 +88,7 @@
   </nav>
   <!-- Service Area End -->
 
-  <div class="container">
+  <div class="container shift-right">
     <div class="row">
       <div class="col-md-9" id="book-title"></div>
       <div class="col-md-9">
@@ -106,6 +106,9 @@
         <div class="hidden" id="book-text"></div>
       </div>
     </div>
+    <footer>
+      <p>© 2021 Packt Publishing</p>
+    </footer>
   </div>
 
   <div class="hidden" id="1">
@@ -205,9 +208,11 @@ library(tidyverse)
       <li><code>false</code>, <code>true</code>, and <code>null</code> are literal values</li>
       <li>An <em>object</em> is a grammatical structure that is enclosed in curly braces: <code>{</code> and
         <code>}</code>, with strings for keys, separated by a colon from values of any syntactic type. Multiple
-        key/value pairs are separated by commas.</li>
+        key/value pairs are separated by commas.
+      </li>
       <li>An <em>array</em> is a grammatical structure that is enclosed in square brackets: <code>[</code> and
-        <code>]</code>, with any syntactic values separated by commas.</li>
+        <code>]</code>, with any syntactic values separated by commas.
+      </li>
       <li>A <em>number</em> optionally starts with a minus sign, followed by a sequence of digits, optionally followed
         by a fractional part after a decimal portion, optionally followed by an exponent. This is mostly the same as
         spelling of numbers in languages like Python, R, JavaScript, Julia, C, etc., but slightly more restrictive.</li>
@@ -333,7 +338,8 @@ jq . data/3001.json
       data. However, this is a <em>very bad idea</em>; on the one hand, it sometimes fails (even within JavaScript). The
       other hand is more crucial: trying this can potentially execute malicious code contained within JSON (or
       pseudo-JSON). Almost all programming languages have JSON readers/parsers as part of their standard library or
-      widely available. For example, in JavaScript using the Node.js runtime, we could write:</p>
+      widely available. For example, in JavaScript using the Node.js runtime, we could write:
+    </p>
 
 
     <pre class="input">%%bash
@@ -438,7 +444,8 @@ $`3`$details$profession
       floats, and fail as such (they <em>could</em>, however, be spelled with hundreds of trailing zeros and no decimal
       point to be interpreted as integers). Probably more often relevant is that by treating JSON numbers as floats,
       their precision is limited to the native floating point type. In 64-bits, this works out to 17 decimal digits; in
-      32-bits it is only 9 digits. Readers normally simply loose this potential precision.</p>
+      32-bits it is only 9 digits. Readers normally simply loose this potential precision.
+    </p>
 
     <p>A simple example shows some of these overflow or truncation issues; here Python and R are identical, other
       languages may behave differently (but most are similar).</p>
@@ -485,7 +492,8 @@ fromJSON(json_str)
       extensions and a few others, but is not an official standard currently. The Python standard library, for example,
       does not support literals of <code>nan</code>, <code>Nan</code> <code>inf</code>, <code>+Infinity</code>, or other
       spellings that might seem reasonable; at least not as of this writing. Exactly what literals other languages and
-      libraries support is up to them, and may change. Let us try some special values.</p>
+      libraries support is up to them, and may change. Let us try some special values.
+    </p>
 
 
     <pre class="input">specials = &quot;[NaN, Infinity, -Infinity]&quot;
@@ -566,7 +574,8 @@ SyntaxError: Unexpected token N in JSON at position 1
     <pre>[&#39;INVALID&#39;, &#39;INVALID&#39;, &#39;INVALID&#39;]</pre>
 
     <p>In other words, not just any hypothetical literal outside these particular spellings will be handed to the
-      <code>parse_constant</code> function.</p>
+      <code>parse_constant</code> function.
+    </p>
 
 
     <pre class="input">try:
@@ -694,7 +703,8 @@ jq &#39;.registered | select(.username != null)&#39; data/jsonlines.log
 
     <p>Most likely, following initial exploration of a data set, for which these command-line tools are useful, we would
       like to perform these kinds of tasks in a general purpose programming language. A third-party Python module
-      <code>jsonlines</code> exists, but simply using the standard library is more than sufficient.</p>
+      <code>jsonlines</code> exists, but simply using the standard library is more than sufficient.
+    </p>
 
 
     <pre class="input">with open(&#39;data/jsonlines.log&#39;) as log:
@@ -765,7 +775,8 @@ counties.keys()
       under the key <code>"geometry"</code>. The higher resolution data files contain the same metadata and structure of
       their data; the difference is that the shapes are defined by polygons with more sides, that hence more accurately
       describe the shape of the county in question. What we use is more than large enough to support the examples. The
-      actual shape, in Python terms, is a list-of-lists-of-lists.</p>
+      actual shape, in Python terms, is a list-of-lists-of-lists.
+    </p>
 
 
     <pre class="input">counties[&#39;features&#39;][999]
@@ -802,7 +813,8 @@ counties.keys()
       allow visualization of longitude/latitude coordinates onto many map projections, with optional rendering of
       geographic and political features, and calculations based on Haversine distances rather than inaccurate Cartesian
       distances. To focus just on the JSON data though, with apologies to the cartographers among my readers, let us
-      make a flat-footed rendering to visualize USA counties.</p>
+      make a flat-footed rendering to visualize USA counties.
+    </p>
 
     <p>The code below simply creates a Matplotlib figure and axis, loops through each of the features in the GeoJSON
       data, drills down to the coordinates, and maps the counties as patches. Visualization helps us understand the
@@ -1175,7 +1187,8 @@ census_counties
       exceptions would be raised, or other errors would occur, in the processing functions. It is, of course, possible
       to check for these situations with conditional branches, exception handling, use of methods like Python's
       <code>dict.get()</code>, and other similar techniques. However, code that is cluttered with a great many such
-      error handling constructs can have its underlying processing logic obscured.</p>
+      error handling constructs can have its underlying processing logic obscured.
+    </p>
 
     <p>One approach to enforcing assumptions about JSON documents is to use a JSON Schema to validate documents prior to
       passing them to data extraction functions. A JSON Schema is itself a JSON document following certain
@@ -1249,14 +1262,16 @@ else:
       but their names are standard, if used. The only key that is strictly required is <code>"type"</code> which must be
       one of the four JSON data types. Within an object, keys may be required or optional; however, JSON Schema has no
       mechanism to <em>exclude</em> other keys that are not described. The schema merely states that <em>if</em> a key
-      is present, it must have values of a certain sort.</p>
+      is present, it must have values of a certain sort.
+    </p>
 
     <p>The keys <code>"name"</code> and <code>"password"</code> are required, and are both strings. The optional
       description of password indicates a desire for passwords to be "good" in the sense that many computer systems
       enforce, but JSON Schema does not itself have a mechanism to check programmatic rules of that sort. The key
       <code>"lucky_numbers"</code> describes quite a bit; not only must it have an array as a value, but that array must
       consist of numbers between 1 and 100, and have no more than 6 of them. Let us look at a document that passes
-      validation.</p>
+      validation.
+    </p>
 
 
     <pre class="input">david = json.loads(&quot;&quot;&quot;
@@ -1449,7 +1464,8 @@ On instance[&#39;lucky_numbers&#39;]:
       <em>Realpolitik</em>, is, of course, underlyingly deplorable, albeit presumably meant ironically. I take violence
       always to be unacceptable, and XML only mostly so. Both remain far too common in our world. This corrective
       paraphrase only partially fixes the concern: "XML is like violence: useful only in specific situations, and
-      totally unacceptable everywhere else."</p>
+      totally unacceptable everywhere else."
+    </p>
 
     <p>XML (eXtensible Markup Language) is a complex format that might appear simple on its surface. A large number of
       books longer than this one have been written to discuss just one or two tools or technologies associated wtih XML.
@@ -1512,7 +1528,8 @@ On instance[&#39;lucky_numbers&#39;]:
       even within the Python standard library, and various other programming languages have a variety of libraries and
       APIs available for working with XML. ElementTree makes a reasonable compromise between feeling like Python and
       feeling like XML. However, if you want to work in a <em>more Pythonic</em> style with XML trees, the
-      <strong>lxml</strong> library comes with an API called <code>lxml.objectify</code>.</p>
+      <strong>lxml</strong> library comes with an API called <code>lxml.objectify</code>.
+    </p>
 
     <p>The <code>lxml.objectify</code> API is, in turn, based on much earlier work by my colleague Uche Ogbuji on Amara
       bindery, and by me even earlier on gnosis.xml.objectify. Neither of those old projects are currently maintained,
@@ -1526,7 +1543,8 @@ On instance[&#39;lucky_numbers&#39;]:
       <code>&lt;item&gt;</code>), while an <em>element</em> is everything occuring between an opening tag and
       corresponding closing tag (e.g. <code>&lt;item&gt;55&lt;/item&gt;</code>). Both elements and attributes can
       equally be useful for us. However, in most APIs, they are accessed differently. Let us show both in a code
-      example.</p>
+      example.
+    </p>
 
 
     <pre class="input">import xml.etree.ElementTree as ET
@@ -1656,7 +1674,8 @@ for record in sdata:
 
     <p>The actual name of the county is redundantly encoded in two places. Our below function,
       <code>kml_county_summary()</code>, should check for data integrity (i.e. consistent values). Now we need to drill
-      into a slightly different part of the hierarchy to locate the polygon.</p>
+      into a slightly different part of the hierarchy to locate the polygon.
+    </p>
 
 
     <pre class="input">coords = (placemarks[0].find(&#39;kml:Polygon&#39;, ns)
@@ -1977,7 +1996,8 @@ Port #:      143
     <p>Data typing is limited as well. Special methods <code>.getboolean()</code>, <code>.getint()</code>, and
       <code>.getfloat()</code> simply do the equivalent of the obvious type constructors. However, Booleans, as cast
       with the method, are case-insensitive and recognize <code>yes</code>/<code>no</code>,
-      <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code> and <code>1</code>/<code>0</code>.</p>
+      <code>on</code>/<code>off</code>, <code>true</code>/<code>false</code> and <code>1</code>/<code>0</code>.
+    </p>
 
     <p>While this API is not the most natural, at least the module exists. When tools define their own formats you may
       need to drop to the level of manual text processing, such as is discussed in chapter 3 (<em>Data Ingestion –
@@ -2192,7 +2212,8 @@ comments:
       values are themselves sequences or mappings, in other cases they are scalars. Strings may be multiline, with a
       pleasant subtlety that beginning with a pipe (<code>|</code>) indicates that newlines should be preserved (but
       other indentation is ignored). The address lines in the above example show this. In the case of the key
-      <code>comments</code> the string occupies multiple lines, but newlines are not preserved.</p>
+      <code>comments</code> the string occupies multiple lines, but newlines are not preserved.
+    </p>
 
     <p>A powerful feature is the availability of anchors and references. These are vaguely inspired by C-family
       languages that have references and pointers. The idea is that a fragment of a document may be named (an anchor)
@@ -2255,7 +2276,8 @@ order[&#39;ship-to&#39;] is order[&#39;bill-to&#39;]
       documents in the same stream, while still allowing each component document to use whatever whitespace that makes
       it the most readable (obviously, subject to the grammar of YAML, but it is flexible). For example, here is a
       single file that contains multiple documents; it could equally be any other Python file-like object with a
-      <code>.read()</code> method though (i.e. including an infinite stream).</p>
+      <code>.read()</code> method though (i.e. including an infinite stream).
+    </p>
 
     <pre><code>%YAML 1.1
 ---
@@ -2391,7 +2413,8 @@ line 10, column 12
       <strong>SPARQL</strong> (SPARQL Protocol and RDF Query Language), and <strong>GQL</strong> (Graph Query Language;
       formerly <em>Cypher</em>) are each supported by several different database systems. Among open source graph
       databases, the most well known are perhaps <strong>Neo4j</strong> and <strong>OrientDB</strong>, but numerous
-      others exist, including many proprietary ones.</p>
+      others exist, including many proprietary ones.
+    </p>
 
     <p>Beyond mentioning here that they exist, I will not discus in this book anything specific about data cleanliness
       issues that are characteristic of graph databases. The types of data analyses performed on graphs are typically
@@ -2424,7 +2447,8 @@ line 10, column 12
     <p>Popular open source document-oriented databases include <strong>MongoDB</strong>, <strong>CouchDB</strong>,
       <strong>CrateDB</strong>, <strong>Elasticsearch</strong>, and <strong>Solr</strong>. This software space is well
       occupied, and a large number of other tools, both open source and proprietary, are not included in my list. In
-      broad concept, especially in terms of data cleanliness concerns, these different projects are similar.</p>
+      broad concept, especially in terms of data cleanliness concerns, these different projects are similar.
+    </p>
 
     <p>The main pitfall in hierarchical data is simply that it is ragged. Particular fields at particular levels of
       nesting might be missing. Let us illustrate with an example inspired by a MongoDB blog post about restaurants with
@@ -2721,7 +2745,8 @@ else:
       structures. In contrast, for example, Redis allows for values to have a rich collection of data types, including
       collections allowing nesting. In practice, however, bytes are sufficient to hold any kind of data; it is just a
       matter of those bytes representing some serialization format, such as JSON texts, or Python pickles (the Python
-      <code>shelve</code> module, for example, is basically just DBM coupled with pickles).</p>
+      <code>shelve</code> module, for example, is basically just DBM coupled with pickles).
+    </p>
 
     <p>Being primarily single files on disk that store key/value pairs, DBM-family libraries occupy a similar
       application space with SQLite single-file databases. Both are a way to encapsulate related data into a format that
@@ -2858,7 +2883,8 @@ b&#39;Fish City Restaurant::info::cuisine&#39; b&#39;American&#39;
     <p>To complete this exercise, you may either reason mathematically about this area (the simplifying assumption that
       the Earth is a sphere is acceptable) or identify appropriate GIS software to do this calculation for you. The
       result of your work will be a data frame like that presented in the chapter, but with a column called
-      <code>"occupied"</code> that contains 3221 floating point values between 0 and 1.</p>
+      <code>"occupied"</code> that contains 3221 floating point values between 0 and 1.
+    </p>
 
     <p>For extra credit you can investigate or improve a few additional data integrity issues. The Shapefile in the zip
       archive is the canonical data provided by the US Census Bureau. The code we saw in this chapter to process GeoJSON
@@ -2974,19 +3000,6 @@ b&#39;Fish City Restaurant::info::cuisine&#39; b&#39;American&#39;
       text and binary formats.</p>
   </div>
 
-  <footer>
-    <div class="section">
-      <div class="container">
-        <div class="row">
-          <div class="col-md-12">
-            <div class="footer-copywrite">
-              <p>Copyright @ 2021 all right reserved.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
 
   <!-- Bootstrap JS -->
   <script src="assets/js/bootstrap.min.js"></script>

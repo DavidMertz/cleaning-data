@@ -44,13 +44,6 @@ $(document).ready(function () {
 $(window).scroll(function () {
     var scrollDistance = $(window).scrollTop();
 
-    // Show/hide menu on scroll
-    //if (scrollDistance >= 850) {
-    //      $('nav').fadeIn("fast");
-    //} else {
-    //      $('nav').fadeOut("fast");
-    //}
-
     // Assign active class to nav links while scolling
     $('.page-section').each(function (i) {
         if ($(this).position().top <= scrollDistance) {
@@ -125,7 +118,6 @@ function footer() {
     </div>`;
 
     document.querySelector('footer').innerHTML = copyright;
-    alert(footer_elem);
 }
 footer();
 
@@ -141,8 +133,9 @@ the printed or e-book editions</a> that escape this concern.</p>
 <a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
 <img src="img/cover.png" width=50%"/></a>`;
 
-    screenres = document.body.clientWidth * window.devicePixelRatio;
-    if (screenres < 1400) {
+    res = document.body.clientWidth * window.devicePixelRatio;
+    mobile = (/Android|webOS|iPhone|iPad|iPod|Opera Mini/i.test(navigator.userAgent)); 
+    if ((res < 1400) || mobile) {
         book_text = document.getElementById('book-text')
         book_text.innerHTML = screen_warning;
         book_text.className = "shadow";

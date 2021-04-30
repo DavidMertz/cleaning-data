@@ -116,6 +116,13 @@ div.note {
     background-color: #e0f0ff;
 }
 
+div.shift-right {
+    margin-left: 65px;
+}
+
+div.unshift {
+    margin-left: -30px;
+}
 
 .left-bar-area {
     width: 60px;
