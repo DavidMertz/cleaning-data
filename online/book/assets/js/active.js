@@ -122,6 +122,9 @@ function footer() {
 footer();
 
 function screen_size_warning() {
+    var res = document.body.clientWidth * window.devicePixelRatio;
+    var mobile = (/Android|webOS|iPhone|iPad|iPod|Opera Mini/i.test(navigator.userAgent));
+
     var screen_warning = `<h2>Device Limitation</h2><p>
 Because of typographic and layout issues, navigation among the
 sections of this chapter is not available on small devices or 
@@ -131,11 +134,19 @@ the table-of-contents available at right on those, or obtain <a href=
 the printed or e-book editions</a> that escape this concern.</p>
 
 <a href="https://www.amazon.com/Cleaning-Data-Effective-Science-command-line/dp/1801071292">
-<img src="img/cover.png" width=50%"/></a>`;
+<img src="img/cover.png" width=50%"/></a>
+
+<p><small>Debug: 
+    mobile=${mobile}; 
+    clientWidth=${document.body.clientWidth};
+    devicePixelRatio=${window.devicePixelRatio}
+</small></p>
+`;
 
     res = document.body.clientWidth * window.devicePixelRatio;
     mobile = (/Android|webOS|iPhone|iPad|iPod|Opera Mini/i.test(navigator.userAgent)); 
     if ((res < 1400) || mobile) {
+
         book_text = document.getElementById('book-text')
         book_text.innerHTML = screen_warning;
         book_text.className = "shadow";
