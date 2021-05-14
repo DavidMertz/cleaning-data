@@ -143,10 +143,9 @@ the printed or e-book editions</a> that escape this concern.</p>
 </small></p>
 `;
 
-    res = document.body.clientWidth * window.devicePixelRatio;
+    res = document.body.clientWidth; // * window.devicePixelRatio;
     mobile = (/Android|webOS|iPhone|iPad|iPod|Opera Mini/i.test(navigator.userAgent)); 
-    if ((res < 1400) || mobile) {
-
+    if ((res < 1120) || mobile) {
         book_text = document.getElementById('book-text')
         book_text.innerHTML = screen_warning;
         book_text.className = "shadow";
