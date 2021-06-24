@@ -1,0 +1,2 @@
+#!/bin/bash
+rsync -av book/* gnosis@64.71.34.107:~/web/cleaning/
