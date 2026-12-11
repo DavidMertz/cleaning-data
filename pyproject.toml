@@ -1,13 +1,30 @@
 [project]
 name = "cleaning-data"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "Cleaning Data (book), 2nd Edition"
 readme = "README.md"
 authors = [
     { name = "David Mertz, Ph.D.", email = "mertz@gnosis.cx" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "chardet>=7.7.0",
+    "dask[dataframe]>=2026.11.0",
+    "imbalanced-learn>=0.14.2",
+    "marimo>=0.26.1",
+    "matplotlib>=3.11.2",
+    "metaphone>=0.6",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "polars>=2.2.0",
+    "pymongo>=4.20.3",
+    "pyyaml>=6.0.4",
+    "requests>=2.34.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "toml>=0.10.2",
+]
 
 [project.scripts]
 cleaning-data = "cleaning_data:main"
@@ -15,3 +32,8 @@ cleaning-data = "cleaning_data:main"
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
