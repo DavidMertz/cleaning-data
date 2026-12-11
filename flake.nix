@@ -1,5 +1,5 @@
 {
-  description = "Dev environment for Cleaning Data: uv-managed Python (marimo, polars) plus R";
+  description = "Dev environment for Cleaning Data";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -41,6 +41,7 @@
             packages = [
               rEnv
               pkgs.uv
+              pkgs.ruby
             ];
             shellHook = ''
               export R_LIBS_USER="$PWD/.Rlibs"

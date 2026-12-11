@@ -13,4 +13,6 @@ data/prokaryotes
 data/prokaryotes/**
 scratch/**
 **/node_modules
+**/__marimo__/**
+.venv               
 
