@@ -14,21 +14,21 @@ def bash(cmd):
     capture_output=True,
     text=True,
   )
-  print(_result.stdout)
+  print(_result.stdout.rstrip())
 
 def R(code, out=(), **data):
   """Approximate the Jupyter `%%R` magic by running R code via `Rscript`.
 
   Python → R: each keyword argument is exported into the R session as a data
-  frame of the same name (a CSV round-trip through a temporary directory;
-  polars DataFrames via `write_csv`, pandas DataFrames via `to_csv`, keeping
-  a named index but dropping an unnamed default index).  The R code itself
+  frame of the same name.  Data is written as CSV (via polars `write_csv` for
+  polars DataFrames or pandas `to_csv` for pandas DataFrames, with a named
+  index preserved and an unnamed default index dropped).  The R code itself
   is passed through verbatim.
 
   R → Python: pass one variable name, or a sequence of names, as `out`
   (analogous to `%%R -o`).  After the R code runs, those R objects are
-  written as CSVs and returned as a dict of polars DataFrames keyed by
-  name; `None` is returned when `out` is empty.  For example:
+  written as CSV and returned as a dict of polars DataFrames keyed by name;
+  `None` is returned when `out` is empty.  For example:
 
       result = R("result <- tibble(x = 1:3)", out="result")["result"]
 
@@ -48,6 +48,7 @@ def R(code, out=(), **data):
       else:
         raise TypeError(f"Cannot export {name!r} to R: not a data frame")
       prelude.append(f'{name} <- read.csv("{path}")')
+
     user = os.path.join(tmp, "user.R")
     with open(user, "w") as fh:
       fh.write(code.strip("\n") + "\n")

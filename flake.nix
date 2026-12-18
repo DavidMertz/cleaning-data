@@ -26,7 +26,6 @@
               tibble
               fs
               RPostgreSQL
-              rhdf5
               smotefamily
               imager
               gridExtra
@@ -44,8 +43,11 @@
               pkgs.ruby
             ];
             shellHook = ''
+              name="nix-cleaning-data"
               export R_LIBS_USER="$PWD/.Rlibs"
               export R_HISTFILE="$PWD/.Rhistory"
+              export IN_NIX_DEVELOP=1
+              source $HOME/bin/nix-env/bashrc
             '';
           };
         }

@@ -71,16 +71,13 @@ def _():
 
     import matplotlib.pyplot as plt
     import numpy as np
-    import pandas as pd
+    import polars as pl
     import requests
     from matplotlib import cm
     from matplotlib.collections import PatchCollection
     from matplotlib.patches import Polygon
     from pprint import pprint
     from random import sample, seed
-
-    # magic command not supported in marimo; please file an issue to add support
-    # %load_ext rpy2.ipython
 
     def print_err(err):
         "Show an exception briefly (utility from the v1 setup module)"
@@ -95,16 +92,14 @@ def _():
 
     # Do not display warnings (as the v1 setup module did)
     warnings.simplefilter('ignore')
-
-    return (PatchCollection, Polygon, cm, dbm, json, np, pd, plt,
-            pprint, pprint_json, print_err, requests, sample, seed)
+    return PatchCollection, Polygon, cm, json, np, plt, print_err, pl
 
 
 @app.cell
 def _(R):
     R(r"""
-library(tidyverse)
-    """)
+    library(tidyverse)
+        """)
 
 
 @app.cell(hide_code=True)
@@ -205,13 +200,12 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: network: local REST demo server (node-server/) not running
     # A response to an HTTP request
-#     response = requests.get('http://localhost:3001/users') 
+    #     response = requests.get('http://localhost:3001/users') 
 
     # Show status code, content-type, and JSON body
-#     print(response.status_code, response.headers['Content-Type'])
-#     response.text
-#     return (response,)
-
+    #     print(response.status_code, response.headers['Content-Type'])
+    #     response.text
+    #     return (response,)
 
     return
 
@@ -226,8 +220,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (local REST server not running)
-#     pprint_json(response.text)
-
+    #     pprint_json(response.text)
 
     return
 
@@ -251,9 +244,8 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (local REST server not running)
-#     with open('data/3001.json', 'w') as fh:
-#         fh.write(response.text)
-
+    #     with open('data/3001.json', 'w') as fh:
+    #         fh.write(response.text)
 
     return
 
@@ -261,10 +253,9 @@ def _():
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (local REST server not running)
-#     bash(r"""
-# jq . data/3001.json
-# """)
-
+    #     bash(r"""
+    # jq . data/3001.json
+    # """)
 
     return
 
@@ -279,16 +270,15 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (local REST server not running)
-#     bash(r"""
-# js="
-# const fs = require('fs');
-# let raw = fs.readFileSync('data/3001.json');
-# let users = JSON.parse(raw);
-# console.log(users);
-# "
-# echo $js | node
-# """)
-
+    #     bash(r"""
+    # js="
+    # const fs = require('fs');
+    # let raw = fs.readFileSync('data/3001.json');
+    # let users = JSON.parse(raw);
+    # console.log(users);
+    # "
+    # echo $js | node
+    # """)
 
     return
 
@@ -303,11 +293,10 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (local REST server not running)
-#     with open('data/3001.json') as fh_1:
-#         raw = fh_1.read()  # Could also call `json.load(fh)` to read file
-#         users = json.loads(raw)
-#     users
-
+    #     with open('data/3001.json') as fh_1:
+    #         raw = fh_1.read()  # Could also call `json.load(fh)` to read file
+    #         users = json.loads(raw)
+    #     users
 
     return
 
@@ -322,11 +311,11 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/3001.json (R rjson)
-#     R(r"""
-# library(rjson)
-# result <- fromJSON(file = "data/3001.json")
-# result[3]
-#     """)
+    #     R(r"""
+    # library(rjson)
+    # result <- fromJSON(file = "data/3001.json")
+    # result[3]
+    #     """)
     return
 
 
@@ -377,7 +366,6 @@ def _(json):
     # An interpreted float, an overflow, and a truncation
     json_str = "[1e308, 1e309, 1.2345678901234567890]"
     json.loads(json_str)
-    return (json_str,)
 
 
 @app.cell
@@ -399,8 +387,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency simplejson
-#     simplejson.loads(json_str, use_decimal=True)
-
+    #     simplejson.loads(json_str, use_decimal=True)
 
     return
 
@@ -473,11 +460,9 @@ def _(mo):
 @app.cell
 def _(bash):
     bash(r"""
-js="JSON.parse('[NaN, Infinity, -Infinity]');"
-echo $js | node | cat
-""")
-
-    return
+    js="JSON.parse('[NaN, Infinity, -Infinity]');"
+    echo $js | node | cat
+    """)
 
 
 @app.cell(hide_code=True)
@@ -517,10 +502,8 @@ def _(mo):
 @app.cell
 def _(bash):
     bash(r"""
-echo "[NaN, inf, -Infinity]" | jq .
-""")
-
-    return
+    echo "[NaN, inf, -Infinity]" | jq .
+    """)
 
 
 @app.cell(hide_code=True)
@@ -565,10 +548,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/jsonlines.log
-#     bash(r"""
-# cat -n data/jsonlines.log | fmt -w55 | tr -d " "
-# """)
-
+    #     bash(r"""
+    # cat -n data/jsonlines.log | fmt -w55 | tr -d " "
+    # """)
 
     return
 
@@ -583,13 +565,12 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/jsonlines.log
-#     bash(r"""
-# Extract registrations
-# grep "registered" data/jsonlines.log |
-#     sed 's/^.*registered"://' |
-#     sed 's/}.*/}/'
-# """)
-
+    #     bash(r"""
+    # Extract registrations
+    # grep "registered" data/jsonlines.log |
+    #     sed 's/^.*registered"://' |
+    #     sed 's/}.*/}/'
+    # """)
 
     return
 
@@ -604,10 +585,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/jsonlines.log
-#     bash(r"""
-# jq '.registered | select(.username != null)' data/jsonlines.log
-# """)
-
+    #     bash(r"""
+    # jq '.registered | select(.username != null)' data/jsonlines.log
+    # """)
 
     return
 
@@ -622,14 +602,13 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/jsonlines.log
-#     with open('data/jsonlines.log') as log:
-#         for line in log:
-#             record = json.loads(line)
-#             if 'registered' in record:
-#                 user = record['registered']
-#                 if 'username' in user:
-#                     print(user)
-
+    #     with open('data/jsonlines.log') as log:
+    #         for line in log:
+    #             record = json.loads(line)
+    #             if 'registered' in record:
+    #                 user = record['registered']
+    #                 if 'username' in user:
+    #                     print(user)
 
     return
 
@@ -670,15 +649,11 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: missing data file data/gz_2010_us_050_00_20m.json
-#     with open('data/gz_2010_us_050_00_20m.json', encoding='ISO-8859-1') as fh_2:
-#         counties = json.load(fh_2)
-#     counties.keys()
-#     return (counties,)
-
-
-    return
+def _(json):
+    with open('data/gz_2010_us_050_00_20m.json', encoding='ISO-8859-1') as fh_2:
+        counties = json.load(fh_2)
+    counties.keys()
+    return (counties,)
 
 
 @app.cell(hide_code=True)
@@ -689,10 +664,8 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.json)
-#     counties['type'], type(counties['features']), len(counties['features'])
-
+def _(counties):
+    counties['type'], type(counties['features']), len(counties['features'])
 
     return
 
@@ -705,10 +678,8 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.json)
-#     counties['features'][999]
-
+def _(counties):
+    counties['features'][999]
 
     return
 
@@ -741,30 +712,28 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.json)
-#     fig, ax = plt.subplots(figsize=(8, 5))
-#     patches, colors, ncolor = [], [], 8
+def _(PatchCollection, Polygon, cm, counties, np, plt):
+    fig, ax = plt.subplots(figsize=(8, 5))
+    patches, colors, ncolor = [], [], 8
 
-#     for n, county in enumerate(counties['features']):
+    for n, county in enumerate(counties['features']):
         # Only use first polygon if multiple discontiguous regions
-#         poly = np.array(county['geometry']['coordinates'][0])
-#         poly = poly.reshape(-1, 2)
-#         polygon = Polygon(poly)
-#         patches.append(polygon)
-#         colors.append(n % ncolor)
+        poly = np.array(county['geometry']['coordinates'][0])
+        poly = poly.reshape(-1, 2)
+        polygon = Polygon(poly)
+        patches.append(polygon)
+        colors.append(n % ncolor)
 
-#     p = PatchCollection(patches, cmap=cm.get_cmap('Greys', ncolor))
-#     p.set_array(np.array(colors))
-#     ax.add_collection(p)
+    p = PatchCollection(patches, cmap=plt.get_cmap('Greys', ncolor))
+    p.set_array(np.array(colors))
+    ax.add_collection(p)
 
-#     ax.set_ylim(24, 50)
-#     ax.set_ylabel("Latitude")
-#     ax.set_xlim(-126, -67)
-#     ax.set_xlabel("Longitude")
-#     ax.set_title("Counties of the United States");
-#     plt.savefig("img/(Ch02)Counties of the United States.png")
-
+    ax.set_ylim(24, 50)
+    ax.set_ylabel("Latitude")
+    ax.set_xlim(-126, -67)
+    ax.set_xlabel("Longitude")
+    ax.set_title("Counties of the United States");
+    plt.savefig("img/(Ch02)Counties of the United States.png")
 
     return
 
@@ -809,13 +778,9 @@ def _(mo):
 
 @app.cell
 def _():
-    # COMMENTED OUT in automatic port: missing data file data/FIPS.tsv
-#     fips = pd.read_csv('data/FIPS.tsv', sep='\t')
-#     fips
-#     return (fips,)
-
-
-    return
+    fips = pl.read_csv('data/FIPS.tsv', separator='\t')
+    fips
+    return (fips,)
 
 
 @app.cell(hide_code=True)
@@ -826,14 +791,11 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/FIPS.tsv)
-#     fips_map = fips.set_index('FIPS').Name
-#     fips_map
-#     return (fips_map,)
-
-
-    return
+def _(fips):
+    fips_list = fips.to_dicts()
+    fips_map = {row['FIPS']: row['Name'] for row in fips_list}
+    fips_map
+    return (fips_map,)
 
 
 @app.cell(hide_code=True)
@@ -853,16 +815,26 @@ def _(mo):
 @app.function
 def extremes(coords):
     lat, lon = [], []
-    # Expect a list of lists of lists
+    # Expect a list of polygons, each containing one or more linear rings
     for region in coords:
-        for point in region:
-            lat.append(point[1])
-            lon.append(point[0])
+        # Some regions are lists of rings, some are directly rings
+        # Check if first element is a list of coordinates (ring) or list of rings
+        if len(region) > 0 and isinstance(region[0], list):
+            if len(region[0]) > 0 and isinstance(region[0][0], list) and len(region[0][0]) >= 2:
+                # region is a list of rings, process first ring
+                for point in region[0]:
+                    lat.append(point[1])
+                    lon.append(point[0])
+            else:
+                # region is a single ring (list of points)
+                for point in region:
+                    lat.append(point[1])
+                    lon.append(point[0])
     # We are assuming western hemisphere here
-    north = max(lat)
-    south = min(lat)
-    east = max(lon)
-    west = min(lon)
+    north = max(lat) if lat else None
+    south = min(lat) if lat else None
+    east = max(lon) if lon else None
+    west = min(lon) if lon else None
     return north, south, east, west
 
 
@@ -875,43 +847,39 @@ def _(mo):
 
 @app.cell
 def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cells (GeoJSON/FIPS data missing)
-#     def county_summary(features):
-#         geo_id = []
-#         state, county_name, area = [], [], []
-#         north, south, east, west = [], [], [], []
+    def county_summary(features):
+        geo_id = []
+        state, county_name, area = [], [], []
+        north, south, east, west = [], [], [], []
 
-#         for county in features:
-#             props = county['properties']
-#             polys = county['geometry']['coordinates']
-#             geo_id.append(props['GEO_ID'])
+        for county in features:
+            props = county['properties']
+            polys = county['geometry']['coordinates']
+            geo_id.append(props['GEO_ID'])
             # District of Columbia not US state (default to None)
-#             state_name = fips_map.get(int(props['STATE']), None)
-#             state.append(state_name)
-#             county_name.append(props['NAME'])
-#             area.append(props['CENSUSAREA'] * 2.59)
-#             n, s, e, w = extremes(polys)
-#             north.append(n)
-#             south.append(s)
-#             east.append(e)
-#             west.append(w)
+            state_name = fips_map.get(int(props['STATE']), None)
+            state.append(state_name)
+            county_name.append(props['NAME'])
+            area.append(props['CENSUSAREA'] * 2.59)
+            n, s, e, w = extremes(polys)
+            north.append(n)
+            south.append(s)
+            east.append(e)
+            west.append(w)
 
-#         df = pd.DataFrame({
-#                 'geo_id': geo_id,
-#                 'state': state,
-#                 'county': county_name,
-#                 'area': area,
-#                 'northmost': north,
-#                 'southmost': south,
-#                 'eastmost': east,
-#                 'westmost': west
-#             })
-#         return df.set_index('geo_id')
+        df = pl.DataFrame({
+                'geo_id': geo_id,
+                'state': state,
+                'county': county_name,
+                'area': area,
+                'northmost': north,
+                'southmost': south,
+                'eastmost': east,
+                'westmost': west
+            })
+        return df
 
-#     return (county_summary,)
-
-
-    return
+    return (county_summary,)
 
 
 @app.cell(hide_code=True)
@@ -919,13 +887,6 @@ def _(mo):
     mo.md(r"""
     Although the code is fairly straightforward, it has enough in it that we would like to provide a sanity check in a unit test.
     """)
-
-
-@app.function
-def test_counties(df):
-    assert (df.northmost > df.southmost).all()
-    assert (df.westmost < df.eastmost).all()
-    assert (df.area > 0).all()
 
 
 @app.cell(hide_code=True)
@@ -936,14 +897,14 @@ def _(mo):
 
 
 @app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cells (GeoJSON/FIPS data missing)
-#     census_counties = county_summary(counties['features'])
+def _(counties, county_summary):
+    census_counties = county_summary(counties['features'])
 
     # Sanity checks (if no assertion violated, we are happy)
-#     test_counties(census_counties)
-#     census_counties
-
+    assert (census_counties['northmost'] > census_counties['southmost']).all()
+    assert (census_counties['westmost'] < census_counties['eastmost']).all()
+    assert (census_counties['area'] > 0).all()
+    census_counties
 
     return
 
@@ -986,13 +947,12 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper); also network fetch
-#     response_1 = requests.get('https://geojson.org/schema/GeoJSON.json')
-#     geojson_schema = json.loads(response_1.text)
-#     if (msg := not_valid(counties, geojson_schema)):
-#         print(msg)
-#     else:
-#         print('Everything is Happy!')
-
+    #     response_1 = requests.get('https://geojson.org/schema/GeoJSON.json')
+    #     geojson_schema = json.loads(response_1.text)
+    #     if (msg := not_valid(counties, geojson_schema)):
+    #         print(msg)
+    #     else:
+    #         print('Everything is Happy!')
 
     return
 
@@ -1034,7 +994,6 @@ def _(json):
       }
     }
     """)
-    return (user_schema,)
 
 
 @app.cell(hide_code=True)
@@ -1054,10 +1013,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     david = json.loads('\n{\n  "name": "David Mertz",\n  "password": "badpassword",\n  "details": {\n    "profession": "Data Scientist",\n    "employer": "KDM"\n  },\n  "lucky_numbers": [12, 42, 55, 87]\n}\n')
-#     if (msg_1 := not_valid(david, user_schema)):
-#         print(msg_1)
-
+    #     david = json.loads('\n{\n  "name": "David Mertz",\n  "password": "badpassword",\n  "details": {\n    "profession": "Data Scientist",\n    "employer": "KDM"\n  },\n  "lucky_numbers": [12, 42, 55, 87]\n}\n')
+    #     if (msg_1 := not_valid(david, user_schema)):
+    #         print(msg_1)
 
     return
 
@@ -1072,10 +1030,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     barbara_feldon = json.loads('\n{\n  "name": 99, \n  "password": "1ibydieZ!S@8"\n}\n')
-#     if (msg_2 := not_valid(barbara_feldon, user_schema)):
-#         print(msg_2)
-
+    #     barbara_feldon = json.loads('\n{\n  "name": 99, \n  "password": "1ibydieZ!S@8"\n}\n')
+    #     if (msg_2 := not_valid(barbara_feldon, user_schema)):
+    #         print(msg_2)
 
     return
 
@@ -1090,10 +1047,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     intruder = json.loads('\n{\n  "password": "P4cC!^*8chWz8", \n  "profession": "Hacker"\n}\n')
-#     if (msg_3 := not_valid(intruder, user_schema)):
-#         print(msg_3)
-
+    #     intruder = json.loads('\n{\n  "password": "P4cC!^*8chWz8", \n  "profession": "Hacker"\n}\n')
+    #     if (msg_3 := not_valid(intruder, user_schema)):
+    #         print(msg_3)
 
     return
 
@@ -1108,10 +1064,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     the_count = json.loads('\n{\n  "name": "Count von Count",\n  "password": "fourbananas",\n  "lucky_numbers": ["one", "two", "three"]\n}\n')
-#     if (msg_4 := not_valid(the_count, user_schema)):
-#         print(msg_4, '\n--------------------')
-
+    #     the_count = json.loads('\n{\n  "name": "Count von Count",\n  "password": "fourbananas",\n  "lucky_numbers": ["one", "two", "three"]\n}\n')
+    #     if (msg_4 := not_valid(the_count, user_schema)):
+    #         print(msg_4, '\n--------------------')
 
     return
 
@@ -1126,10 +1081,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     george = json.loads('\n{\n  "name": "Georg Cantor",\n  "password": "omega_aleph",\n  "lucky_numbers": [1, 2, 3, 4, 5, 6, 7, 8]\n}\n')
-#     if (msg_5 := not_valid(george, user_schema)):
-#         print(msg_5)
-
+    #     george = json.loads('\n{\n  "name": "Georg Cantor",\n  "password": "omega_aleph",\n  "lucky_numbers": [1, 2, 3, 4, 5, 6, 7, 8]\n}\n')
+    #     if (msg_5 := not_valid(george, user_schema)):
+    #         print(msg_5)
 
     return
 
@@ -1144,10 +1098,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing dependency jsonschema (not_valid() helper)
-#     revolution_9 = json.loads('\n{\n  "name": "Yoko Ono",\n  "password": "grapefruit",\n  "lucky_numbers": [9, 9, 9]\n}\n')
-#     if (msg_6 := not_valid(revolution_9, user_schema)):
-#         print(msg_6)
-
+    #     revolution_9 = json.loads('\n{\n  "name": "Yoko Ono",\n  "password": "grapefruit",\n  "lucky_numbers": [9, 9, 9]\n}\n')
+    #     if (msg_6 := not_valid(revolution_9, user_schema)):
+    #         print(msg_6)
 
     return
 
@@ -1281,15 +1234,14 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/users.xml
-#     import xml.etree.ElementTree as ET
-#     tree = ET.parse('data/users.xml')
+    #     import xml.etree.ElementTree as ET
+    #     tree = ET.parse('data/users.xml')
 
     # Let us first find the attributes and text of a profession
-#     prof = tree.find('user').find('details').find('profession')
-#     print("Body (title):", prof.text.strip())
-#     print("Attributes:  ", prof.attrib)
-#     return ET, tree
-
+    #     prof = tree.find('user').find('details').find('profession')
+    #     print("Body (title):", prof.text.strip())
+    #     print("Attributes:  ", prof.attrib)
+    #     return ET, tree
 
     return
 
@@ -1304,10 +1256,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/users.xml)
-#     items = tree.find('user').find('lucky-numbers').findall('item')
-#     lucky_numbers = [int(item.text) for item in items]
-#     lucky_numbers
-
+    #     items = tree.find('user').find('lucky-numbers').findall('item')
+    #     lucky_numbers = [int(item.text) for item in items]
+    #     lucky_numbers
 
     return
 
@@ -1379,20 +1330,19 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/gz_2010_us_050_00_20m.kml
-#     ns = {'kml': "http://www.opengis.net/kml/2.2"}
-#     document = ET.parse('data/gz_2010_us_050_00_20m.kml')
+    #     ns = {'kml': "http://www.opengis.net/kml/2.2"}
+    #     document = ET.parse('data/gz_2010_us_050_00_20m.kml')
 
-#     root = document.getroot()
-#     kml_doc = root.find('kml:Document', ns)
-#     folder = kml_doc.find('kml:Folder', ns)
+    #     root = document.getroot()
+    #     kml_doc = root.find('kml:Document', ns)
+    #     folder = kml_doc.find('kml:Folder', ns)
 
     # Make sure we have the same number of counties as with GeoJSON
-#     placemarks = folder.findall('kml:Placemark', ns)
-#     print("Count of placemarks:", len(placemarks))
+    #     placemarks = folder.findall('kml:Placemark', ns)
+    #     print("Count of placemarks:", len(placemarks))
     # Show one Placemark element object
-#     placemarks[0]
-#     return ns, placemarks
-
+    #     placemarks[0]
+    #     return ns, placemarks
 
     return
 
@@ -1408,13 +1358,12 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.kml)
     # The name of the county is comparatively straightforward
-#     print('County name:', placemarks[0].find('kml:name', ns).text)
-#     sdata = placemarks[0].find('kml:ExtendedData', ns).find('kml:SchemaData', ns).findall('kml:SimpleData', ns)
+    #     print('County name:', placemarks[0].find('kml:name', ns).text)
+    #     sdata = placemarks[0].find('kml:ExtendedData', ns).find('kml:SchemaData', ns).findall('kml:SimpleData', ns)
     # Other county info is only distinguished by attribute
-#     for record_1 in sdata:
+    #     for record_1 in sdata:
     # We are going to want GEO_ID, STATE and CENSUSAREA
-#         print(record_1.attrib, record_1.text)
-
+    #         print(record_1.attrib, record_1.text)
 
     return
 
@@ -1429,13 +1378,12 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.kml)
-#     coords = (placemarks[0].find('kml:Polygon', ns)
-#                            .find('kml:outerBoundaryIs', ns)
-#                            .find('kml:LinearRing', ns)
-#                            .find('kml:coordinates', ns))
-#     pprint(coords.text)
-#     return (coords,)
-
+    #     coords = (placemarks[0].find('kml:Polygon', ns)
+    #                            .find('kml:outerBoundaryIs', ns)
+    #                            .find('kml:LinearRing', ns)
+    #                            .find('kml:coordinates', ns))
+    #     pprint(coords.text)
+    #     return (coords,)
 
     return
 
@@ -1450,17 +1398,16 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.kml)
-#     def kml_extremes(coordinates):
-#         "Pass in a KML coordinates ElementTree object"
-#         text_points = coordinates.text.split()
-#         points = [p.split(',') for p in text_points]
-#         points = [[float(p[0]), float(p[1])] for p in points]
+    #     def kml_extremes(coordinates):
+    #         "Pass in a KML coordinates ElementTree object"
+    #         text_points = coordinates.text.split()
+    #         points = [p.split(',') for p in text_points]
+    #         points = [[float(p[0]), float(p[1])] for p in points]
         # We pass a list-of-list-of-lists here
-#         return extremes([points])
+    #         return extremes([points])
 
-#     kml_extremes(coords)
-#     return (kml_extremes,)
-
+    #     kml_extremes(coords)
+    #     return (kml_extremes,)
 
     return
 
@@ -1475,62 +1422,61 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.kml)
-#     def kml_county_summary(placemarks, ns=ns):
-#         geo_id = []
-#         state, county_name, area = [], [], []
-#         north, south, east, west = [], [], [], []
+    #     def kml_county_summary(placemarks, ns=ns):
+    #         geo_id = []
+    #         state, county_name, area = [], [], []
+    #         north, south, east, west = [], [], [], []
 
-#         for placemark in placemarks:
+    #         for placemark in placemarks:
             # Get county name here and below to assure consistency
-#             name = placemark.find('kml:name', ns).text
-        
+    #             name = placemark.find('kml:name', ns).text
+    
             # Other county info is distinguished by XML attribute
-#             sdata = (placemark.find('kml:ExtendedData', ns)
-#                               .find('kml:SchemaData', ns)
-#                               .findall('kml:SimpleData', ns))
+    #             sdata = (placemark.find('kml:ExtendedData', ns)
+    #                               .find('kml:SchemaData', ns)
+    #                               .findall('kml:SimpleData', ns))
             # We want Name, GEO_ID, STATE and CENSUSAREA
-#             for record in sdata:
-#                 rectype = record.attrib['name']  # XML attrib
-#                 if rectype == 'Name':  # String 'Name' (county)
+    #             for record in sdata:
+    #                 rectype = record.attrib['name']  # XML attrib
+    #                 if rectype == 'Name':  # String 'Name' (county)
                     # If name is recorded differently, problem!
-#                     assert record.text == name
-#                     county_name.append(name)
-#                 elif rectype == 'GEO_ID':
-#                     geo_id.append(record.text)
-#                 elif rectype == 'CENSUSAREA':
+    #                     assert record.text == name
+    #                     county_name.append(name)
+    #                 elif rectype == 'GEO_ID':
+    #                     geo_id.append(record.text)
+    #                 elif rectype == 'CENSUSAREA':
                     # Convert to km^2 from mi^2
-#                     area.append(float(record.text) * 2.59)
-#                 elif rectype == 'STATE':
+    #                     area.append(float(record.text) * 2.59)
+    #                 elif rectype == 'STATE':
                     # District of Columbia is not a US state
-#                     state_name = fips_map.get(int(record.text), None)
-#                     state.append(state_name)
+    #                     state_name = fips_map.get(int(record.text), None)
+    #                     state.append(state_name)
 
             # We are going to "cheat" here a little bit.  
             # Sometimes a placemark has a top level <MultiGeometry>
             # with several Polygons; we will skip that calculation 
-#             try:
-#                 coordinates = (placemark
-#                         .find('kml:Polygon', ns)
-#                         .find('kml:outerBoundaryIs', ns)
-#                         .find('kml:LinearRing', ns)
-#                         .find('kml:coordinates', ns))                
-#                 n, s, e, w = kml_extremes(coordinates)
-#             except AttributeError:
-#                 n, s, e, w = None, None, None, None
-            
-#             north.append(n); south.append(s); 
-#             east.append(e); west.append(w)
+    #             try:
+    #                 coordinates = (placemark
+    #                         .find('kml:Polygon', ns)
+    #                         .find('kml:outerBoundaryIs', ns)
+    #                         .find('kml:LinearRing', ns)
+    #                         .find('kml:coordinates', ns))                
+    #                 n, s, e, w = kml_extremes(coordinates)
+    #             except AttributeError:
+    #                 n, s, e, w = None, None, None, None
+        
+    #             north.append(n); south.append(s); 
+    #             east.append(e); west.append(w)
 
-#         df = pd.DataFrame({
-#                 'geo_id': geo_id, 'state': state, 
-#                 'county': county_name, 'area': area,
-#                 'northmost': north, 'southmost': south,
-#                 'eastmost': east, 'westmost': west
-#             })
-#         return df.set_index('geo_id')
+    #         df = pd.DataFrame({
+    #                 'geo_id': geo_id, 'state': state, 
+    #                 'county': county_name, 'area': area,
+    #                 'northmost': north, 'southmost': south,
+    #                 'eastmost': east, 'westmost': west
+    #             })
+    #         return df.set_index('geo_id')
 
-#     return (kml_county_summary,)
-
+    #     return (kml_county_summary,)
 
     return
 
@@ -1545,9 +1491,8 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/gz_2010_us_050_00_20m.kml)
-#     kml_counties = kml_county_summary(placemarks)
-#     kml_counties
-
+    #     kml_counties = kml_county_summary(placemarks)
+    #     kml_counties
 
     return
 
@@ -1654,15 +1599,14 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example.ini
-#     import configparser
-#     cfg = configparser.ConfigParser()
-#     cfg.read('data/example.ini')
+    #     import configparser
+    #     cfg = configparser.ConfigParser()
+    #     cfg.read('data/example.ini')
 
-#     print("Sections:   ", cfg.sections())
-#     print("Owner keys: ", [k for k in cfg['owner']])
-#     print("Owner/name: ", cfg['owner']['name'])
-#     print("Port #:     ", cfg['database'].getint('port'))
-
+    #     print("Sections:   ", cfg.sections())
+    #     print("Owner keys: ", [k for k in cfg['owner']])
+    #     print("Owner/name: ", cfg['owner']['name'])
+    #     print("Port #:     ", cfg['database'].getint('port'))
 
     return
 
@@ -1764,10 +1708,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example.toml
-#     import toml
-#     toml.load(open('data/example.toml'))
-#     return (toml,)
-
+    #     import toml
+    #     toml.load(open('data/example.toml'))
+    #     return (toml,)
 
     return
 
@@ -1782,12 +1725,11 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example-bad.toml
-#     with open('data/example-bad.toml') as fh_3:
-#         try:
-#             cfg_1 = toml.load(fh_3)
-#         except Exception as err:
-#             print_err(err)
-
+    #     with open('data/example-bad.toml') as fh_3:
+    #         try:
+    #             cfg_1 = toml.load(fh_3)
+    #         except Exception as err:
+    #             print_err(err)
 
     return
 
@@ -1803,10 +1745,9 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example-bad.toml
     #! cat -n data/example-bad.toml | tail -8
-#     bash(r"""
-# cat -n data/example-bad.toml | tail -8
-# """)
-
+    #     bash(r"""
+    # cat -n data/example-bad.toml | tail -8
+    # """)
 
     return
 
@@ -1828,10 +1769,10 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example.toml (R RcppTOML)
-#     R(r"""
-# library(RcppTOML)
-# parseTOML("data/example.toml")
-#     """)
+    #     R(r"""
+    # library(RcppTOML)
+    # parseTOML("data/example.toml")
+    #     """)
     return
 
 
@@ -1918,11 +1859,10 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example.yaml
-#     import yaml
-#     order = yaml.load(open('data/example.yaml'))
-#     order
-#     return order, yaml
-
+    #     import yaml
+    #     order = yaml.load(open('data/example.yaml'))
+    #     order
+    #     return order, yaml
 
     return
 
@@ -1945,8 +1885,7 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/example.yaml)
     # Is nested dict same object under different keys?
-#     order['ship-to'] is order['bill-to']
-
+    #     order['ship-to'] is order['bill-to']
 
     return
 
@@ -1988,12 +1927,11 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/multidoc.yaml
-#     with open('data/multidoc.yaml') as stream:
-#         docs = yaml.load_all(stream)
-#         print(docs, '\n')
-#         for doc in docs:
-#             print(doc)
-
+    #     with open('data/multidoc.yaml') as stream:
+    #         docs = yaml.load_all(stream)
+    #         print(docs, '\n')
+    #         for doc in docs:
+    #             print(doc)
 
     return
 
@@ -2008,11 +1946,10 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example-bad.yaml
-#     try:
-#         yaml.load(open('data/example-bad.yaml'))
-#     except Exception as err:
-#         print_err(err)
-
+    #     try:
+    #         yaml.load(open('data/example-bad.yaml'))
+    #     except Exception as err:
+    #         print_err(err)
 
     return
 
@@ -2027,10 +1964,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/example-bad.yaml
-#     bash(r"""
-# cat -n data/example-bad.yaml | sed '15,19p;d'
-# """)
-
+    #     bash(r"""
+    # cat -n data/example-bad.yaml | sed '15,19p;d'
+    # """)
 
     return
 
@@ -2045,12 +1981,11 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/multidoc-bad.yaml
-#     try:
-#         for doc_1 in yaml.load_all(open('data/multidoc-bad.yaml')):
-#             print(doc_1)
-#     except Exception as err:
-#         print_err(err)
-
+    #     try:
+    #         for doc_1 in yaml.load_all(open('data/multidoc-bad.yaml')):
+    #             print(doc_1)
+    #     except Exception as err:
+    #         print_err(err)
 
     return
 
@@ -2171,10 +2106,9 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: MongoDB server not running on localhost:27017 (also database_names() removed in modern pymongo)
     # Assume that MongoDB is running on local system
-#     from pymongo import MongoClient
-#     client = MongoClient('mongodb://localhost:27017')
-#     return (client,)
-
+    #     from pymongo import MongoClient
+    #     client = MongoClient('mongodb://localhost:27017')
+    #     return (client,)
 
     return
 
@@ -2190,8 +2124,7 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
     # What databases exist on the local server?
-#     client.database_names()
-
+    #     client.database_names()
 
     return
 
@@ -2207,14 +2140,14 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     db_biz = client.business
-#     print("Restaurants:", db_biz.info.count())
-#     for biz in db_biz.info.find(limit=3):
-#         pprint(biz)
-#     return (db_biz,)
+    #     db_biz = client.business
+    #     print("Restaurants:", db_biz.info.count())
+    #     for biz in db_biz.info.find(limit=3):
+    #         pprint(biz)
+    #     return (db_biz,)
 
 
-#     return
+    #     return
     return
 
 
@@ -2229,12 +2162,12 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     print("Reviews:", db_biz.reviews.count())
-#     for review in db_biz.reviews.find(limit=3):
-#         pprint(review)
+    #     print("Reviews:", db_biz.reviews.count())
+    #     for review in db_biz.reviews.find(limit=3):
+    #         pprint(review)
 
 
-#     return
+    #     return
     return
 
 
@@ -2249,12 +2182,12 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     query = {'price': 'cheap', 'name': 'City Kitchen Inc.'}
-#     for review_1 in db_biz.reviews.find(query, limit=4):
-#         pprint(review_1)
+    #     query = {'price': 'cheap', 'name': 'City Kitchen Inc.'}
+    #     for review_1 in db_biz.reviews.find(query, limit=4):
+    #         pprint(review_1)
 
 
-#     return
+    #     return
     return
 
 
@@ -2275,17 +2208,16 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     ratings = []
-#     query_1 = {'name': 'City Kitchen Inc.'}
-#     for review_2 in db_biz.reviews.find(query_1):
-#         try:
-#             ratings.append(review_2['rating'])
-#         except KeyError:
-#             pass
-#     n_1 = len(ratings)
-#     pd.Series(ratings).plot(kind='hist', title=f'{n_1} ratings')
-#     plt.savefig(f'img/(Ch02){n_1} ratings.png')
-
+    #     ratings = []
+    #     query_1 = {'name': 'City Kitchen Inc.'}
+    #     for review_2 in db_biz.reviews.find(query_1):
+    #         try:
+    #             ratings.append(review_2['rating'])
+    #         except KeyError:
+    #             pass
+    #     n_1 = len(ratings)
+    #     pd.Series(ratings).plot(kind='hist', title=f'{n_1} ratings')
+    #     plt.savefig(f'img/(Ch02){n_1} ratings.png')
 
     return
 
@@ -2300,8 +2232,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     db_biz.reviews.find({'name': 'City Kitchen Inc.'}).count()
-
+    #     db_biz.reviews.find({'name': 'City Kitchen Inc.'}).count()
 
     return
 
@@ -2316,8 +2247,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     list(db_biz.reviews.find({'name': 'City Kitchen Inc.', 'rating': None}))
-
+    #     list(db_biz.reviews.find({'name': 'City Kitchen Inc.', 'rating': None}))
 
     return
 
@@ -2354,29 +2284,29 @@ def _(mo):
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     def has_best_review(name, db=db_biz):
-#         "Return phone if restaurant has at least one 10 rating"
-#         query = {'name': name, 'rating': 10}
-#         review = None
-    
+    #     def has_best_review(name, db=db_biz):
+    #         "Return phone if restaurant has at least one 10 rating"
+    #         query = {'name': name, 'rating': 10}
+    #         review = None
+
         # Fast path has phone in local results
-#         for review in db.reviews.find(query):
-#             phone = review.get('phone')
-#             if phone:
-#                 return f"Call {name} at {phone}! (FAST query)"
+    #         for review in db.reviews.find(query):
+    #             phone = review.get('phone')
+    #             if phone:
+    #                 return f"Call {name} at {phone}! (FAST query)"
 
         # If there were no ratings of 10, we don't like it!
-#         if not review:
-#             return f"Do not bother with {name}!"
+    #         if not review:
+    #             return f"Do not bother with {name}!"
 
         # MUCH SLOWER path is second query
-#         info = db.info.find_one({'name': name})
-#         return f"Call {name} at {info['phone']}! (SLOW query)"
+    #         info = db.info.find_one({'name': name})
+    #         return f"Call {name} at {info['phone']}! (SLOW query)"
 
-#     return (has_best_review,)
+    #     return (has_best_review,)
 
 
-#     return
+    #     return
     return
 
 
@@ -2390,17 +2320,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     has_best_review('Salty Big Take-Out')
-
-
-    return
-
-
-@app.cell
-def _():
-    # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     has_best_review('City Kitchen Inc.')
-
+    #     has_best_review('Salty Big Take-Out')
 
     return
 
@@ -2408,8 +2328,15 @@ def _():
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     has_best_review('Out of Business')
+    #     has_best_review('City Kitchen Inc.')
 
+    return
+
+
+@app.cell
+def _():
+    # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
+    #     has_best_review('Out of Business')
 
     return
 
@@ -2424,9 +2351,8 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     query_2 = {'name': 'Salty Big Take-Out', 'rating': 10, 'phone': {'$ne': None}}
-#     db_biz.reviews.find_one(query_2)
-
+    #     query_2 = {'name': 'Salty Big Take-Out', 'rating': 10, 'phone': {'$ne': None}}
+    #     db_biz.reviews.find_one(query_2)
 
     return
 
@@ -2441,8 +2367,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (MongoDB unavailable)
-#     db_biz.info.find_one({'name': 'Salty Big Take-Out'})
-
+    #     db_biz.info.find_one({'name': 'Salty Big Take-Out'})
 
     return
 
@@ -2535,12 +2460,11 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/keyval.db
-#     biz_1 = dbm.open('data/keyval.db')
-#     seed(6)
+    #     biz_1 = dbm.open('data/keyval.db')
+    #     seed(6)
     # Keys are bytes; could convert to strings if desired
-#     sample(list(biz_1.keys()), 10)
-#     return (biz_1,)
-
+    #     sample(list(biz_1.keys()), 10)
+    #     return (biz_1,)
 
     return
 
@@ -2555,11 +2479,10 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: depends on commented-out cell (missing data file data/keyval.db)
-#     name = b'Tasty Fish Inc.'
-#     print('Overview:', biz_1[b'DESCRIPTION'])
-#     print('Cuisine: ', biz_1[name + b'::info::cuisine'])
-#     print('Ratings: ', biz_1[name + b'::ratings'][:30], '...')
-
+    #     name = b'Tasty Fish Inc.'
+    #     print('Overview:', biz_1[b'DESCRIPTION'])
+    #     print('Cuisine: ', biz_1[name + b'::info::cuisine'])
+    #     print('Ratings: ', biz_1[name + b'::ratings'][:30], '...')
 
     return
 
@@ -2574,10 +2497,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/keyval.db
-#     for key, val in biz_1.items():
-#         if key.startswith(b'Tasty Fish Inc.::'):
-#             print(key.decode(), '\t', val[:30].decode())
-
+    #     for key, val in biz_1.items():
+    #         if key.startswith(b'Tasty Fish Inc.::'):
+    #             print(key.decode(), '\t', val[:30].decode())
 
     return
 
@@ -2592,10 +2514,9 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/keyval.db
-#     for key_1, val_1 in biz_1.items():
-#         if key_1.startswith(b'Fish City Restaurant'):
-#             print(key_1, val_1[:30])
-
+    #     for key_1, val_1 in biz_1.items():
+    #         if key_1.startswith(b'Fish City Restaurant'):
+    #             print(key_1, val_1[:30])
 
     return
 
@@ -2702,8 +2623,7 @@ def _(mo):
 @app.cell
 def _():
     # COMMENTED OUT in automatic port: missing data file data/keyval.db
-#     dbm.whichdb('data/keyval.db')
-
+    #     dbm.whichdb('data/keyval.db')
 
     return
 

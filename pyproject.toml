@@ -15,15 +15,19 @@ dependencies = [
     "marimo>=0.26.1",
     "matplotlib>=3.11.2",
     "metaphone>=0.6",
+    "nbformat>=5.11.1",
     "pandas>=3.1.2",
     "pillow>=13.0.0",
     "polars>=2.2.0",
     "pymongo>=4.20.3",
+    "pytest>=9.2.0",
+    "python-lsp-server>=1.15.0",
     "pyyaml>=6.0.4",
     "requests>=2.34.2",
     "scikit-learn>=1.10.0",
     "scipy>=1.18.1",
     "toml>=0.10.2",
+    "websockets>=17.4",
 ]
 
 [project.scripts]
