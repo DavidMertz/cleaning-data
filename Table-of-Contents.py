@@ -22,7 +22,8 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     0. Preface
       1. Doing the Other 80% of the Work
       1. The Double-Edged Advent of AI
@@ -34,12 +35,14 @@ def _(mo):
       1. Running the Book
       1. Using this Book
       1. Data Hygiene
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     1. Data Ingestion – Tabular Formats
       1. Tidying Up
       1. CSV
@@ -61,12 +64,14 @@ def _(mo):
          * The R Tidyverse
          * Bash for Fun
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     2. Data Ingestion – Hierarchical Formats
       1. JSON
         * NaN Handling and Data Types
@@ -85,12 +90,14 @@ def _(mo):
         * Document-Oriented Databases
         * Key/Value Stores
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     3. Data Ingestion – Repurposing Data Sources
       1. Web Scraping
         * HTML Tables
@@ -106,12 +113,14 @@ def _(mo):
         * A Structured Log
         * Character Encodings
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     4. Anomaly Detection
       1. Missing data
         * SQL
@@ -124,12 +133,14 @@ def _(mo):
         * Interquartile Range
       1. Multivariate Outliers
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     5. Data Quality
       1. Missing Data
       1. Biasing Trends
@@ -149,12 +160,14 @@ def _(mo):
         * Collation Validation
         * Transcription Validation
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     6. Value Imputation
       1. Typical-Value Imputation
         * Typical Tabular Data
@@ -167,12 +180,14 @@ def _(mo):
         * Undersampling
         * Oversampling
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     7. Feature Engineering
       1. Date/time fields
         * Creating Datetimes
@@ -192,32 +207,39 @@ def _(mo):
         * Generating Synthetic Features
         * Feature Selection
       1. Summary
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     8. Closure
       1. What You Know
       1. What You Don't Know (Yet)
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     9. Appendix: Ingesting Data into LLMs
       1. Thinking about Reproducibility
       2. How Big Data becomes Small Enough for Context Windows
       3. Lies, Damn Lies, and System Prompts
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
+    mo.html(r"""
+    <div style="font-family: monospace; white-space: pre;">
     10. Glossary
+    </div>
     """)
 
 
