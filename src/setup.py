@@ -14,7 +14,7 @@ def bash(cmd):
     capture_output=True,
     text=True,
   )
-  print(_result.stdout)
+  print(_result.stdout.rstrip())
 
 def R(code, out=(), **data):
   """Approximate the Jupyter `%%R` magic by running R code via `Rscript`.
