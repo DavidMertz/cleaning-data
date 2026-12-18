@@ -22,7 +22,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     0. Preface
       1. Doing the Other 80% of the Work
@@ -41,7 +41,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     1. Data Ingestion – Tabular Formats
       1. Tidying Up
@@ -70,7 +70,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     2. Data Ingestion – Hierarchical Formats
       1. JSON
@@ -96,7 +96,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     3. Data Ingestion – Repurposing Data Sources
       1. Web Scraping
@@ -119,7 +119,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     4. Anomaly Detection
       1. Missing data
@@ -139,7 +139,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     5. Data Quality
       1. Missing Data
@@ -166,7 +166,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     6. Value Imputation
       1. Typical-Value Imputation
@@ -186,7 +186,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     7. Feature Engineering
       1. Date/time fields
@@ -213,7 +213,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     8. Closure
       1. What You Know
@@ -224,7 +224,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     9. Appendix: Ingesting Data into LLMs
       1. Thinking about Reproducibility
@@ -236,7 +236,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.html(r"""
+    mo.Html(r"""
     <div style="font-family: monospace; white-space: pre;">
     10. Glossary
     </div>
