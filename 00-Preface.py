@@ -27,14 +27,31 @@ def _(mo):
     mo.md(r"""
     ## About this Book
 
-    This text is an update and revision of my earlier title, _Cleaning Data for Effective Data Science_ (ISBN: 978-1801071291, 2021).  Most of the organization and structure is retained from that book.  I have updated the code examples to be current and canonical at time of writing; as well, I have added considerations of the widespread use of LLMs in programming and data science.  An appendix and some new sections discuss use of AI coding assistants and similar tools for specific tasks.
+    This text is an update and revision of my earlier title, _Cleaning Data for Effective Data Science_ (ISBN: 978-1801071291, 2021).  Most of the organization and structure is retained from that book.  I have updated the code examples to be current and canonical at time of writing; as well, I have added considerations of the widespread use of LLMs in programming and data science.  An appendix and some new sections discuss use of AI coding assistants, and similar tools, for specific tasks.
 
     The code shown throughout this book is freely available.  However, the purpose of this book is not learning to use the particular tools used for illustration, but to understand the underlying purpose of data quality.  The concepts presented should be applicable in any programming language used for data processing and machine learning.  I hope it will be easy to adapt the techniques I show to your own favorite collection of tools and programming languages.
 
     Throughout this book I am *strongly opinionated* about a number of technical questions.  I do not believe it will be difficult to distinguish my opinions from the *mere facts* I also present.  I have worked in this area for a number of years, and I hope to share with readers the conclusions I have reached.  Of course, even book authors are fallible beings, and if you decide to disagree with claims I make, I hope and wish that you will gain great benefit both from what you learn anew and what you are able to reformulate in strengthening your own opinions and conclusions.
 
     This book does not use heavy mathematics or statistics, but there are references to concepts therein from time to time.  Some concepts are described briefly in the *Glossary*.
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### AI Disclosure
+
+    I think that in this world of AI tools we now live in, it is important to describe and disclose the use of AI in the creation of works, this book included. All the prose in this book was written by its human author alone (but with contributed suggestions from human technical reviewers, technical editors, and copy editors).  
+
+    AI tools were used in some of the mechanical refactoring and creation of this book, and to a limited degree in code generation.  For example, I asked an AI to help with the conversion of the Jupyter notebooks used for the previous book into the Marimo notebooks used in this current book (albeit, most of that was done by the tooling in Marimo itself).  I also asked AI to suggest Polars equivalents to a number of code cells that originally used Pandas; but in all cases, I have reviewed and tweaked that Polars code before it reaches readers. For other tasks that I have considered to be *mechanical* automations, I have likewised utilized such tooling.
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Tool Versions
     The versions of the most important tools and programming languages used in this book are shown below.
     """)
 
@@ -55,8 +72,14 @@ def _():
 
 @app.cell
 def _(R):
-    # The original Jupyter cell was an %%R magic cell, `%%R` + `R.version.string`.
     R("R.version.string")
+
+
+@app.cell
+def _():
+    import duckdb
+
+    duckdb.__version__
 
 
 @app.cell(hide_code=True)
@@ -192,7 +215,9 @@ def _(mo):
     mo.md(r"""
     ## Included Code
 
-    In this book, I will primarily use Python and associated tools, such as **Polars**, **sklearn.preprocessing**, and **scipy.stats**, to solve the data cleaning problems presented.  **R**, and its **Tidyverse** tools, will often be shown as code alternatives.  Some code samples will simply use **bash** and the many text/data command-line processing tools available. Examples from other programming languages are occasionally mentioned, where relevant.
+    In this book, I will primarily use Python and associated tools, such as **Polars**, **DuckDB**, **sklearn.preprocessing**, and **scipy.stats**, to solve the data cleaning problems presented.  **R**, and its **Tidyverse** tools, will often be shown as code alternatives.  Some code samples will simply use **bash** and the many text/data command-line processing tools available. Examples from other programming languages are occasionally mentioned, where relevant.
+
+    I deliberately switch among tools rather often in the text.  Given the reality that most readers will also be users of AI coding tools, you can easily ask these tools to reformulate operations in whichever language and tool you prefer.  I'd like readers to become familiar with a variety of different ways of expressing equivalent ideas across tools and languages.  Don't get hung up on a particular API or syntax; _think about_ the concepts being explained.
 
     Quite a few additional libraries and tools are mentioned throughout this text, either only to introduce them briefly or even only to indicate they exist.  Depending on your specific workplace, codebase, and colleagues, you may need to use some or all of these, even if they are not the main tools shown in this book.  The Glossary describes (almost) all libraries mentioned, with brief descriptions of their purpose.
 
@@ -250,20 +275,19 @@ def _(R, df):
     data = R(
         """
         # Create a data frame with Student and Score
-        class <- data.frame(
+        result <- data.frame(
             Student = cleaned$First_Name,
             Score = c(95, 87, 92, 78)
         )
-        # Add a Grade column using base R
-        class$Grade <- ifelse(class$Score >= 90, "A",
-                          ifelse(class$Score >= 80, "B",
-                          ifelse(class$Score >= 70, "C", "D")))
+        # Add a Grade column
+        result$Grade <- ifelse(result$Score >= 90, "A",
+                          ifelse(result$Score >= 80, "B",
+                          ifelse(result$Score >= 70, "C", "D")))
         """,
         cleaned=df,
-        out="class",
     )
     # data is now a dict containing a polars DataFrames
-    print(data["class"])
+    print(data)
 
 
 @app.cell(hide_code=True)
