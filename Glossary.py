@@ -9,7 +9,7 @@ def _():
     import marimo as mo
     from src.setup import R, bash
 
-    return R, bash, mo
+    return (mo,)
 
 
 @app.cell(hide_code=True)
@@ -548,6 +548,12 @@ def _(mo):
     ## Idempotent
 
     *Idempotence* is a useful concept in mathematics, computer science, and generally in programming.  It means that calling the same function again on its own output will continue to produce the same answer.  This is related to the even fancier concept in mathematics of an *attractor*.
+
+    In ordinary programming terms, this means that you do not have to worry as much about potentially modifying a value repeatedly in an idempotent way, which may emerge from the vicissitudes of program flow.  In other words, whatever the initial `x` is, you know that:
+
+    ```python
+    pd.to_datetime(x) == pd.to_datetime(pd.to_datetime(x))
+    ```
     """)
 
 
