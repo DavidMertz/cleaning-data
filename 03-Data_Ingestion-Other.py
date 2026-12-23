@@ -317,9 +317,8 @@ Let us turn now to analyzing images, mostly for their metadata and overall stati
 
 As the Chinese say, 1001 words is worth more than a picture.<br/>–John McCarthy<sup><i>picture</i></sup>
 
-<div id="picture"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>picture</i><br/>
+<div id="picture" class="footnote">
+<span class="footnote-label">picture</span>
 The quote McCarthy plays off of is not, of course, of ancient Chinese origin.  Like much early 20th century American sinophilia—inevitably tinged with sinophobia—it originated with an advertising agency.  Henrik Ibsen had said "A thousand words leave not the same deep impression as does a single deed" prior to his 1906 death.  This was adapted in March 1911, by Arthur Brisbane speaking to the Syracuse Advertising Men's Club, as "Use a picture. It's worth a thousand words." Later repetitions added the alleged source as a "Chinese proverb" or even a false attribution to Confucius specifically, presumably to lend credence to the slogan.
 </div>
 

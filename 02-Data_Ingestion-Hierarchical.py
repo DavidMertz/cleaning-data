@@ -619,9 +619,8 @@ The wonderful thing about standards is that there are
 so many of them to choose from.<br/>
 –Grace Murray Hopper<sup><i>attrib</i></sup>
 
-<div id="attrib"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>attrib</i><br/>
+<div id="attrib" class="footnote">
+<span class="footnote-label">attrib</span>
 The provenance of this quote is uncertain, though widely attributed to Admiral Hopper.  It is sometimes also credited as Andrew Tanenbaum, Patricia Seybold, or Ken Olsen.  The first of these did, indeed, use it in his <u>Computer Networks</u> (1981), but perhaps not as an original comment.
 </div>
 
@@ -834,9 +833,8 @@ def _():
 Das ist nicht nur nicht richtig; es ist nicht einmal falsch!<br/>
 –Wolfgang Pauli<sup><i>notwrong</i></sup>
 
-<div id="notwrong"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>notwrong</i><br/>
+<div id="notwrong" class="footnote">
+<span class="footnote-label">notwrong</span>
 In English: "That is not only not right; it is not even wrong."  Pauli's colorful phrase is usually circulated simply as the description "not even wrong."  In general understanding, his intent is taken as meaning "unfalsifiable."
 </div>
 

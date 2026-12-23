@@ -25,9 +25,8 @@ Anomaly detection has an especially close connection to chapter 5 (*Data Quality
 
 These connected chapters—4 5, and 6—form a broader unit, and roughly describe a pipeline or series of steps.  That is, given your inevitably flawed data you might first look for anomalies and mark them missing.  Next you might look for more systematic attributes of your data set, and remediate them in various ways.  Finally, you might impute (or drop) data that was either missing to start with or marked so because of properties this chapter will help you detect.  The step past the final step of this sequence is the actual modeling or analysis you perform, and is the subject of many excellent books, but not of this one.<sup><i>cleancode</i></sup>
 
-<div id="cleancode"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>cleancode</i><br/>
+<div id="cleancode" class="footnote">
+<span class="footnote-label">cleancode</span>
 My mention of these steps is a good opportunity to repeat an admonishment that has occurred elsewhere herein.  The steps of your data processing pipeline should be coded and documented carefully and reproducibly.  It is often easy and tempting to make changes to data sets in an exploratory way—as this book does—but in the process lose a good record of exactly what steps were taken.  The exploration is an integral part of data science, but reproducibility should not be lost in that process.  Good practice is to retain your original data set—in whatever data format it originally presents itself—and generate the final version via scripts (maintained in version control) rather than within notebooks or interactive shells.  Care must always be taken to allow someone else to repeatably move from the raw original data set to the version that is fed into a machine learning model or other analytic tool. Keeping an audit trail of what tool or function produced what change is hygenic practice.
 </div>
 
@@ -112,9 +111,8 @@ In terms of actually supporting the distinction between a true NULL and a sentin
 def _():
     mo.md(r"""What SQL calls NULL, R calls NA; NaN remains a separate value indicating "not computable."<sup><i>NaN</i></sup>  This allows R to interface correctly and unambiguously with SQL, or with the occasional other formats which also explicitly mark "missing" in a non-sentinel manner.
 
-<div id="NaN"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>NaN</i><br/>
+<div id="NaN" class="footnote">
+<span class="footnote-label">NaN</span>
 The IEEE-754 standard, in fact, reserves a large number of bit patterns as NaNs: 16 million of them for 32-bit floats, and vastly more for 64-bit floats.  Moreover, these many NaNs are divided into a generous number each for *signaling* versus *quiet* NaNs.  In concept, when the standard was developed, the choice of which of the millions of NaNs available (the "payload") could be used to record information about exactly what kind of operation led to the NaN occurring.  That said, no software used in data science—and nearly no software used in array and numeric computation—actually utilizes the distinction among the many NaNs.  In practical terms, NaN is equivalent to a singleton, like R's <code>NA</code>, Python's <code>None</code>, or Javascript's <code>null</code>.
 </div>
 

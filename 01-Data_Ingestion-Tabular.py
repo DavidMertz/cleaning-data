@@ -15,7 +15,6 @@ def _(mo):
 
     This chapter discusses tabular formats including CSV, spreadsheets, SQL databases, and scientific array storage formats.  The last sections look at some general concepts around data frames, which will typically be how data scientists manipulate tabular data. Much of this chapter is concerned with the actual mechanics of ingesting and working with a variety of data formats, using several different tools and programming languages. The Preface discusses why I wish to remain language agnostic—or multilingual—in my choices.  Where each format is prone to particular kinds of data integrity problems, special attention is drawn to that.  Actually *remediating* those characteristic problems is largely left until later chapters; detecting them is the focus of our attention here.
 
-    ---
     We run the setup code that will be standard throughout this book.  As the Preface mentions, each chapter can be run in full, assuming available configuration files have been utilized.
     """)
 
@@ -411,8 +410,10 @@ def _(mo):
 
     Text formats in general are usually flexible in this regard. Delimited files—but not fixed-width files—will happily contain fields of arbitrary length.  This is similarly true of JSON data, YAML data<sup><i>config</i></sup>, XML data, log files, and some other formats that simply utilize text, often with line-oriented records.  In all of this, data typing is very loose and only genuinely exists in the data processing steps.  That is often a great virtue.
 
-    <i>config</i>
+    <div id="config" class="footnote">
+    <span class="footnote-label">config</span>
     YAML usually contains relatively short configuration information rather than *data* in the prototypic sense.  TOML is a similar format in this regard, as is the older INI format.  All of these are really intended for hand editing, and hence are usually of small size, even though good APIs for reading and writing their data are common.  While you <i>could</i> put a million records into any of these formats, you will rarely or never encounter that in practice.
+    </div>
 
     ---
     A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that follow the same informal schema.  Writing a different CSV file for each day, or each hour, or each month, of some ongoing data collection is very commonplace.  Many tools, such as Dask and **Spark** will seamlessly treat collections of CSV files (matching a *glob* pattern on the file system) as a single data set.  Of course, in tools that do not directly support this, manual concatenation is still not difficult.  But under the model of having a directory that contains an indefinite number of related CSV snapshots, presenting it as a single common object is helpful.
@@ -454,21 +455,38 @@ def _(mo):
     To no less of a degree, spreadsheets in general, and Excel in particular, are anathema to effective data science.  While perhaps not as much as in CSV files, a great share of the world's data lives in Excel spreadsheets.  There are numerous kinds of data corruption that are the special realm of spreadsheets.  As a bonus, data science tools read spreadsheets much more slowly than they do every other format, while spreadsheets also have hard limits on the amount of data they can contain that other formats do not impose.
 
     Most of what spreadsheets do to make themselves convenient for their users makes them bad for scientfic reproducibility, data science, statistics, data analysis, and related areas.<sup><i>computation</i></sup> Spreadsheets have apparent rows and columns in them, but nothing enforces consistent use of those, even within a single sheet.  Some particular feature often lives in column F for some rows, but the equivalent thing is in column H for other rows, for example.  Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is not necessarily *good* data, it generally must pertain to the same feature.
+    """)
 
-    <div id="computation"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>computation</i><br/>
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div id="computation" class="footnote">
+    <span class="footnote-label">computation</span>
     Another danger of spreadsheets is not around data ingestion, per se, at all. Computation within spreadsheets is spread among many cells in no obvious or easily inspectable order, leading to numerous large-scale disasterous consequences (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial transaction</a>; a <a href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact tracing</a> in the UK).  The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an entire organization devoted to chronicling such errors.  They present a number of lovely quotes, including this one:
     There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing, developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
     In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is anyone's guess what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are *nearly* impossible.  Users who know only, or mostly, spreadsheets will likely object that *some* tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
     </div>
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     Moreover, every cell in a spreadsheet can have a different data type.  Usually the type is assigned by heuristic guesses within the spreadsheet interface.  These are highly sensitive to the exact keystrokes used, the order cells are entered, whether data is copy/pasted between blocks, and numerous other things that are both hard to predict and that change between every version of every spreadsheet software program. Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
 
     Let us start with an example.  The screenshot below is of a commonplace and ordinary looking spreadsheet.  Yes, some values are not aligned in their cells exactly consistently, but that is purely an aesthetic issue.  The first problem that jumps out at us is the fact that one sheet is being used to represent two different (in this case related) tables of data.  Already this is going to be difficult to make tidy.
+    """)
 
-    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="50%", caption="Excel Pitfalls")
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="100%", caption="Excel Pitfalls")
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     If we simply tell Pandas (or specifically the supporting **openpyxl** library) to try to make sense of this file, it makes a sincere effort and applies fairly intelligent heuristics.  It does not crash, to its credit.  Other DataFrame libraries will be similar, with different quirks you will need to learn. But what went wrong that we can see initially?
     """)
 
@@ -548,17 +566,6 @@ def _(mo):
 
     ## SQL RDBMS
 
-    At the time, Nixon was normalizing relations with China.
-    I figured that if he could normalize relations,
-    then so could I. <br/>–E. F. Codd (inventor of relational database theory)
-
-    **Concepts**:
-    * Python DB-API and SQL drivers
-    * Data type impedence mismatches
-    * Manually casting to exact data types
-    * Truncation and overflow
-    * Wrapping versus clipping
-
     Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific RDBMS's vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
 
     Working with relational databases requires some knowledge of Structured Query Language (SQL).  For small data, and perhaps for medium-sized data, you can get by with reading entire tables into memory as data frames.  Operations like filtering, sorting, grouping, and even joins can be performed with data frame libraries.  However, it is much more efficient if you are able to do these kinds of operations directly at the database level; it is an absolute necessity when working with *big data*.  A database that has millions or billions of records, distributed across tens or hundreds of related tables, can itself quickly produce the hundreds of thousands of rows (tuples) that you need for the task at hand.  But loading all of these rows into memory is either unnecessary or simply impossible.
@@ -573,6 +580,7 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     Within the `setup.py` module that is loaded by each chapter and is available within the source code repository, some database setup is performed.  If you run some of the functions contained therein, you will be able to create generally the same configuration on your system as I have on the one where I am writing this.  Actual installation of an RDBMS is not addressed in this book; see the instructions accompanying your database software.  But a key, and simple step, is creating a *connection* to the DB.
+
     ```python
     # Similar with adapter other than psycopg2
     con = psycopg2.connect(database=db, host=host,
@@ -767,9 +775,8 @@ def _(mo):
 
     **Apache Parquet** (discussed below) is a column-oriented data store.  What this amounts to is simply a way to store data frames or tables to disk, but in a manner that optimizes common operations that typically vectorize along columns rather than along rows.  A similar philosophy motivates columnar RDBMS's like **Apache Cassandra** and **MonetDB**, both of which are SQL databases, simply with different query optimization possibilities.  **kdb+** is an older, and non-SQL, approach to a similar problem.  PostgreSQL and **MariaDB**<sup><i>mariadb</i></sup> also both have optional storage formats that use column organization.  Generally these internal optimizations are not direct concerns for data science, but Parquet requires its own non-SQL APIs.
 
-    <div id="mariadb"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>mariadb</i><br/>
+    <div id="mariadb" class="footnote">
+    <span class="footnote-label">mariadb</span>
     MariaDB is a fork of MySQL, created by MySQL creator Monty Widenius.  It was motivated by intellectual property freedom concerns after Oracle acquired MySQL in 2009.  For the most part, the design and features are similar to those of MySQL, although some advanced features have diverged since that split.  You may be using MariaDB, in fact, even if you are unaware of doing so, since the shell tool and drivers still generally retain the name <code>mysql</code> for compatibility.
     </div>
 
@@ -988,9 +995,8 @@ def _(mo):
 
     As a starting point, I would like to illustrate a pipeline of steps using the distributed computing framework, Spark, and its native programming language, Scala.  Bindings into Spark from Python, R, and other languages also exist, but incur a certain degree of translation overhead that slow operations.  This pipeline takes the sample Dask data set shown in other examples in this chapter, and performs all of the basic operations mentioned on the data set.<sup><i>setup</i></sup>
 
-    <div id="setup"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>setup</i><br/>
+    <div id="setup" class="footnote">
+    <span class="footnote-label">setup</span>
     Configuring and replicating the environment used by this book for the Python and R code is described in the accompanying repository.  However, configuring Hadoop and Spark are separate steps that are not quite so easy to encapsulate in a few configuration files.  The steps are not <i>difficult</i>, but you will need to follow the official documentation accompanying these tools, or other tutorials available online.
     </div>
 

@@ -437,9 +437,8 @@ def _():
 
 @app.cell(hide_code=True)
 def _():
-    mo.md(r"""<div id="stems"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>stems</i><br/>
+    mo.md(r"""<div id="stems" class="footnote">
+<span class="footnote-label">stems</span>
 Identification of *words* is itself an important area of NLP.  Inflectional forms of the "same" word are often best treated as the same base form.  This is done either by *stemming* or by *lemmatization*. Stemming tries to identify a few letters making up a morphological root of a word by removing common affixes.  Lemmatization goes further by using both grammatical context and phonemic relations.  For example, a lemmatizer might canonicalize "dove" as a verb as "dive" (i.e. jump) but "dove" as a noun as "dove" (i.e. a bird).
 Either technique would tread the word "seek" in the example as being identical to "seeks", "seeking", et cetera.
 </div>

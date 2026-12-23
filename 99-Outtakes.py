@@ -62,9 +62,8 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <div id="dmesg"
-         style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-        <i>dmesg</i><br/>
+    <div id="dmesg" class="footnote">
+    <span class="footnote-label">dmesg</span>
     Even if you maintain or debug Linux systems, you will rarely look directly at <code>/var/log/dmesg</code> itself.  Instead, you will usually use the <code>dmesg</code> command that will read, format, and filter a number of system log files, including this one, presenting specific elements of kernel events of interest to users based on those log files. This section shows how to do a cruder version of something akin to what that well-tested utility program does.    
     </div>
     """)
