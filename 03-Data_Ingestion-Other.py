@@ -84,8 +84,7 @@ library(rvest)
 def _():
     mo.md(r"""The particular part of that previous page that we are interested in is an infobox about halfway down the article.  It looks like this in my browser:
 
-<img src="img/Flu2009-infobox.png" alt="2009 Flu Infobox" width="40%"/>
-__Image: Wikipedia Infobox in Article "2009 Flu Pandemic"__
+mo.image("img/Flu2009-infobox.png", alt="2009 Flu Infobox", width="40%", caption="Wikipedia Infobox in Article \"2009 Flu Pandemic\"")
 
 Constructing a script for web scraping inevitably involves a large amount of trial-and-error.  In concept, it might be possible to manually read the underlying HTML before processing it, and correctly identify the positions and types of the element of interest.  In practice, it is always quicker to eyeball the partially filtered or indexed elements, and refine the selection through repetition.  For example, in this first pass, I determined that the "cases by region" table was number 4 on the web page by enumerating through earlier numbers and visually ruling them out.  As rendered by a web browser, it is not always apparent what element is a table; it is also not necessarily the case that an elements being rendered visually above another actually occurs earlier in the underlying HTML.
 
@@ -151,8 +150,7 @@ Obviously this is a very small example that could easily be typed in manually.  
 
 For our processing of a non-tabular source, we will use Wikipedia as well.  Again, a topic that is of wide interest and not prone to deletion is chosen.  Likewise, a specific historical version is indicated in the URL, just in case the page changes its structure by the time you read this.  In a slightly self-referential way, we will look at the article that lists HTTP status codes in a term/definition layout.  A portion of that page renders in my browser like this:
 
-<img src="img/HTTP-status-codes.png" alt="HTTP status codes" width="50%"/>
-__Image: HTTP Status Codes, Wikipedia Definition List__
+mo.image("img/HTTP-status-codes.png", alt="HTTP status codes", width="50%", caption="HTTP Status Codes, Wikipedia Definition List")
 
 Numerous other codes are listed in the articles that are not in the screenshot.  Moreover, there are section divisions and other descriptive elements or images throughout the page.  Fortunately, Wikipedia tends to be very regular and predictable in its use of markup.  The URL we will examine is:""")
     return
@@ -266,13 +264,11 @@ For this discussion, we do not use any of the language bindings, nor the GUI too
 
 As an example for this section, let us use a PDF that was output from the preface of this book itself.  There may have been small wording changes by the time you read this, and the exact formatting of the printed book or ebook will surely be somewhat different from this draft version.  However, this nicely illustrates tables rendered in several different styles that we can try to extract as data.  There are three tables, in particular, which we would like to capture.
 
-<img src="img/preface-1.png" alt="Preface page 5" width="50%"/>
-__Image: Page 5 of Book Preface__
+mo.image("img/preface-1.png", alt="Preface page 5", width="50%", caption="Page 5 of Book Preface")
 
 On page 5 of the draft preface, a table is rendered by both Pandas and tibble, with corresponding minor presentation differences.  On page 7 another table is included that looks somewhat different again.
 
-<img src="img/preface-2.png" alt="Preface page 7" width="50%"/>
-__Image: Page 7 of Book Preface__""")
+mo.image("img/preface-2.png", alt="Preface page 7", width="50%", caption="Page 7 of Book Preface")""")
     return
 
 @app.cell(hide_code=True)
@@ -713,8 +709,7 @@ https://www.gnosis.cx/cleaning/stats/
 
 An image of the report page at the time of writing is below.
 
-<img src="img/gnosis-traffic.png" alt="Traffic report for gnosis.cx" width="50%"/>
-__Image: Traffic Report for gnosis.cx__
+mo.image("img/gnosis-traffic.png", alt="Traffic report for gnosis.cx", width="50%", caption="Traffic Report for gnosis.cx")
 
 The weekly table shown is quite long since it goes back to February 2010.  The actual site is a decade older than that, but servers and logging databases were modified, losing older data.  There is also a rather large glitch of almost five years in the middle where traffic shows as zero.  The rather dramatic fall in traffic over the six weeks up to the snapshot reflects a change to using a CDN proxy for DNS and SSL (hence hiding traffic from the actual web host).
 

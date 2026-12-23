@@ -857,7 +857,7 @@ Beyond mentioning here that they exist, I will not discus in this book anything 
 In broad concept, graph databases consist of nodes, and edges that connect nodes; both nodes and edges can usually hold attributes or properties, either free form per object, or defined by a schema.  For example, the node representing me might contain my name ("David"), my occupation ("Data Scientist"), and my current home state ("Maine").  In turn, I have a "social graph" that inclues my connection/edge labeled "Friend" (that perhaps contains other properties) to the node "Brad."  I also have a connection labeled "Publisher" to the node "Packt."  A complete social graph may consist of millions of nodes and edges, with various attributes attached to each.
 
 A small illustration in the public domain was created by uer Ahzf for the Wikimedia Commons:
-<img src="img/GraphDatabase_PropertyGraph.png" alt="Graph Database Illustration" width="500px"/>
+mo.image("img/GraphDatabase_PropertyGraph.png", alt="Graph Database Illustration", width="500px", caption="Graph Database Illustration")
 
 ### Document-Oriented Databases
 

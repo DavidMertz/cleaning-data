@@ -323,8 +323,6 @@ def _(R):
       read_table("data/parts.tsv")
     """)
 
-    return
-
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -358,7 +356,7 @@ def _(mo):
     pip install gnosis-date-parser[polars]
     ```
 
-    Let's work with the same "parts" date we saw above.
+    Let's work with the same "parts" data we saw above.
     """)
 
 
@@ -372,7 +370,7 @@ def _(pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The data frame looks good, but we'd like those datetime values to have a relevant data type and values. The speed of `gnosis-date-parser` is irrelevant for these four rows, but it becomes crucial when you are working with hundreds of thousands, or millions, of rows.
+    The data frame looks good, but we'd like those datetime values to have a relevant data type and values. The speed of `gnosis-date-parser` is irrelevant for these four rows, but it becomes important when you are working with hundreds of thousands, or millions, of rows.
     """)
 
 
@@ -398,10 +396,16 @@ def _(mo):
 
     The biggest strength of CSV files, and their delimited or fixed-width cousins, is the ubiquity of tools to read and write them.  Every library dealing with data frames or arrays, across every programming language, knows how to handle them.  Most of the time the libraries parse the quirky cases pretty well.  Every spreadsheet program imports and exports as CSV.  Every RDBMS—and most non-relational databases as well—imports and exports as CSV.  Most programmers' text editors even have facilities to make editing CSV easier.  Python has a standard library module `csv` that processes many dialects of CSV (or other delimited formats) as a line-by-line record reader.
 
-    The fact that so very many structurally flawed CSV files live in the wild shows that not *every* tool handles them entirely correctly.  In part, that is probably because the format is simple enough to *almost* work without custom tools at all. I have myself, in a "throw-away script," written `print(",".join([1,2,3,4]), file=csv)` countless times; that works well, until it doesn't.  Of course, throw-away scripts become fixed standard procedures for data flow far too often.
+    The fact that so very many structurally flawed CSV files live in the wild shows that not *every* tool handles them entirely correctly.  In part, that is probably because the format is simple enough to *almost* work without custom tools at all. I have myself, in a "throw-away script," written `print(",".join([a,b,c,d]), file=csv)` countless times; that works well, until it doesn't.  Of course, throw-away scripts become fixed standard procedures for data flow far too often.
+    """)
 
-    ---
-    The lack of type specification is often a strength rather than a weakness.  For example, the part numbers mentioned a few pages ago may have started out always being integers as an actual business intention, but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and copy to move old data into a new format that follows the loosened or revised constraints.
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Flexible Typing**
+
+    The lack of type specification is often a strength rather than a weakness.  For example, the part numbers discussed above may have started out always being integers as an actual business rule but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and data copy to move old data into a new format, with its loosened or revised constraints.
 
     One particular case where a data type change happens especially often, in my experience, is with finite-width character fields.  Initially some field is specified as needing 5, or 15, or 100 characters for its maximum length, but then a need for a longer string is encountered later, and a fixed table structure or SQL database needs to be modified to accommodate the longer length.  Even more often—especially with databases—the requirement is underdocumented, and we wind up with a data set filled with truncated strings that are of little utility (and perhaps permanently lost data).
 
@@ -437,9 +441,13 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     Having looked at some pros and cons of working with CSV data, let us turn to another format where a great deal of data is stored.  Unfortunately, for spreadsheets, there are almost exclusively cons.
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## Spreadsheets Considered Harmful
-
 
     Edward Tufte, that brilliant doyen of information visualization, wrote an essay called *[The Cognitive Style of Powerpoint: Pitching Out Corrupts Within](https://www.edwardtufte.com/tufte/powerpoint)*.  Amongst his observations is that the manner in which slide presentations, and Powerpoint specifically, hides important information more than it reveals it, was a major or even main cause of the 2003 Columbia space shuttle disaster.  Powerpoint is anathema to clear presentation of information.
 
@@ -459,8 +467,7 @@ def _(mo):
 
     Let us start with an example.  The screenshot below is of a commonplace and ordinary looking spreadsheet.  Yes, some values are not aligned in their cells exactly consistently, but that is purely an aesthetic issue.  The first problem that jumps out at us is the fact that one sheet is being used to represent two different (in this case related) tables of data.  Already this is going to be difficult to make tidy.
 
-    <img src="img/Excel-Pitfalls.png" alt="Excel Pitfalls" width="50%"/>
-    __Image: Excel Pitfalls__
+    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="50%", caption="Excel Pitfalls")
 
     If we simply tell Pandas (or specifically the supporting **openpyxl** library) to try to make sense of this file, it makes a sincere effort and applies fairly intelligent heuristics.  It does not crash, to its credit.  Other DataFrame libraries will be similar, with different quirks you will need to learn. But what went wrong that we can see initially?
     """)
@@ -577,7 +584,12 @@ def _(mo):
     engine = create_engine(
     f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
     ```
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Massaging Data Types
 
     I used the Dask data created earlier in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
@@ -730,13 +742,14 @@ def _(mo):
 
     A possibly more difficult issue to address is when values wrap instead.  Depending on the tools you use, large positive integers might wrap around to negative integers.  Many RDBMS's—including PostgreSQL—will simply refuse transactions with unacceptable values rather than allow them to occur.  But different systems vary.  Wrapping on sign is obvious in the case of counts that are non-zero by their nature, but for values where both positive and negative numbers make sense, detection is harder.
 
-    For example, in this Pandas Series example, which is cast to a short integer type, we see values around positive and negative 15 thousand, both as genuine elements and as artifacts of a type cast.
+    For example, in this Polars Series example, which is cast to a short integer type, we see values around positive and negative 15 thousand, both as genuine elements and as artifacts of a type cast. For Polars, this value wrapping is disabled by default, and with no `wrap_numerical` argument, the `.cast()` will simply raise an exception. Other libraries are less strict.
     """)
 
 
 @app.cell(hide_code=True)
-def _(mo, np, pd):
-    mo.md(r"""In a case like this, we simply need to acquire enough domain expertise to know whether the out of bounds values that might wrap can ever be sensible measurements.  I.e. is 50,000 reasonable for this hypothetical measure? If all reasonable observations are of numbers in the hundreds, wrapping at 32 thousand is not a large concern.  It is *conceivable* that some reasonable value got there as a wrap from an unreasonable one; but wrong values can occur for a vast array of reasons, and this would not be an unduly large concern.
+def _(mo):
+    mo.md(r"""
+    In a case like this, we simply need to acquire enough domain expertise to know whether the out of bounds values that might wrap can ever be sensible measurements.  I.e. is 50,000 reasonable for this hypothetical measure? If all reasonable observations are of numbers in the hundreds, wrapping at 32 thousand is not a large concern.  It is *conceivable* that some reasonable value got there as a wrap from an unreasonable one; but wrong values can occur for a vast array of reasons, and this would not be an unduly large concern.
 
     Note that integers and floating-point numbers only come, on widespread computer architectures, in sizes of 8, 16, 32, 64, and 128-bits.  For integers those might be signed or unsigned, which would halve or double the maximum number representable.  These maximum values representable within these different bit widths are starkly different from each other.  A rule of thumb, if you can choose the integer representation, is to leave an order-of-magnitude padding from the largest magnitude you *expect* to occur.  However, sometimes even an order-of-magnitude does not set a good bound on unexpected (but accurate) values.
 
@@ -745,14 +758,6 @@ def _(mo, np, pd):
     Let us turn now to some other data formats you are likely to work with, generally binary data formats, often used for scientific requirements.
 
     ## Other Formats
-
-    Let a hundred flowers bloom; let a hundred schools of thought contend.<br/>
-    –Confucian saying
-
-    **Concepts**:
-    * Binary columnar data files
-    * Hierarchical array data
-    * Single-file RDBMS
 
     A variety of data formats that you may encounter can be used for holding tabular data.  For the most part these do not introduce any special new cleanliness concerns that we have not addressed in earlier sections.  Properties of the data themselves are discussed in later chapters.  The data type options vary between storage formats, but the same kinds of general concerns that we discussed with RDBMS's apply to all of them.  In the main, from the perspective of this book, these formats simply require somewhat different APIs to get at their underlying data, but all provide data types per column.  The formats addressed herein are not an exhaustive list, and clearly new ones may arise or increase in significance after the time of this writing.  But the principles of access should be similar for formats not discussed.
 
@@ -796,8 +801,7 @@ def _(mo, np, pd):
 
     A view of a small portion of the data using the open source viewer **[HDF Compass](https://hdf-compass.readthedocs.io/en/latest/index.html)** illustrates some of the structure.  The particular dataset viewed is one of 16 in the file.  This DELP dataset is about *pressure thickness*, and contains both an array of 32-bit values and 8 attributes describing the dataset.  You can see in the screenshot below that this particular GUI tool presents the 3rd dimension as a selection widget, and the first two dimensions in a tabular view.
 
-    <img src="img/HDFCompass.png" alt="HDF Compass NASA data" width="65%"/>
-    __Image: HDF Compass NASA Data__
+    mo.image("img/HDFCompass.png", alt="HDF Compass NASA data", width="65%", caption="HDF Compass NASA Data")
 
     Within Python, there are two popular open source libraries for working with HDF5, **PyTables** and **h5py**.  For working with NetCDF specifically, there is a library **netcdf4-python** as well.  If you wish to read data from HDF5 files, and not to add NetCDF specific metadata, one of the general HDF5 tools is fine (h5py handles special metadata better than PyTables).
 
@@ -805,9 +809,14 @@ def _(mo, np, pd):
 
     In libraries for working with HDF5 data, a degree of laziness is allowed when dealing with large data sets.  In the Python interfaces, data sets are virtualized NumPy arrays; importantly you can perform slice operations into these arrays, and only actually read into memory the indicated data.  You may be dealing with terabytes of underlying information, but process or modify only megabytes at a time (or at all), with efficient reading and writing from regions of on disk arrays.
 
-    The names for data files used by NASA are verbose but contain detailed indication in the names themselves of the nature of the data sets within them.  Let us open one file, and take a look at a summary of its data sets.  We will show the data set name, its dimensions, its data type, its shape, and the 'units' attribute that these all happen to have.  In general, attributes may have any names, but NASA has conventions about which to use.""")
-    ints = pd.Series([100, 200, 15_000, 50_000, -15_000, -50_000])
-    ints.astype(np.int16)
+    The names for data files used by NASA are verbose but contain detailed indication in the names themselves of the nature of the data sets within them.  Let us open one file, and take a look at a summary of its data sets.  We will show the data set name, its dimensions, its data type, its shape, and the 'units' attribute that these all happen to have.  In general, attributes may have any names, but NASA has conventions about which to use.
+    """)
+
+
+@app.cell
+def _(pl):
+    int_series = pl.Series([100, 200, 15_000, 50_000, -15_000, -50_000])
+    int_series.cast(pl.Int16, wrap_numerical=True)
 
 
 @app.cell(hide_code=True)
@@ -950,7 +959,7 @@ def _(mo):
     """)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ## Data Frames

@@ -365,7 +365,7 @@ Natural Language Processing (NLP) is  large subfield of data science.  The topic
 Ordered historically, and in sophistication, there are two main methods of transforming a natural language text into a vector.  In the simplest case, we can use a technique called "bag-of-words."  This is simple enough as a technique that we can easily create this representation ourselves with a few lines of code.  The idea is first to construct a vocabulary for the entire *corpus*; that is, simply a collection of all the words it contains.  Then we can represent each text within it by a vector of the length of the vocabulary, with each component dimension indicating the count of that word.  It should be obvious that this can produce large vector sizes as corpora, and hence vocabularies, grow in size.  Even though it loses order of words, this encoding can be quite effective in producing useful vectors capturing semantic distinctions.
 
 For a highly simplified example, suppose you have several pet stores in your town. Each publishes a catalog, with varying numbers of mentions of the two words *dog* and of *cat*.  Having a particular kind of pet (among these) yourself, you wish to determine which is likely to be more relevant for your pet care needs.  The vectors we generally use in NLP are likely to have hundreds or thousands of dimensions rather than two.
-<img src="img/dog_cat.png" width="40%"/>
+mo.image("img/dog_cat.png", width="40%", caption="")
 
 In order to keep vocabularies at least relatively manageable, we can reduce words to simpler form.  We can discard punctuation and *canonicalize* case to arrive at fewer words.  Moreover, using the **NLTK** (Natural Language Toolkit) package, we can remove "stop words"—those usually small connecting words, pronouns, and a few others, that add little to the general semantics of a sentence.  Clearly, these are often necessary for clarity of human communication, but a vector representation of meaning usually does better without them.  For a simple example, let us choose a famous and powerful poem by an unfortunately politically authoritarian poet.""")
     return
@@ -590,7 +590,7 @@ from umap import UMAP
 umap_digits = UMAP(random_state=1).fit_transform(digits.data)
 plot_digits(umap_digits, digits, "UMAP")
 ```
-<img src="img/UMAP-decomposition.png" width="70%" />
+mo.image("img/UMAP-decomposition.png", width="70%", caption="")
 
 In using a decomposition technique to generate synthetic features, you are not, of course, limited to using only those features.  Depending on your specific needs, it can make sense to utilize a top few decomposed dimensions, but also add those into the same intermediate data set with some original raw features, with one-hot encoded features, with polynomial features, or with other types of synthetic data.  This task-specific construction of a data set is likely to be most effective for the particular purpose you have in front of you.  Obviously, a lot of gut feeling, some reasoning, and a lot of trial and error, are needed to arrive at the best data to work with.
 
