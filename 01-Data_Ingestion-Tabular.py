@@ -107,7 +107,7 @@ def _(mo):
 def _(R, students):
     tidy_students = R(
         """
-        library("tidyr")
+        library("tidyr")For example, let's read a Polars `LazyFrame`.
         result <- students %>%
           # Column names are munged slightly by R
           pivot_longer(c('Grade.4', 'Grade.5', 'Grade.6'),
@@ -404,43 +404,91 @@ def _(mo):
     mo.md(r"""
     **Flexible Typing**
 
-    The lack of type specification is often a strength rather than a weakness.  For example, the part numbers discussed above may have started out always being integers as an actual business rule but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and data copy to move old data into a new format, with its loosened or revised constraints.
+    The lack of type specification can be a strength rather than a weakness.  For example, the part numbers discussed above may have started out always being integers as an actual business rule but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and data copy to move old data into a new format, with its loosened or revised constraints.
 
     One particular case where a data type change happens especially often, in my experience, is with finite-width character fields.  Initially some field is specified as needing 5, or 15, or 100 characters for its maximum length, but then a need for a longer string is encountered later, and a fixed table structure or SQL database needs to be modified to accommodate the longer length.  Even more often—especially with databases—the requirement is underdocumented, and we wind up with a data set filled with truncated strings that are of little utility (and perhaps permanently lost data).
 
-    Text formats in general are usually flexible in this regard. Delimited files—but not fixed-width files—will happily contain fields of arbitrary length.  This is similarly true of JSON data, YAML data<sup><i>config</i></sup>, XML data, log files, and some other formats that simply utilize text, often with line-oriented records.  In all of this, data typing is very loose and only genuinely exists in the data processing steps.  That is often a great virtue.
+    Text formats in general are usually flexible in this regard. Delimited files—but not fixed-width files—will happily contain fields of arbitrary length.  This is similarly true of data files formatted as JSON, YAML, TOML, XML, as log files, or using other textual formats (often with line-oriented records).<sup><i>config</i></sup>  In most of these, data typing is loose and only genuinely exists in the data processing steps.  Such is often a great virtue.
 
     <div id="config" class="footnote">
     <span class="footnote-label">config</span>
     YAML usually contains relatively short configuration information rather than *data* in the prototypic sense.  TOML is a similar format in this regard, as is the older INI format.  All of these are really intended for hand editing, and hence are usually of small size, even though good APIs for reading and writing their data are common.  While you <i>could</i> put a million records into any of these formats, you will rarely or never encounter that in practice.
     </div>
-
-    ---
-    A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that follow the same informal schema.  Writing a different CSV file for each day, or each hour, or each month, of some ongoing data collection is very commonplace.  Many tools, such as Dask and **Spark** will seamlessly treat collections of CSV files (matching a *glob* pattern on the file system) as a single data set.  Of course, in tools that do not directly support this, manual concatenation is still not difficult.  But under the model of having a directory that contains an indefinite number of related CSV snapshots, presenting it as a single common object is helpful.
-
-    The libraries that handle families of CSV files seamlessly are generally lazy and distributed.  That is, with these tools, you do not typically read in all the CSV files at once, or at least not into the main memory of a single machine.  Rather, various cores or various nodes in a cluster will each obtain file handles to individual files, and the schema information will be inferred from only one or a few of the files, with actual processing deferred until a specific (parallel) computation is launched.  Splitting processing of an individual CSV file across cores is not easily tractable since a reader can only determine where a new record begins by scanning until it finds a newline.
-
-    While details of the specific APIs of libraries for distributed data frames is outside the scope of this book, the fact that parallelism is easily possible given an initial division of data into many files is a significant strength for CSV as a format.  Dask in particular works by creating many Pandas DataFrames and coordinating computation upon all of them (or those needed for a given result) with an API that exactly copies the same methods of individual Pandas objects.
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We read this family of CSV files into one virtualized DataFrame that acts like a Pandas DataFrame, even if loading it with Pandas would require more memory than our local system allows.  In this specific example, the collection of CSV files is not genuinely too large for a modern workstation to read into memory; but when it becomes so, using some distributed or out-of-core system like Dask is necessary to proceed at all.
+    **Aggregation**
+
+    A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that follow the same informal schema.  Writing a different CSV file for each day, or each hour, or each month, of some ongoing data collection is very commonplace.  Many tools will seamlessly treat collections of CSV files (matching a *glob* pattern on the file system) as a single data set.  Even for tools that do not directly support this, manual concatenation is not difficult.  But under the model of having a directory that contains an indefinite number of related CSV snapshots, presenting it as a single common object is helpful.
+
+    The libraries that handle families of CSV files seamlessly are generally lazy, and sometimes distributed.  That is, with these tools, you do not typically read in all the CSV files at once, or at least not into the main memory of a single machine.  Rather, various cores or various nodes in a cluster will each obtain file handles to individual files, and the schema information will be inferred from only one or a few of the files, with actual processing deferred until a specific (parallel) computation is launched.  Splitting processing of an individual CSV file across cores is not easily tractable since a reader can only determine where a new record begins by scanning until it finds a newline.
+
+    As an example, we have a number of files nested under our `data/multicsv/` directory, each named after a day, such as `2000-01-01.csv` and `2000-01-19.csv`. Importantly, the content of each has the same format, e.g.
+    """)
+
+
+@app.cell
+def _(bash):
+    bash(""" 
+      head -4 data/multicsv/2000-01-27.csv
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    When we require some summary to be computed, Dask will coordinate workers to aggregate on each individual DataFrame, then aggregate those aggregations.  There are more nuanced issues of what operations can be reframed in this "map-reduce" style and which cannot, but that is the general idea (and the Dask or Spark developers have thought about this for you so you do not have to).
+    We can imagine this is some sort of recurring log format.  In particular, each of the files has a timestamp each second, making for 86,400 records per file.  Even in full, this collection isn't _big data_ by any contemporary standards, but it lets us show a pattern.
+
+    Using a library such as Polars, we can lazily read the entire collection, and then efficiently perform operations on the data as one virtual object.
     """)
+
+
+@app.cell
+def _(pl):
+    # Only create a LazyFrame
+    multi_df = pl.scan_csv("data/multicsv/*.csv")
+    print(multi_df)
+    return (multi_df,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    Operations on this aggregated object need not even touch all of the underlying files. In this case we work with five of the 30 total files. The estimated rows Polars arrived at is considerably less than the 2,592,000 rows in the actual collection; but a `LazyFrame` is a recipe not a concrete collection.
+    """)
+
+
+@app.cell
+def _(multi_df, pl):
+    from datetime import datetime
+
+    summary = (
+        multi_df.select(
+            date=pl.col("timestamp").str.to_datetime(
+                "%Y-%m-%d %H:%M:%S").dt.date(),
+            x=pl.col("x").cast(pl.Float32),
+            y=pl.col("y").cast(pl.Float32),
+        )
+        .filter(pl.col("date") < datetime(2000, 1, 7))
+        .group_by("date")
+        .agg(
+            x_day_avg=pl.col("x").mean(),
+            y_day_avg=pl.col("y").mean(),
+        )
+        .sort("date")
+        .collect()
+    )
+    print(summary)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    There is a bit of code in the above cell.  Polars has a very explicit API to describe the steps performed.  Under this deferred computation approach, this operation would take no longer if we had thousands of CSV files rather than just 30 (assuming we filtered just as narrowly). In particular, we would not perform billions of
+
     Having looked at some pros and cons of working with CSV data, let us turn to another format where a great deal of data is stored.  Unfortunately, for spreadsheets, there are almost exclusively cons.
     """)
 
@@ -481,7 +529,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="100%", caption="Excel Pitfalls")
+    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="80%", caption="Excel Pitfalls")
 
 
 @app.cell(hide_code=True)
@@ -497,13 +545,6 @@ def _(mo):
     Right away we can notice that the `id` column contains a value 1019.5 that was invisible in the spreadsheet display.  Whether that column is intended as a floating-point or an integer is not obvious at this point.  Moreover, notice that visually the date on that same row looks slightly wrong.  We will come back to this.
 
     As a first step, we can, with laborious manual intervention, pull out the two separate tables we actually care about.  Pandas is actually a little bit *too smart* here—it will, by default, ignore the data typing actually in the spreadsheet and do inference similar to what it does with a CSV file.  For this purpose, we tell it to use the data type actually stored by Excel.  Pandas' inference is not a panacea, but it *is* a useful option at times (it can fix *some*, but not *all*, of the issues we note below; however, other things are made worse).  For the next few paragraphs, we wish to see the raw data types stored in the spreadsheet itself.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    We can read the second implicit table as well by using the `pd.read_excel()` parameter `skiprows`.
     """)
 
 
