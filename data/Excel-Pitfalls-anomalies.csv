@@ -1,0 +1,10 @@
+table,coordinate,sheet_row,issue,detail,action,column
+(sheet),A6,6.0,whitespace_only_row,'  ',"treated as a table separator, not data",
+table1,,,mixed_types,"column stores ['datetime', 'str'] values",parsed uniformly with pd.to_datetime,timestamp
+table1,B5,5.0,numeric_stored_as_string,'1034',converted with pd.to_numeric,id
+table1,B3,3.0,non_integer_id,1019.5,quarantined for domain review; not silently truncated,id
+table1,D2,2.0,numeric_stored_as_string,'0.802163',converted with pd.to_numeric,x
+table1,D4,4.0,numeric_stored_as_string,'-0.169853',converted with pd.to_numeric,x
+table1,,2.0,no_counterpart,"keys (979.0, 'Zelda', Timestamp('2000-01-01 00:00:00')) match no row in ['table2']",kept in merged table with missing values,"id, name, timestamp"
+table1,,3.0,no_counterpart,"keys (1019.5, 'Ingrid', Timestamp('2000-01-01 00:00:01')) match no row in ['table2']",kept in merged table with missing values,"id, name, timestamp"
+table2,,11.0,no_counterpart,"keys (1024.0, 'Ingrid', Timestamp('2000-01-01 00:00:04')) match no row in ['table1']",kept in merged table with missing values,"id, name, timestamp"

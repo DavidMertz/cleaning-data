@@ -1,0 +1,49 @@
+Clean a messy "in the wild" spreadsheet for
+data science use.
+
+Implements the workflow analyzed for
+data/Excel-Pitfalls.xlsx:
+
+  1. inspect   — read the raw cell grid (values
+                 *and* stored Python types) with
+                 openpyxl, before any "smart"
+                 reader guesses at structure or
+                 types;
+  2. segment   — find the implicit tables: blocks
+                 of consecutive non-empty rows
+                 whose first all-string row is a
+                 header; whitespace-only rows are
+                 separators, not data (and are
+                 reported as anomalies);
+  3. extract   — build one object-dtype DataFrame
+                 per table, using the original
+                 sheet row numbers as the index so
+                 anomalies can cite exact cell
+                 coordinates;
+  4. repair    — per column: parse timestamps with
+                 pd.to_datetime, convert
+                 numeric-looking strings with
+                 pd.to_numeric, strip stray
+                 whitespace from text; every
+                 conversion or judgment is logged
+                 as an anomaly record;
+  5. reconcile — if the tables share key columns
+                 and have disjoint value columns,
+                 outer-merge them; rows with no
+                 counterpart in another table are
+                 reported;
+  6. persist   — write the cleaned tables, the
+                 merged table, and the anomaly
+                 report as CSV.  The source
+                 workbook is never modified; this
+                 script (under version control)
+                 is the record of every decision.
+
+Usage:
+    python src/clean_excel_pitfalls.py
+      [--input data/Excel-Pitfalls.xlsx]
+      [--outdir data] [--verbose]
+
+Exit status is 0 even when anomalies are found;
+the anomaly report is the deliverable that flags
+them for domain review.

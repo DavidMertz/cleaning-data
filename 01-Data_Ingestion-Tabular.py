@@ -440,7 +440,9 @@ def _(bash):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We can imagine this is some sort of recurring log format.  In particular, each of the files has a timestamp each second, making for 86,400 records per file.  Even in full, this collection isn't _big data_ by any contemporary standards, but it lets us show a pattern.
+    We can imagine this is some sort of recurring log format.  In particular, each of the files has a timestamp for each second, making for 86,400 records per file.  Even in full, this collection isn't _big data_ by any contemporary standards, but it lets us show a pattern.
+
+    <u>Polars</u>
 
     Using a library such as Polars, we can lazily read the entire collection, and then efficiently perform operations on the data as one virtual object.
     """)
@@ -457,7 +459,7 @@ def _(pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Operations on this aggregated object need not even touch all of the underlying files. In this case we work with five of the 30 total files. The estimated rows Polars arrived at is considerably less than the 2,592,000 rows in the actual collection; but a `LazyFrame` is a recipe not a concrete collection.
+    Operations on this aggregated object need not touch all of the underlying files. In this case we work with five of the 30 total files. The estimated rows Polars arrived at is considerably less than the 2,592,000 rows in the actual collection; but a `LazyFrame` is a recipe not a concrete collection.
     """)
 
 
@@ -465,7 +467,7 @@ def _(mo):
 def _(multi_df, pl):
     from datetime import datetime
 
-    summary = (
+    summary_pl = (
         multi_df.select(
             date=pl.col("timestamp").str.to_datetime(
                 "%Y-%m-%d %H:%M:%S").dt.date(),
@@ -481,28 +483,87 @@ def _(multi_df, pl):
         .sort("date")
         .collect()
     )
-    print(summary)
+    print(summary_pl)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    There is a bit of code in the above cell.  Polars has a very explicit API to describe the steps performed.  Under this deferred computation approach, this operation would take no longer if we had thousands of CSV files rather than just 30 (assuming we filtered just as narrowly). In particular, we would not perform billions of
+    <u>DuckDB</u>
 
-    Having looked at some pros and cons of working with CSV data, let us turn to another format where a great deal of data is stored.  Unfortunately, for spreadsheets, there are almost exclusively cons.
+    Let's look at the equivalent code in a different library. We can use the Python binding to DuckDB as an example. Very similar code would occur in another wrapping language to DuckDB, or in its command-line interface.
+    """)
+
+
+@app.cell
+def _(duckdb):
+    summary_ddb = duckdb.sql("""
+        SELECT
+            timestamp::DATE AS date,
+            round(mean(x), 6) AS x_day_avg,
+            round(mean(y),6) AS y_day_avg
+        FROM read_csv("data/multicsv/*.csv")
+        WHERE timestamp::TIMESTAMP < '2000-01-07'
+        GROUP BY date
+        ORDER BY date
+        """)
+    print(summary_ddb)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    SQL can certainly be a compact way to express operations like this. A bit more is needed for the Polars version, but the structure of operations is similar.
+
+    Under a deferred computation approach, the operation can skip most of the work if we had thousands of CSV files rather than just 30 (assuming we filtered just as narrowly). In particular, we would not perform billions of date and float conversions, but only the few thousand required for the operations.<sup>efficiency</sup>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
+    mo.md(r'''
+    <div id="computation" class="footnote">
+    <span class="footnote-label">efficiency</span>
+    While libraries like DuckDB and Polars can avoid a lot of unecessary computation <i>automatically</i>, we can also do better still with planning.  For example, even though our examples avoided parsing many numeric values, they still had to determine, for every timestamp, whether it did or did not meet our predicate.
+
+    Within a family of CSV files, we can use "hive partitioning" to divide the data according to an index-like distinction. For example, if we were to name the files in this collection like:
+
+    ```
+    data/multicsv/date=2000-01-01/records.csv
+    data/multicsv/date=2000-01-02/records.csv
+    ...
+    ```
+
+    Then DuckDB by default, and Polars with the `hive_partitioning=True` parameter, will work out that different files contain only particular dates.
+
+    In Parquet format, most of that work is done for us by the format itself.  While a Parquet file is not a database with a full index, it <i>does</i> contain the upper and lower bounds of each column, which suffices in skipping files for the analysis shown.  If we had a family of Parquet files instead, we'd simply write:
+
+    ```python
+    # In Polars
+    pqp = pl.scan_parquet("path/to/*.parq")
+    # In DuckDB
+    pqd = duckdb.sql("""
+        SELECT ...
+        FROM read_parquet("path/to/*.parq")
+        ...
+    """)
+    ```
+    </div>
+    ''')
+
+
+@app.cell(hide_code=True)
+def _(mo):
     mo.md(r"""
+    Having looked at some pros and cons of working with CSV data, let us turn to another format where a great deal of data is stored.  Unfortunately, for spreadsheets, there are almost exclusively cons.
+
     ## Spreadsheets Considered Harmful
 
-    Edward Tufte, that brilliant doyen of information visualization, wrote an essay called *[The Cognitive Style of Powerpoint: Pitching Out Corrupts Within](https://www.edwardtufte.com/tufte/powerpoint)*.  Amongst his observations is that the manner in which slide presentations, and Powerpoint specifically, hides important information more than it reveals it, was a major or even main cause of the 2003 Columbia space shuttle disaster.  Powerpoint is anathema to clear presentation of information.
+    Spreadsheets in general, and Excel in particular, are anathema to effective data science.  While perhaps not as much as in CSV files, a great share of the world's data lives in Excel spreadsheets.  There are numerous kinds of data corruption that are the special realm of spreadsheets.  As well, data science tools read spreadsheets much more slowly than they do every other format, while spreadsheets also have hard limits on the amount of data they can contain that other formats do not impose.
 
-    To no less of a degree, spreadsheets in general, and Excel in particular, are anathema to effective data science.  While perhaps not as much as in CSV files, a great share of the world's data lives in Excel spreadsheets.  There are numerous kinds of data corruption that are the special realm of spreadsheets.  As a bonus, data science tools read spreadsheets much more slowly than they do every other format, while spreadsheets also have hard limits on the amount of data they can contain that other formats do not impose.
+    Most of what spreadsheets do to make themselves convenient for their users makes them bad for scientfic reproducibility, data science, statistics, data analysis, and related areas.<sup><i>computation</i></sup> Spreadsheets have apparent rows and columns in them, but nothing enforces consistent use of those, even within a single sheet.  
 
-    Most of what spreadsheets do to make themselves convenient for their users makes them bad for scientfic reproducibility, data science, statistics, data analysis, and related areas.<sup><i>computation</i></sup> Spreadsheets have apparent rows and columns in them, but nothing enforces consistent use of those, even within a single sheet.  Some particular feature often lives in column F for some rows, but the equivalent thing is in column H for other rows, for example.  Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is not necessarily *good* data, it generally must pertain to the same feature.
+    Some particular feature often lives in column F for some rows, but the equivalent thing is in column H for other rows, for example.  Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is not necessarily *good* data, it generally must pertain to the same feature.
     """)
 
 
@@ -511,9 +572,14 @@ def _(mo):
     mo.md(r"""
     <div id="computation" class="footnote">
     <span class="footnote-label">computation</span>
-    Another danger of spreadsheets is not around data ingestion, per se, at all. Computation within spreadsheets is spread among many cells in no obvious or easily inspectable order, leading to numerous large-scale disasterous consequences (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial transaction</a>; a <a href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact tracing</a> in the UK).  The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an entire organization devoted to chronicling such errors.  They present a number of lovely quotes, including this one:
-    There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing, developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
-    In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is anyone's guess what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are *nearly* impossible.  Users who know only, or mostly, spreadsheets will likely object that *some* tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
+    One danger of spreadsheets is does not concern data ingestion, per se. Computation within spreadsheets is spread among many cells in no easily inspectable order. This has led to numerous large-scale disasterous consequences (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial transaction</a>; a <a href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact tracing</a> in the UK).  
+
+    The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an entire organization devoted to chronicling such errors.  They present a number of lovely quotes, including this one:
+
+    <blockquote>There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing, developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
+    </blockquote>
+
+    In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is "anyone's guess" what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are nearly impossible.  Users who know only, or mostly, spreadsheets will likely object that some tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
     </div>
     """)
 
@@ -521,7 +587,11 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Moreover, every cell in a spreadsheet can have a different data type.  Usually the type is assigned by heuristic guesses within the spreadsheet interface.  These are highly sensitive to the exact keystrokes used, the order cells are entered, whether data is copy/pasted between blocks, and numerous other things that are both hard to predict and that change between every version of every spreadsheet software program. Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
+    ### Hidden and Heuristic Data Types
+
+    Every cell in a spreadsheet can have a different data type.  Usually the type is assigned by heuristic guesses within the spreadsheet interface.  These are highly sensitive to the exact keystrokes used, the order cells are entered, whether data is copy/pasted between blocks, and numerous other things that are both hard to predict and that change between every version of every spreadsheet software program.
+
+    Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
 
     Let us start with an example.  The screenshot below is of a commonplace and ordinary looking spreadsheet.  Yes, some values are not aligned in their cells exactly consistently, but that is purely an aesthetic issue.  The first problem that jumps out at us is the fact that one sheet is being used to represent two different (in this case related) tables of data.  Already this is going to be difficult to make tidy.
     """)
@@ -535,76 +605,282 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    If we simply tell Pandas (or specifically the supporting **openpyxl** library) to try to make sense of this file, it makes a sincere effort and applies fairly intelligent heuristics.  It does not crash, to its credit.  Other DataFrame libraries will be similar, with different quirks you will need to learn. But what went wrong that we can see initially?
+    If we simply tell our favorite data frame library to try to make sense of this file, it will make a sincere effort to apply fairly intelligent heuristics.  Pandas tries much harder than does Polars to guess what data intends; this can obviously be either good or bad. Let us look at some examples.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_pd = pd.read_excel("data/Excel-Pitfalls.xlsx")
+    print(xlsx_pd)
+    print("-"*50)
+    print(xlsx_pd.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    This cannot be an entirely useful read because we have effectively read two unrelated (sub)tables into one data frame.  But we can already notice a surprising value for `id` of 1019.5.  In the spreadsheet itself we only saw integer values because the display in those tools is often configured to hide details about the actual data.  Whether that column is intended as a floating-point or an integer is not obvious from the data alone.
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Right away we can notice that the `id` column contains a value 1019.5 that was invisible in the spreadsheet display.  Whether that column is intended as a floating-point or an integer is not obvious at this point.  Moreover, notice that visually the date on that same row looks slightly wrong.  We will come back to this.
+    In the more strict Polars, reading the same problematic spreadsheet treats all the data as string data type since it cannot find a different definitive answer.  This won't be *wrong* as such, but we will need additional steps to apply specific data types per column.
+    """)
 
-    As a first step, we can, with laborious manual intervention, pull out the two separate tables we actually care about.  Pandas is actually a little bit *too smart* here—it will, by default, ignore the data typing actually in the spreadsheet and do inference similar to what it does with a CSV file.  For this purpose, we tell it to use the data type actually stored by Excel.  Pandas' inference is not a panacea, but it *is* a useful option at times (it can fix *some*, but not *all*, of the issues we note below; however, other things are made worse).  For the next few paragraphs, we wish to see the raw data types stored in the spreadsheet itself.
+
+@app.cell
+def _(pl):
+    xlsx_pl = pl.read_excel("data/Excel-Pitfalls.xlsx")
+    print(xlsx_pl)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Regions with Varying Meanings
+
+    Let's try some manual intervention to pull out the two separate tables we actually care about. By eyeballing the data, we can determin that the first 5 rows contain the first table of interest (including the header on the first row). Here we keep the exact underlying data types contained in the Excel sheet itself.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_5rows = pd.read_excel(
+        "data/Excel-Pitfalls.xlsx",
+        nrows=4,
+        dtype=object,
+    )
+    print(xlsx_5rows)
+    print("-" * 50)
+    print(xlsx_5rows.dtypes)
+    return (xlsx_5rows,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    We can read in the bottom table in a similar manner, although we allow Pandas do perform type inference in this case.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_7plus = pd.read_excel(
+        "data/Excel-Pitfalls.xlsx",
+        skiprows=7,
+        engine="openpyxl",
+    )
+    print(xlsx_7plus)
+    print("-" * 50)
+    print(xlsx_7plus.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    In its looseness, Pandas often casts many values to the *object* data type that can hold many different kinds of underlying Python objects. The `id` and `timestamp` columns are examples of this when we look at what was intrinsic to the spreadsheet.
+    """)
+
+
+@app.cell
+def _(xlsx_5rows):
+    print("timestamp")
+    for cell in xlsx_5rows["timestamp"]:
+        print(f"{str(cell):>22} {type(cell)}")
+    print("id")    
+    for cell in xlsx_5rows["id"]:
+        print(f"{str(cell):>22} {type(cell)}")
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    One "timestamp" is not an actual timestamp, but simply a string that looks like one. Likewise, the "id"s that looked like integers are a mixture of ints, floats, and strings.  
+
+    In this particular small example we can parse that string with Pandas.  Real-life spreadsheets often provide values that are much more ambiguous and often impossible to parse as dates.  Look above at the screenshot of a spreadsheet to notice that the data type is invisible in the spreadsheet itself.
+
+    The Pandas `to_datetime()` function is idempotent<sup>idempotent</sup> and we can use it to clean up.  However, many spreadsheets are far messier, and the conversion will simply not succeed, producing an `object` column in any case.  Particular cells in a column might contain numbers, formulae, or strings looking nothing like dates (or sometimes strings looking just enough like date string that a human, but not a machine, might guess the intent; say 'Decc 23,, 201.9').
+    """)
+
+
+@app.cell
+def _(pd, xlsx_5rows):
+    fixed = xlsx_5rows.assign(
+        timestamp=lambda df:  pd.to_datetime(df["timestamp"]))
+    print(fixed)
+    print("-" * 50)
+    print(fixed.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div id="idempotent" class="footnote">
+    <span class="footnote-label">idempotent</span>
+    The word and concept idempotent is a useful one in mathematics, computer science, and programming in general. It means that calling the same function again on its own output will continue to produce the same answer.
+
+    In ordinary programming terms, this means that you do not have to worry as much about potentially modifying a value repeatedly in an idempotent way. Whatever the initial x is, you know that:
+
+    ```
+    pd.to_datetime(x) == pd.to_datetime(pd.to_datetime(x))
+    ```
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    If we look at the data types read in, we will see they are all Python objects to preserve the various cell types.  But let us look more closely at what we actually have.
+    Other columns pose a similar difficulty.  The values that look identical in the spreadsheet view of the `id` column are actually a mixture of integers, floating-point numbers, and strings.  It is *conceivable* that such was the intention, but in practice it is almost always an accidental result of the ways that spreadsheets hide information from their users.  
+
+    By the time these data sets arrive on your data science desk, they are merely messy, and the causes are lost in the sands of time.
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The timestamps in this particular small example are all reasonable to parse with Pandas.  But real-life spreadsheets often provide something much more ambiguous, often impossible to parse as dates.  Look above at the screenshot of a spreadsheet to notice that the data type is invisible in the spreadsheet itself.  We can find the Python data type of the generic object stored in each cell.
+    ### Fragile Human Workflows
+
+    Of course data frame tools can type cast values subsequent to reading them, but we require domain-specific knowledge of the data set to know what casts are appropriate. Below is a very simple example; in practice you are likely to deal with hundreds of columns with varying properties.
     """)
+
+
+@app.cell
+def _(pd, xlsx_5rows):
+    # Cast based on domain and problem knowledge
+    print(
+        xlsx_5rows.astype(
+            {"id": "uint16", "name": "string", "x": float}
+        )
+        .assign(timestamp=lambda df:
+                pd.to_datetime(df["timestamp"]))
+        .dtypes
+    )
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The Pandas `to_datetime()` function is **idempotent** and would have run if we had not specifically disabled it in by using `dtype=object` in the `pd.read_excel() call`.  However, many spreadsheets are far messier, and the conversion will simply not succeed, producing an `object` column in any case.  Particular cells in a column might contain numbers, formulae, or strings looking nothing like dates (or sometimes strings looking just enough like date string that a human, but not a machine, might guess the intent; say 'Decc 23,, 201.9').
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Other columns pose a similar difficulty.  The values that look identical in the spreadsheet view of the `id` column are actually a mixture of integers, floating-point numbers, and strings.  It is *conceivable* that such was the intention, but in practice it is almost always an accidental result of the ways that spreadsheets hide information from their users.  By the time these data sets arrive on your data science desk, they are merely messy, and the causes are lost in the sands of time. Let us look at the data types in the `id` column.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Of course tools like Pandas can type cast values subsequent to reading them, but we require domain-specific knowledge of the data set to know what cast is appropriate.  Let us cast data using the `.astype()` method:
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Putting together the cleanup we mention, we might carefully type our data in a manner similar to the following.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    What makes spreadsheets harmful is not principally their underlying data formats.  Non-ancient versions of Excel (.xlsx), LibreOffice (OpenDocument, .ods), and Gnumeric (.gnm) have all adopted a similar format at the byte level.  That is, they all store their data in XML formats, then compress those to save space.  As I mentioned, this is slower than other approaches, but that concern is secondary.
+    What makes spreadsheets harmful is not principally their underlying data formats.  Non-ancient versions of Excel (`.xlsx`), LibreOffice (OpenDocument, `.ods`), and Gnumeric (`.gnm`) have all adopted a similar format at the byte level.  That is, they all store their data in XML formats, then compress those to save space.  As I mentioned, this is slower than other approaches, but that concern is secondary.
 
     If one of these spreadsheet formats were used purely as an exchange format among structured tools, they would be perfectly suitable to preserve and represent data.  It is instead the social and user interface (UI) elements of spreadsheets that make them dangerous.  The "tabular" format of Excel combines the worst elements of untyped CSV and strongly typed SQL databases.  Rather than assign a data type by column/feature, it allows type assignments per cell.
 
-    Per-cell typing is almost always the wrong thing to do for any data science purpose.  It neither allows flexible decisions by programming tools (either using inference or type declaration APIs) nor does it enforce consistency of different values that should belong to the same feature at the time data is stored.  Moreover, the relatively free-form style of entry in the user interfaces of spreadsheets does nothing to guide users away from numerous kinds of entry errors (not only data typing, but also various misalignments within the grid, accidental deletions or insertions, and so on).  Metaphorically, the danger posed by spreadsheet UIs resembles the concept in tort law of an "attractive nuisance"—they do not directly create the harm, but they make harm exceedingly likely with minor inattention.
+    Per-cell typing is almost always the wrong thing to do for any data science purpose.  It neither allows flexible decisions by programming tools (either using inference or type declaration APIs) nor does it enforce consistency of different values that should belong to the same feature at the time data is stored.  Moreover, the relatively free-form style of entry in the user interfaces of spreadsheets does nothing to guide users away from numerous kinds of entry errors (not only data typing, but also various misalignments within the grid, accidental deletions or insertions, and so on).
+    """)
 
-    Unfortunately, there do not currently exist any general purpose data entry tools in widespread use.  Database entry forms could serve the purpose of enforcing structure on data entry, but they are limited for non-programmatic data exploration.  Moreover, use of structured forms, whatever the format where the data might be subsequently stored, currently requires at least a modicum of software development effort, and many general users of spreadsheets lack this ability.  Something similar to a spreadsheet, but that allowed locking data type constraints on columns, would be a welcome addition to the world. Perhaps one or several of my readers will create and popularize such tools.
 
-    For now, the reality is that many users will create spreadsheets that you will need to extract data from as a data scientist.  This will inevitably be more work for you than if you were provided a different format.  But think carefully about the block regions and tabs/sheets that are of actual relevance, to the problem-required data types for casts, and about how to clean unprocessable values. With effort the data will enter your data pipelines.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Using AI Assistants
 
-    We can turn now to well structured and carefully date typed formats; those stored in relational databases.
+    Many users will create messy spreadsheets that you will need to extract data from. Happily, this is also a case where AI coding assistants (agents) will often do a remarkably good job at cleanup of the kind this section has discussed.
 
+    For example, I currently run the model qwen4:35b-a3b on a local machine, using Claude Code 2.1.358 as a CLI harness.  By the time you read this, other models and other CLI tools and/or code editors will be current, and these specific versions will feel out-of-date.  I asked my AI assistant a fairly simple question:
+
+    > Let's do an exercise independent of the notebook we've been working on. If we simply received Excel-Pitfalls.xlsx "in the wild", what could you do to clean it up for use in data science workflows?
+
+    I suspect that, notwithstanding my instruction, the model took some advantage of the context of this chapter. Nonetheless, with only that instruction, it was able to produce the script `clean_excel_pitfalls.py` (included in the repository for this book).  The generated code is verbose—as AI code tends to be—but generally clean and easy to follow. This initial script presumably will not generalize fully to other inputs, but it is relatively flexible as a starting point.
+
+    The docstring of the generated script is informative:
+
+    ```
+    Clean a messy "in the wild" spreadsheet for
+    data science use.
+
+    Implements the workflow analyzed for
+    data/Excel-Pitfalls.xlsx:
+
+      1. inspect   — read the raw cell grid (values
+                     *and* stored Python types) with
+                     openpyxl, before any "smart"
+                     reader guesses at structure or
+                     types;
+      2. segment   — find the implicit tables: blocks
+                     of consecutive non-empty rows
+                     whose first all-string row is a
+                     header; whitespace-only rows are
+                     separators, not data (and are
+                     reported as anomalies);
+      3. extract   — build one object-dtype DataFrame
+                     per table, using the original
+                     sheet row numbers as the index so
+                     anomalies can cite exact cell
+                     coordinates;
+      4. repair    — per column: parse timestamps with
+                     pd.to_datetime, convert
+                     numeric-looking strings with
+                     pd.to_numeric, strip stray
+                     whitespace from text; every
+                     conversion or judgment is logged
+                     as an anomaly record;
+      5. reconcile — if the tables share key columns
+                     and have disjoint value columns,
+                     outer-merge them; rows with no
+                     counterpart in another table are
+                     reported;
+      6. persist   — write the cleaned tables, the
+                     merged table, and the anomaly
+                     report as CSV.  The source
+                     workbook is never modified; this
+                     script (under version control)
+                     is the record of every decision.
+    ```
+
+    Running the script against our problem child of this section produces four outputs.
+
+    1. data/Excel-Pitfalls-anomalies.csv
+    2. data/Excel-Pitfalls-clean-table1.csv
+    3. data/Excel-Pitfalls-clean-table2.csv
+    4. data/Excel-Pitfalls-merged.csv
+
+    The most interesting of these are the documentation of anomalies and the merged records.
+    """)
+
+
+@app.cell
+def _(pl):
+    print(
+        pl.read_csv(
+            "data/Excel-Pitfalls-merged.csv"
+        ).with_columns(
+            timestamp=pl.col("timestamp").str.to_datetime()
+        )
+    )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The data types identified are good (but manually declared as a datetime). More interestingly, the AI generated code correctly identified the implicit joinability of the to implicit sub-tables in the spreadsheet. The identification of anomalies is even more interesting.
+    """)
+
+
+@app.cell
+def _(pl):
+    print(
+        pl.read_csv(
+            "data/Excel-Pitfalls-anomalies.csv"
+        ).select(
+            ["coordinate", "action"]
+        )
+    )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Additional anomaly diagnosis is in the columns `table`, `sheet_row`, `issue`, `detail` and `column`. Showing the `action` gives the best sense of the tool's analysis.
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## SQL RDBMS
 
     Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific RDBMS's vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.

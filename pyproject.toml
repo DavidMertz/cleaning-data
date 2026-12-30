@@ -12,12 +12,15 @@ dependencies = [
     "chardet>=7.7.0",
     "dask[dataframe]>=2026.11.0",
     "duckdb>=2.0.1",
+    "fastexcel>=0.22.0",
     "gnosis-date-parser>=1.1.1",
     "imbalanced-learn>=0.14.2",
+    "ipython>=9.19.1",
     "marimo>=0.26.1",
     "matplotlib>=3.11.2",
     "metaphone>=0.6",
     "nbformat>=5.11.1",
+    "openpyxl>=3.1.5",
     "pandas>=3.1.2",
     "pillow>=13.0.0",
     "polars>=2.2.0",
@@ -30,6 +33,7 @@ dependencies = [
     "scipy>=1.18.1",
     "toml>=0.10.2",
     "websockets>=17.4",
+    "xberg>=1.5.5",
 ]
 
 [project.scripts]
