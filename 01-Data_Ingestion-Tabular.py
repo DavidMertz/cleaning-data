@@ -388,7 +388,7 @@ def _(mo):
     """)
 
 
-@app.cell(hide_code=True)
+@app.cell
 def _(mo):
     mo.md(r"""
     ### The Good
@@ -414,7 +414,6 @@ def _(mo):
     <span class="footnote-label">config</span>
     YAML usually contains relatively short configuration information rather than *data* in the prototypic sense.  TOML is a similar format in this regard, as is the older INI format.  All of these are really intended for hand editing, and hence are usually of small size, even though good APIs for reading and writing their data are common.  While you <i>could</i> put a million records into any of these formats, you will rarely or never encounter that in practice.
     </div>
-    """)
 
 
 @app.cell(hide_code=True)
@@ -581,7 +580,6 @@ def _(mo):
 
     In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is "anyone's guess" what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are nearly impossible.  Users who know only, or mostly, spreadsheets will likely object that some tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
     </div>
-    """)
 
 
 @app.cell(hide_code=True)
@@ -594,7 +592,6 @@ def _(mo):
     Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
 
     Let us start with an example.  The screenshot below is of a commonplace and ordinary looking spreadsheet.  Yes, some values are not aligned in their cells exactly consistently, but that is purely an aesthetic issue.  The first problem that jumps out at us is the fact that one sheet is being used to represent two different (in this case related) tables of data.  Already this is going to be difficult to make tidy.
-    """)
 
 
 @app.cell(hide_code=True)
@@ -872,10 +869,6 @@ def _(mo):
     Additional anomaly diagnosis is in the columns `table`, `sheet_row`, `issue`, `detail` and `column`. Showing the `action` gives the best sense of the tool's analysis.
     """)
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     ## SQL RDBMS
 
     Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific databases vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
@@ -928,10 +921,6 @@ def _(mo):
     This connection object will be used in subsequent code in this book.
     """)
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     ### Massaging Data Types
 
     I used the mutlicsv data discussed in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
@@ -1357,7 +1346,7 @@ def _(mo):
     """)
 
 
-@app.cell(hide_code=True)
+@app.cell
 def _(mo):
     mo.md(r"""
     ## Data Frames
