@@ -107,7 +107,7 @@ def _(mo):
 def _(R, students):
     tidy_students = R(
         """
-        library("tidyr")For example, let's read a Polars `LazyFrame`.
+        library("tidyr")
         result <- students %>%
           # Column names are munged slightly by R
           pivot_longer(c('Grade.4', 'Grade.5', 'Grade.6'),
@@ -621,12 +621,7 @@ def _(pd):
 def _(mo):
     mo.md(r"""
     This cannot be an entirely useful read because we have effectively read two unrelated (sub)tables into one data frame.  But we can already notice a surprising value for `id` of 1019.5.  In the spreadsheet itself we only saw integer values because the display in those tools is often configured to hide details about the actual data.  Whether that column is intended as a floating-point or an integer is not obvious from the data alone.
-    """)
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     In the more strict Polars, reading the same problematic spreadsheet treats all the data as string data type since it cannot find a different definitive answer.  This won't be *wrong* as such, but we will need additional steps to apply specific data types per column.
     """)
 
@@ -690,9 +685,9 @@ def _(xlsx_5rows):
     print("timestamp")
     for cell in xlsx_5rows["timestamp"]:
         print(f"{str(cell):>22} {type(cell)}")
-    print("id")    
+    print("\nid")    
     for cell in xlsx_5rows["id"]:
-        print(f"{str(cell):>22} {type(cell)}")
+        print(f"{str(cell):>10} {type(cell)}")
 
 
 @app.cell(hide_code=True)
@@ -856,7 +851,7 @@ def _(pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The data types identified are good (but manually declared as a datetime). More interestingly, the AI generated code correctly identified the implicit joinability of the to implicit sub-tables in the spreadsheet. The identification of anomalies is even more interesting.
+    The data types identified are good (but a manual step to get the datetime). More interestingly, the AI generated code correctly identified the implicit joinability of the to implicit sub-tables in the spreadsheet. The identification of anomalies is even more interesting.
     """)
 
 
@@ -883,32 +878,54 @@ def _(mo):
     mo.md(r"""
     ## SQL RDBMS
 
-    Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific RDBMS's vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
+    Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific databases vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
 
     Working with relational databases requires some knowledge of Structured Query Language (SQL).  For small data, and perhaps for medium-sized data, you can get by with reading entire tables into memory as data frames.  Operations like filtering, sorting, grouping, and even joins can be performed with data frame libraries.  However, it is much more efficient if you are able to do these kinds of operations directly at the database level; it is an absolute necessity when working with *big data*.  A database that has millions or billions of records, distributed across tens or hundreds of related tables, can itself quickly produce the hundreds of thousands of rows (tuples) that you need for the task at hand.  But loading all of these rows into memory is either unnecessary or simply impossible.
 
-    There are many excellent books and tutorials on SQL.  I do not have a specific one to recommend over others, but finding a suitable text to get up to speed—if you are not already—is not difficult.  The general concepts of `GROUP BY`, `JOIN`, and `WHERE` clauses are the main things you should know as a data scientist.  If you have a bit more control over the database you pull data from, knowing something about how to intelligently index tables, and optimize slow queries by reformulation and looking at `EXPLAIN` output, is helpful.  However, it is quite likely that you, as a data scientist, will not have full access to database administration. If you do have such access: be careful!
+    There are many excellent books and tutorials on SQL.  I do not have a specific one to recommend over others, but finding a suitable text to get up to speed—if you are not already—is not difficult.  The general concepts of `GROUP BY`, `JOIN`, and `WHERE` clauses are the main things you should know in working with data.  If you have a bit more control over the database you pull data from, knowing something about how to intelligently index tables, and optimize slow queries by reformulation and looking at `EXPLAIN` output, is helpful.  However, it is quite likely that you will not have full access to database administration. If you do have such access: be careful!
 
-    For this book, I use a local **PostgreSQL** server to illustrate APIs.  I find that PostgreSQL is vastly better at query optimization than is its main open source competitor, **MySQL**.  Both behave equally well with careful index tuning, but generally PostgreSQL is much faster for queries that must be optimized on an ad hoc basis by the query planner.  In general, almost all of the APIs I show will be nearly identical across drivers in Python or in R (and in most other languages) whether you use PostgreSQL, MySQL, Oracle DB, DB2, SQL Server, or any other RDBMS.  The Python DB-API, in particular, is well standardized across drivers.  Even the single-file RDBMS, **SQLite3**, which is included in the Python standard library is almost DB-API compliant (and `.sqlite` is a very good storage format).
+    For this book, I use a local **PostgreSQL** server to illustrate APIs.  I find that PostgreSQL is vastly better at query optimization than is its main open source competitor, **MySQL**.  Both behave equally well with careful index tuning, but generally PostgreSQL is much faster for queries that must be optimized on an ad hoc basis by the query planner.  In general, almost all of the APIs I show will be nearly identical across drivers in Python or in R (and in most other languages) whether you use PostgreSQL, MySQL, Oracle DB, DB2, SQL Server, or any other RDBMS.  The Python DB-API, in particular, is well standardized across drivers.  
+
+    Even the single-file RDBMS, **SQLite3**, which is included in the Python standard library is almost DB-API compliant (and `.sqlite` is a very good storage format).
+
+    The script `src/db_setup.py` in the repository for this book automates setting up the same database configuration on your system we reference in this book. Installation of an RDBMS is not addressed in this book; see the instructions accompanying your database software. If you use a system other than PostgreSQL (or host it somewhere other than on your local machine, such as on a cloud pro) you'll need to make small changes to the setup script.
+
+    A key step in working with a database from Python is creating a *connection* to the DB.
     """)
+
+
+@app.cell
+def _():
+    import psycopg
+
+    user = "cleaning"
+    pwd = "data"
+    host = "localhost"
+    port = "5432"
+    db = "dirty"
+    conn = psycopg.connect(
+        f"""
+        user={user} 
+        password={pwd}
+        host={host}
+        port={port}
+        dbname={db} 
+        """
+    )
+    print(
+        [t[0] for t in conn.execute("""
+        SELECT table_name 
+        FROM information_schema.tables
+        WHERE table_schema = 'public';""")
+        ]
+    )
+    return conn, db, host, port, pwd, user
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Within the `setup.py` module that is loaded by each chapter and is available within the source code repository, some database setup is performed.  If you run some of the functions contained therein, you will be able to create generally the same configuration on your system as I have on the one where I am writing this.  Actual installation of an RDBMS is not addressed in this book; see the instructions accompanying your database software.  But a key, and simple step, is creating a *connection* to the DB.
-
-    ```python
-    # Similar with adapter other than psycopg2
-    con = psycopg2.connect(database=db, host=host,
-    user=user, password=pwd)
-    ```
-
-    This connection object will be used in subsequent code in this book.  We also create an `engine` object that is an **SQLAlchemy** wrapper around a connection that adds some enhancements.  Some libraries like Pandas require using an engine rather than only a connection.  We can create that as follows:
-    ```python
-    engine = create_engine(
-    f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
-    ```
+    This connection object will be used in subsequent code in this book.
     """)
 
 
@@ -917,78 +934,92 @@ def _(mo):
     mo.md(r"""
     ### Massaging Data Types
 
-    I used the Dask data created earlier in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
+    I used the mutlicsv data discussed in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
 
     | Column    | Data Type | Data Width
     |----------:|:----------|------------
     | index     | integer   | 32
-    | timestamp | timestamp without time zone | None
+    | timestamp | timestamp without time zone | 8
     | id        | smallint  | 16
     | name      | character | 10
-    | x         | numeric   | 6
+    | x         | numeric   |  6
     | y         | real      | 24
 
-    This is the same data structure created in the previous Dask discussion, but I have somewhat arbitrarily imposed more specific data types on the fields.  The PostgreSQL "data width" shown is a bit odd; it mixes bit length with byte length depending on the type.  Moreover, for the floating-point `y` it shows the bit length of the mantissa, not of the entire 32-bit memory word.  But in general we can see that different columns have different specific types.
+    This data is the based on the multicsv files we saw earlier, but I have added more specific data types on the fields.  The PostgreSQL "data width" shown is a bit odd; it mixes bit length with byte length depending on the type.  Moreover, for the floating-point `y` it shows the bit length of the mantissa, not of the entire 32-bit memory word.  But in general we can see that different columns have different specific types.
 
-    When designing tables, database engineers generally try to choose data widths that are sufficient for the purpose, but also as small as the requirement allows.  If you need to store billions of person ages, for example, a 256-bit integer could certainly hold those numbers, but an 8-bit integer can also hold all the values that can occur using 1/32nd as much storage space.
+    When designing tables, database engineers generally try to choose data widths that are sufficient for a purpose, but also as small as the requirement allows.  If you need to store billions of person ages, for example, a 128-bit integer could certainly hold those numbers, but an 8-bit integer can also hold all the values that can occur using 1/16th as much storage space.
 
-    Using the Python DB-API loses some data type information.  It does *pretty well*, but Python does not have a full range of native types.  The fractional numbers are accurately stored as either `Decimal` or native floating-point, but the specific bit lengths are lost.  Likewise, the integer is a Python integer of unbounded size.  The `name` strings are always 10 characters long, but for most purposes we probably want to apply `str.rstrip()` (strip whitespace at right end) to take off the surrounding whitespace.
+    Using the Python DB-API loses some data type information.  It does *pretty well*, but Python does not have a full range of native types.  The fractional numbers are accurately stored as either `Decimal` or native floating-point, but the specific bit lengths are lost.  Likewise, the integer is a Python integer of unbounded size.  The `name` strings are always 10 characters long, but for most purposes we probably want to take off the trailing whitespace.
     """)
+
+
+@app.cell
+def _(conn):
+    query = "SELECT * FROM multicsv"
+    with conn.cursor() as _cur:
+        _cur.execute(query)
+        for val in _cur.fetchone():
+            print(f"{str(val):>20} {type(val)}")
+    return (query,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Unfortunately, we lose even more data type information using Pandas (at least as of Pandas 1.0.1 and SQLAlchemy 1.3.13, current as of this writing).  Pandas is able to use the full type system of NumPy, and even adds a few more custom types of its own.  This richness is comparable to—but not necessarily identical with—the type systems provided by RDBMS's (which, in fact, vary from each other as well, especially in extension types).  However, the translation layer only casts to basic string, float, int, and date types.
-
-    Let us read a PostgreSQL table into Pandas, and then examine what native data types were utilized to approximate that SQL data.
+    In the last few years, and with newer data frame library versions, the preservation of type information in data frames has improved greatly.  Polars, for example, keeps all the data type information provided by PostgreSQL (at least in our data).  For example, integer bitwidths are preserved, as is the distinction between float and decimal fractional numbers.
     """)
+
+
+@app.cell
+def _(db, host, pl, port, pwd, query, user):
+    pg_uri = f"postgresql://{user}:{pwd}@{host}:{port}/{db}"
+    multi_sql = pl.read_database_uri(query, pg_uri)
+    for col in multi_sql.columns:
+        print(f"{col:>10} {multi_sql[col].dtype}")
+    return (pg_uri,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The specific dtypes within the DataFrame are:
+    Pandas currently remains more approximate in its preservation of database column data types. There is only one type if integer it preserves and one type of fractional numbr.
     """)
+
+
+@app.cell
+def _(pd, pg_uri, query):
+    # Pandas wishes to rely on sqlalchemy
+    from sqlalchemy import create_engine
+    engine = create_engine(pg_uri)
+    print(pd.read_sql(query, engine).dtypes)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Although it is a bit more laborious, we can combine these techniques and still work with our data within a friendly data frame, but using more closely matched types (albeit not perfectly matched to the DB).  The two drawbacks here are:
-    * We need to make manual decisions about the best type for each column.
-    * Operations in Pandas will be much slower with `object` columns
-    Let us endeavor to choose better data types for our data frame.  We probably need to determine the precise types from the documentation of our RDBMS, since few people have the PostgreSQL type codes memorized.  The DB-API cursor object has a `.description` attribute that contains column type codes.
+    The underlying connection library, `psycopg` does provide full SQL data type information.  This includes the PostgreSQL type codes.  Those are thoroughly obscure but can be looked up; AI assistants will certainly be able to help you figure them out as well. There is a bit of nuance around the sized "numeric" type that database systems provide and that specify configurable "digits after the decimal point." This will never be fully numerically equivalent to IEEE-754 floating point numbers.<sup>decimal</sup>
     """)
+
+
+@app.cell
+def _(conn, query):
+    with conn.cursor() as _cur:
+        _cur.execute(query)
+        for col_info in _cur.description:
+            print(col_info)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We can introspect to see the Python types used in the results.  Of course, these do not carry the bit lengths of the DB with them, so we will need to manually choose these.  Datetime is straightforward enough to put into Pandas's `datetime64[ns]` type.
-    """)
+    <div id="decimal" class="footnote">
+    <span class="footnote-label">decimal</span>
+    Working with Decimal numbers is tricker than other types.  Python's standard library <code>decimal</code> module complies with IBM’s General Decimal Arithmetic Specification (http://speleotrove.com/decimal/); databases, however, do not.<br/>  
 
+    In particular, the IBM 1981 spec (with numerous updates) allows each <i>operation</i> to be performed within some chosen "decimal context" that gives precision, rounding rules, and other things.  This is simply <i>different</i> from having a decimal precision <i>per column</i>, with no specific control of rounding rules.<br/>
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Working with Decimal numbers is tricker than other types.  Python's standard library `decimal` module complies with [IBM’s General Decimal Arithmetic Specification](http://speleotrove.com/decimal/); unfortunately, databases do not.  In particular, the IBM 1981 spec (with numerous updates) allows each *operation* to be performed within some chosen "decimal context" that gives precision, rounding rules, and other things.  This is simply *different* from having a decimal precision *per column*, with no specific control of rounding rules.  We can usually ignore these nuances; but when they bite us, they can bite hard.  The issues arise more in civil engineering and banking/finance than they do with data science as such, but these are concerns to be aware of.
-
-    In the next cell, we cast several columns to specific numeric data types with specific bit widths.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    We can verify those data types are used.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Panda's "object" type hides the differences of the underlying classes of the Python objects stored.  We can look at those more specifically.
+    We can usually ignore these nuances; however, they mean that some operations may produce subtly different results working in Python versus working in SQL.  The issues arise most often in civil engineering and banking/finance rather than in general data analysis.
+    </div>
     """)
 
 
@@ -997,14 +1028,57 @@ def _(mo):
     mo.md(r"""
     ### Repeating in R
 
-    For the most part, the steps for reading in SQL data in R are similar to those in Python.  And so are the pitfalls around getting data types just right.  We can see that the data types are the same rough approximations of the actual database types as Pandas produced.  Obviously, in real code you should not specify passwords as literal values in the source code, but use some tool for secrets management.
+    For the most part, the steps for reading in SQL data in R are similar to those in Python.  And so are the pitfalls around getting data types just right.  We can see that the data types are the roughly the same approximations of the database types as Pandas provides.
     """)
+
+
+@app.cell
+def _(db, host, port, pwd, user):
+    # Some re-used R prelude code for SQL
+    r_setup = f"""
+      library(tibble)
+      library(RPostgres)
+      con <- dbConnect(
+        dbDriver("Postgres"),
+        dbname = "{db}",
+        host = "{host}",
+        port = {port},
+        user = "{user}",
+        password = "{pwd}"
+      )
+    """
+    return (r_setup,)
+
+
+@app.cell
+def _(R, query, r_setup):
+    R(f"""
+      {r_setup}
+      tibble(dbGetQuery(con, "{query}"))
+    """)
+
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    What is interesting to look at is that we might produce data frames that are not directly database tables (nor simply the first few rows, as in examples here), but rather some more complex manipulation or combination of that data.  Joins are probably the most interesting case here since they take data from multiple tables.  But grouping and aggregation is also frequently useful, and might reduce a million rows to a thousand summary descriptions, for example, which might be our goal.
+    Working with SQL databases, we often produce data frames that are not directly database tables (nor simply the first few rows, as in examples here), but rather some more complex manipulation or combination of that data.  Joins are probably the most interesting case here since they take data from multiple tables.  But grouping and aggregation is also frequently useful, and might reduce a million rows to a thousand summary descriptions, for example, which might be our goal.
+    """)
+
+
+@app.cell
+def _(R, r_setup):
+    R(f"""
+      {r_setup}
+      sql <- "SELECT max(x) AS max_x, max(y) AS max_y,
+          name, count(name)
+          FROM multicsv
+          WHERE id > 1050
+          GROUP BY name
+          ORDER BY count(name) DESC;"
+  
+      tibble(dbGetQuery(con, sql))
     """)
 
 

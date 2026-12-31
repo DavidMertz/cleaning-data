@@ -44,7 +44,7 @@ def _(mo):
 
     I think that in this world of AI tools we now live in, it is important to describe and disclose the use of AI in the creation of works, this book included. All the prose in this book was written by its human author alone (but with contributed suggestions from human technical reviewers, technical editors, and copy editors).  
 
-    AI tools were used in some of the mechanical refactoring and creation of this book, and to a limited degree in code generation.  For example, I asked an AI to help with the conversion of the Jupyter notebooks used for the previous book into the Marimo notebooks used in this current book (albeit, most of that was done by the tooling in Marimo itself).  I also asked AI to suggest Polars equivalents to a number of code cells that originally used Pandas; but in all cases, I have reviewed and tweaked that Polars code before it reaches readers. For other tasks that I have considered to be *mechanical* automations, I have likewised utilized such tooling.
+    AI tools were used in some of the mechanical refactoring involved in creation of this book, and to a limited degree in code generation.  For example, I asked an AI to help with the conversion of the Jupyter notebooks used for the previous book into the Marimo notebooks used in this current book (albeit, most of that was done by the tooling in Marimo itself).  I also asked AI to suggest Polars equivalents to a number of code cells that originally used Pandas; but in all cases, I have reviewed and tweaked that Polars code before it reaches readers. For other tasks that I have considered to be *mechanical* automations, I have likewised utilized such tooling.
     """)
 
 
@@ -59,14 +59,12 @@ def _(mo):
 @app.cell
 def _():
     import sys
-
     sys.version
 
 
 @app.cell
 def _():
     import polars as pl
-
     pl.__version__
 
 
@@ -78,7 +76,6 @@ def _(R):
 @app.cell
 def _():
     import duckdb
-
     duckdb.__version__
 
 
@@ -237,7 +234,6 @@ def _(mo):
 @app.cell
 def _():
     from src.intro_students import raw, df
-
     print(raw)
     return (df,)
 
