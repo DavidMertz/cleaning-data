@@ -15,7 +15,6 @@ def _(mo):
 
     This chapter discusses tabular formats including CSV, spreadsheets, SQL databases, and scientific array storage formats.  The last sections look at some general concepts around data frames, which will typically be how data scientists manipulate tabular data. Much of this chapter is concerned with the actual mechanics of ingesting and working with a variety of data formats, using several different tools and programming languages. The Preface discusses why I wish to remain language agnostic—or multilingual—in my choices.  Where each format is prone to particular kinds of data integrity problems, special attention is drawn to that.  Actually *remediating* those characteristic problems is largely left until later chapters; detecting them is the focus of our attention here.
 
-    ---
     We run the setup code that will be standard throughout this book.  As the Preface mentions, each chapter can be run in full, assuming available configuration files have been utilized.
     """)
 
@@ -323,8 +322,6 @@ def _(R):
       read_table("data/parts.tsv")
     """)
 
-    return
-
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -358,7 +355,7 @@ def _(mo):
     pip install gnosis-date-parser[polars]
     ```
 
-    Let's work with the same "parts" date we saw above.
+    Let's work with the same "parts" data we saw above.
     """)
 
 
@@ -372,7 +369,7 @@ def _(pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The data frame looks good, but we'd like those datetime values to have a relevant data type and values. The speed of `gnosis-date-parser` is irrelevant for these four rows, but it becomes crucial when you are working with hundreds of thousands, or millions, of rows.
+    The data frame looks good, but we'd like those datetime values to have a relevant data type and values. The speed of `gnosis-date-parser` is irrelevant for these four rows, but it becomes important when you are working with hundreds of thousands, or millions, of rows.
     """)
 
 
@@ -398,42 +395,160 @@ def _(mo):
 
     The biggest strength of CSV files, and their delimited or fixed-width cousins, is the ubiquity of tools to read and write them.  Every library dealing with data frames or arrays, across every programming language, knows how to handle them.  Most of the time the libraries parse the quirky cases pretty well.  Every spreadsheet program imports and exports as CSV.  Every RDBMS—and most non-relational databases as well—imports and exports as CSV.  Most programmers' text editors even have facilities to make editing CSV easier.  Python has a standard library module `csv` that processes many dialects of CSV (or other delimited formats) as a line-by-line record reader.
 
-    The fact that so very many structurally flawed CSV files live in the wild shows that not *every* tool handles them entirely correctly.  In part, that is probably because the format is simple enough to *almost* work without custom tools at all. I have myself, in a "throw-away script," written `print(",".join([1,2,3,4]), file=csv)` countless times; that works well, until it doesn't.  Of course, throw-away scripts become fixed standard procedures for data flow far too often.
+    The fact that so very many structurally flawed CSV files live in the wild shows that not *every* tool handles them entirely correctly.  In part, that is probably because the format is simple enough to *almost* work without custom tools at all. I have myself, in a "throw-away script," written `print(",".join([a,b,c,d]), file=csv)` countless times; that works well, until it doesn't.  Of course, throw-away scripts become fixed standard procedures for data flow far too often.
+    """)
 
-    ---
-    The lack of type specification is often a strength rather than a weakness.  For example, the part numbers mentioned a few pages ago may have started out always being integers as an actual business intention, but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and copy to move old data into a new format that follows the loosened or revised constraints.
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Flexible Typing**
+
+    The lack of type specification can be a strength rather than a weakness.  For example, the part numbers discussed above may have started out always being integers as an actual business rule but later on a need arose to use non-integer "numbers."  With formats that have a formal type specifier, we generally have to perform a migration and data copy to move old data into a new format, with its loosened or revised constraints.
 
     One particular case where a data type change happens especially often, in my experience, is with finite-width character fields.  Initially some field is specified as needing 5, or 15, or 100 characters for its maximum length, but then a need for a longer string is encountered later, and a fixed table structure or SQL database needs to be modified to accommodate the longer length.  Even more often—especially with databases—the requirement is underdocumented, and we wind up with a data set filled with truncated strings that are of little utility (and perhaps permanently lost data).
 
-    Text formats in general are usually flexible in this regard. Delimited files—but not fixed-width files—will happily contain fields of arbitrary length.  This is similarly true of JSON data, YAML data<sup><i>config</i></sup>, XML data, log files, and some other formats that simply utilize text, often with line-oriented records.  In all of this, data typing is very loose and only genuinely exists in the data processing steps.  That is often a great virtue.
+    Text formats in general are usually flexible in this regard. Delimited files—but not fixed-width files—will happily contain fields of arbitrary length.  This is similarly true of data files formatted as JSON, YAML, TOML, XML, as log files, or using other textual formats (often with line-oriented records).<sup><i>config</i></sup>  In most of these, data typing is loose and only genuinely exists in the data processing steps.  Such is often a great virtue.
 
-    <div id="config"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>config</i><br/>
+    <div id="config" class="footnote">
+    <span class="footnote-label">config</span>
     YAML usually contains relatively short configuration information rather than *data* in the prototypic sense.  TOML is a similar format in this regard, as is the older INI format.  All of these are really intended for hand editing, and hence are usually of small size, even though good APIs for reading and writing their data are common.  While you <i>could</i> put a million records into any of these formats, you will rarely or never encounter that in practice.
     </div>
 
-    ---
-    A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that follow the same informal schema.  Writing a different CSV file for each day, or each hour, or each month, of some ongoing data collection is very commonplace.  Many tools, such as Dask and **Spark** will seamlessly treat collections of CSV files (matching a *glob* pattern on the file system) as a single data set.  Of course, in tools that do not directly support this, manual concatenation is still not difficult.  But under the model of having a directory that contains an indefinite number of related CSV snapshots, presenting it as a single common object is helpful.
 
-    The libraries that handle families of CSV files seamlessly are generally lazy and distributed.  That is, with these tools, you do not typically read in all the CSV files at once, or at least not into the main memory of a single machine.  Rather, various cores or various nodes in a cluster will each obtain file handles to individual files, and the schema information will be inferred from only one or a few of the files, with actual processing deferred until a specific (parallel) computation is launched.  Splitting processing of an individual CSV file across cores is not easily tractable since a reader can only determine where a new record begins by scanning until it finds a newline.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Aggregation**
 
-    While details of the specific APIs of libraries for distributed data frames is outside the scope of this book, the fact that parallelism is easily possible given an initial division of data into many files is a significant strength for CSV as a format.  Dask in particular works by creating many Pandas DataFrames and coordinating computation upon all of them (or those needed for a given result) with an API that exactly copies the same methods of individual Pandas objects.
+    A related "looseness" of CSV and similar formats is that we often indefinitely aggregate multiple CSV files that follow the same informal schema.  Writing a different CSV file for each day, or each hour, or each month, of some ongoing data collection is very commonplace.  Many tools will seamlessly treat collections of CSV files (matching a *glob* pattern on the file system) as a single data set.  Even for tools that do not directly support this, manual concatenation is not difficult.  But under the model of having a directory that contains an indefinite number of related CSV snapshots, presenting it as a single common object is helpful.
+
+    The libraries that handle families of CSV files seamlessly are generally lazy, and sometimes distributed.  That is, with these tools, you do not typically read in all the CSV files at once, or at least not into the main memory of a single machine.  Rather, various cores or various nodes in a cluster will each obtain file handles to individual files, and the schema information will be inferred from only one or a few of the files, with actual processing deferred until a specific (parallel) computation is launched.  Splitting processing of an individual CSV file across cores is not easily tractable since a reader can only determine where a new record begins by scanning until it finds a newline.
+
+    As an example, we have a number of files nested under our `data/multicsv/` directory, each named after a day, such as `2000-01-01.csv` and `2000-01-19.csv`. Importantly, the content of each has the same format, e.g.
+    """)
+
+
+@app.cell
+def _(bash):
+    bash(""" 
+      head -4 data/multicsv/2000-01-27.csv
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We read this family of CSV files into one virtualized DataFrame that acts like a Pandas DataFrame, even if loading it with Pandas would require more memory than our local system allows.  In this specific example, the collection of CSV files is not genuinely too large for a modern workstation to read into memory; but when it becomes so, using some distributed or out-of-core system like Dask is necessary to proceed at all.
+    We can imagine this is some sort of recurring log format.  In particular, each of the files has a timestamp for each second, making for 86,400 records per file.  Even in full, this collection isn't _big data_ by any contemporary standards, but it lets us show a pattern.
+
+    <u>Polars</u>
+
+    Using a library such as Polars, we can lazily read the entire collection, and then efficiently perform operations on the data as one virtual object.
     """)
+
+
+@app.cell
+def _(pl):
+    # Only create a LazyFrame
+    multi_df = pl.scan_csv("data/multicsv/*.csv")
+    print(multi_df)
+    return (multi_df,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    When we require some summary to be computed, Dask will coordinate workers to aggregate on each individual DataFrame, then aggregate those aggregations.  There are more nuanced issues of what operations can be reframed in this "map-reduce" style and which cannot, but that is the general idea (and the Dask or Spark developers have thought about this for you so you do not have to).
+    Operations on this aggregated object need not touch all of the underlying files. In this case we work with five of the 30 total files. The estimated rows Polars arrived at is considerably less than the 2,592,000 rows in the actual collection; but a `LazyFrame` is a recipe not a concrete collection.
     """)
+
+
+@app.cell
+def _(multi_df, pl):
+    from datetime import datetime
+
+    summary_pl = (
+        multi_df.select(
+            date=pl.col("timestamp").str.to_datetime(
+                "%Y-%m-%d %H:%M:%S").dt.date(),
+            x=pl.col("x").cast(pl.Float32),
+            y=pl.col("y").cast(pl.Float32),
+        )
+        .filter(pl.col("date") < datetime(2000, 1, 7))
+        .group_by("date")
+        .agg(
+            x_day_avg=pl.col("x").mean(),
+            y_day_avg=pl.col("y").mean(),
+        )
+        .sort("date")
+        .collect()
+    )
+    print(summary_pl)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <u>DuckDB</u>
+
+    Let's look at the equivalent code in a different library. We can use the Python binding to DuckDB as an example. Very similar code would occur in another wrapping language to DuckDB, or in its command-line interface.
+    """)
+
+
+@app.cell
+def _(duckdb):
+    summary_ddb = duckdb.sql("""
+        SELECT
+            timestamp::DATE AS date,
+            round(mean(x), 6) AS x_day_avg,
+            round(mean(y),6) AS y_day_avg
+        FROM read_csv("data/multicsv/*.csv")
+        WHERE timestamp::TIMESTAMP < '2000-01-07'
+        GROUP BY date
+        ORDER BY date
+        """)
+    print(summary_ddb)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    SQL can certainly be a compact way to express operations like this. A bit more is needed for the Polars version, but the structure of operations is similar.
+
+    Under a deferred computation approach, the operation can skip most of the work if we had thousands of CSV files rather than just 30 (assuming we filtered just as narrowly). In particular, we would not perform billions of date and float conversions, but only the few thousand required for the operations.<sup>efficiency</sup>
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r'''
+    <div id="computation" class="footnote">
+    <span class="footnote-label">efficiency</span>
+    While libraries like DuckDB and Polars can avoid a lot of unecessary computation <i>automatically</i>, we can also do better still with planning.  For example, even though our examples avoided parsing many numeric values, they still had to determine, for every timestamp, whether it did or did not meet our predicate.
+
+    Within a family of CSV files, we can use "hive partitioning" to divide the data according to an index-like distinction. For example, if we were to name the files in this collection like:
+
+    ```
+    data/multicsv/date=2000-01-01/records.csv
+    data/multicsv/date=2000-01-02/records.csv
+    ...
+    ```
+
+    Then DuckDB by default, and Polars with the `hive_partitioning=True` parameter, will work out that different files contain only particular dates.
+
+    In Parquet format, most of that work is done for us by the format itself.  While a Parquet file is not a database with a full index, it <i>does</i> contain the upper and lower bounds of each column, which suffices in skipping files for the analysis shown.  If we had a family of Parquet files instead, we'd simply write:
+
+    ```python
+    # In Polars
+    pqp = pl.scan_parquet("path/to/*.parq")
+    # In DuckDB
+    pqd = duckdb.sql("""
+        SELECT ...
+        FROM read_parquet("path/to/*.parq")
+        ...
+    """)
+    ```
+    </div>
+    ''')
 
 
 @app.cell(hide_code=True)
@@ -443,218 +558,457 @@ def _(mo):
 
     ## Spreadsheets Considered Harmful
 
+    Spreadsheets in general, and Excel in particular, are anathema to effective data science.  While perhaps not as much as in CSV files, a great share of the world's data lives in Excel spreadsheets.  There are numerous kinds of data corruption that are the special realm of spreadsheets.  As well, data science tools read spreadsheets much more slowly than they do every other format, while spreadsheets also have hard limits on the amount of data they can contain that other formats do not impose.
 
-    Edward Tufte, that brilliant doyen of information visualization, wrote an essay called *[The Cognitive Style of Powerpoint: Pitching Out Corrupts Within](https://www.edwardtufte.com/tufte/powerpoint)*.  Amongst his observations is that the manner in which slide presentations, and Powerpoint specifically, hides important information more than it reveals it, was a major or even main cause of the 2003 Columbia space shuttle disaster.  Powerpoint is anathema to clear presentation of information.
+    Most of what spreadsheets do to make themselves convenient for their users makes them bad for scientfic reproducibility, data science, statistics, data analysis, and related areas.<sup><i>computation</i></sup> Spreadsheets have apparent rows and columns in them, but nothing enforces consistent use of those, even within a single sheet.  
 
-    To no less of a degree, spreadsheets in general, and Excel in particular, are anathema to effective data science.  While perhaps not as much as in CSV files, a great share of the world's data lives in Excel spreadsheets.  There are numerous kinds of data corruption that are the special realm of spreadsheets.  As a bonus, data science tools read spreadsheets much more slowly than they do every other format, while spreadsheets also have hard limits on the amount of data they can contain that other formats do not impose.
+    Some particular feature often lives in column F for some rows, but the equivalent thing is in column H for other rows, for example.  Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is not necessarily *good* data, it generally must pertain to the same feature.
+    """)
 
-    Most of what spreadsheets do to make themselves convenient for their users makes them bad for scientfic reproducibility, data science, statistics, data analysis, and related areas.<sup><i>computation</i></sup> Spreadsheets have apparent rows and columns in them, but nothing enforces consistent use of those, even within a single sheet.  Some particular feature often lives in column F for some rows, but the equivalent thing is in column H for other rows, for example.  Contrast this with a CSV file or an SQL table; for these latter formats, while all the data in a column is not necessarily *good* data, it generally must pertain to the same feature.
 
-    <div id="computation"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>computation</i><br/>
-    Another danger of spreadsheets is not around data ingestion, per se, at all. Computation within spreadsheets is spread among many cells in no obvious or easily inspectable order, leading to numerous large-scale disasterous consequences (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial transaction</a>; a <a href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact tracing</a> in the UK).  The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an entire organization devoted to chronicling such errors.  They present a number of lovely quotes, including this one:
-    There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing, developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
-    In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is anyone's guess what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are *nearly* impossible.  Users who know only, or mostly, spreadsheets will likely object that *some* tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div id="computation" class="footnote">
+    <span class="footnote-label">computation</span>
+    One danger of spreadsheets is does not concern data ingestion, per se. Computation within spreadsheets is spread among many cells in no easily inspectable order. This has led to numerous large-scale disasterous consequences (loss of <a href="https://www.businessinsider.com/excel-partly-to-blame-for-trading-loss-2013-2">billions in financial transaction</a>; a <a href="https://theconversation.com/the-reinhart-rogoff-error-or-how-not-to-excel-at-economics-13646">worldwide economic planning debacle</a>; a <a href="https://www.bbc.com/news/technology-54423988">massive failure of Covid-19 contact tracing</a> in the UK).  
+
+    The <a href="http://www.eusprig.org/">European Spreadsheet Risks Interest Group</a> is an entire organization devoted to chronicling such errors.  They present a number of lovely quotes, including this one:
+
+    <blockquote>There is a literature on denial, which focuses on illness and the fact that many people with terminal illnesses deny the seriousness of their condition or the need to take action. Apparently, what is very difficult and unpleasant to do is difficult to contemplate. Although denial has only been studied extensively in the medical literature, it is likely to appear whenever required actions are difficult or onerous. Given the effortful nature of spreadsheet testing, developers may be victims of denial, which may manifest itself in the form of overconfidence in accuracy so that extensive testing will not be needed. –<a href="http://arxiv.org/abs/0804.0941">Ray Panko, 2003</a>
+    </blockquote>
+
+    In procedural programming (including object-oriented programming), actions flow sequentially through code, with clear locations for branches or function calls; even in functional paradigms, compositions are explicitly stated.  In spreadsheets it is "anyone's guess" what computation depends on what else, and what data ranges are actually included.  Errors can occasionally be found accidentally, but program analysis and debugging are nearly impossible.  Users who know only, or mostly, spreadsheets will likely object that some tools exist to identify dependencies within a spreadsheet; this is technically true in the same sense as that many goods transported by freight train could also be carried on a wheelbarrow.
     </div>
 
-    Moreover, every cell in a spreadsheet can have a different data type.  Usually the type is assigned by heuristic guesses within the spreadsheet interface.  These are highly sensitive to the exact keystrokes used, the order cells are entered, whether data is copy/pasted between blocks, and numerous other things that are both hard to predict and that change between every version of every spreadsheet software program. Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Hidden and Heuristic Data Types
+
+    Every cell in a spreadsheet can have a different data type.  Usually the type is assigned by heuristic guesses within the spreadsheet interface.  These are highly sensitive to the exact keystrokes used, the order cells are entered, whether data is copy/pasted between blocks, and numerous other things that are both hard to predict and that change between every version of every spreadsheet software program.
+
+    Infamously, for example, Excel interprets the gene name 'SEPT2' (Septin 2) as a date (at least in a wide range of versions).  Compounding the problem, the interfaces of spreadsheets make determining the data type for a given cell uncomfortably difficult.
 
     Let us start with an example.  The screenshot below is of a commonplace and ordinary looking spreadsheet.  Yes, some values are not aligned in their cells exactly consistently, but that is purely an aesthetic issue.  The first problem that jumps out at us is the fact that one sheet is being used to represent two different (in this case related) tables of data.  Already this is going to be difficult to make tidy.
 
-    <img src="img/Excel-Pitfalls.png" alt="Excel Pitfalls" width="50%"/>
-    __Image: Excel Pitfalls__
 
-    If we simply tell Pandas (or specifically the supporting **openpyxl** library) to try to make sense of this file, it makes a sincere effort and applies fairly intelligent heuristics.  It does not crash, to its credit.  Other DataFrame libraries will be similar, with different quirks you will need to learn. But what went wrong that we can see initially?
+@app.cell(hide_code=True)
+def _(mo):
+    mo.image("img/Excel-Pitfalls.png", alt="Excel Pitfalls", width="80%", caption="Excel Pitfalls")
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    If we simply tell our favorite data frame library to try to make sense of this file, it will make a sincere effort to apply fairly intelligent heuristics.  Pandas tries much harder than does Polars to guess what data intends; this can obviously be either good or bad. Let us look at some examples.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_pd = pd.read_excel("data/Excel-Pitfalls.xlsx")
+    print(xlsx_pd)
+    print("-"*50)
+    print(xlsx_pd.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    This cannot be an entirely useful read because we have effectively read two unrelated (sub)tables into one data frame.  But we can already notice a surprising value for `id` of 1019.5.  In the spreadsheet itself we only saw integer values because the display in those tools is often configured to hide details about the actual data.  Whether that column is intended as a floating-point or an integer is not obvious from the data alone.
+
+    In the more strict Polars, reading the same problematic spreadsheet treats all the data as string data type since it cannot find a different definitive answer.  This won't be *wrong* as such, but we will need additional steps to apply specific data types per column.
+    """)
+
+
+@app.cell
+def _(pl):
+    xlsx_pl = pl.read_excel("data/Excel-Pitfalls.xlsx")
+    print(xlsx_pl)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Regions with Varying Meanings
+
+    Let's try some manual intervention to pull out the two separate tables we actually care about. By eyeballing the data, we can determin that the first 5 rows contain the first table of interest (including the header on the first row). Here we keep the exact underlying data types contained in the Excel sheet itself.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_5rows = pd.read_excel(
+        "data/Excel-Pitfalls.xlsx",
+        nrows=4,
+        dtype=object,
+    )
+    print(xlsx_5rows)
+    print("-" * 50)
+    print(xlsx_5rows.dtypes)
+    return (xlsx_5rows,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    We can read in the bottom table in a similar manner, although we allow Pandas do perform type inference in this case.
+    """)
+
+
+@app.cell
+def _(pd):
+    xlsx_7plus = pd.read_excel(
+        "data/Excel-Pitfalls.xlsx",
+        skiprows=7,
+        engine="openpyxl",
+    )
+    print(xlsx_7plus)
+    print("-" * 50)
+    print(xlsx_7plus.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    In its looseness, Pandas often casts many values to the *object* data type that can hold many different kinds of underlying Python objects. The `id` and `timestamp` columns are examples of this when we look at what was intrinsic to the spreadsheet.
+    """)
+
+
+@app.cell
+def _(xlsx_5rows):
+    print("timestamp")
+    for cell in xlsx_5rows["timestamp"]:
+        print(f"{str(cell):>22} {type(cell)}")
+    print("\nid")    
+    for cell in xlsx_5rows["id"]:
+        print(f"{str(cell):>10} {type(cell)}")
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    One "timestamp" is not an actual timestamp, but simply a string that looks like one. Likewise, the "id"s that looked like integers are a mixture of ints, floats, and strings.  
+
+    In this particular small example we can parse that string with Pandas.  Real-life spreadsheets often provide values that are much more ambiguous and often impossible to parse as dates.  Look above at the screenshot of a spreadsheet to notice that the data type is invisible in the spreadsheet itself.
+
+    The Pandas `to_datetime()` function is idempotent<sup>idempotent</sup> and we can use it to clean up.  However, many spreadsheets are far messier, and the conversion will simply not succeed, producing an `object` column in any case.  Particular cells in a column might contain numbers, formulae, or strings looking nothing like dates (or sometimes strings looking just enough like date string that a human, but not a machine, might guess the intent; say 'Decc 23,, 201.9').
+    """)
+
+
+@app.cell
+def _(pd, xlsx_5rows):
+    fixed = xlsx_5rows.assign(
+        timestamp=lambda df:  pd.to_datetime(df["timestamp"]))
+    print(fixed)
+    print("-" * 50)
+    print(fixed.dtypes)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div id="idempotent" class="footnote">
+    <span class="footnote-label">idempotent</span>
+    The word and concept idempotent is a useful one in mathematics, computer science, and programming in general. It means that calling the same function again on its own output will continue to produce the same answer.
+
+    In ordinary programming terms, this means that you do not have to worry as much about potentially modifying a value repeatedly in an idempotent way. Whatever the initial x is, you know that:
+
+    ```
+    pd.to_datetime(x) == pd.to_datetime(pd.to_datetime(x))
+    ```
+    </div>
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Right away we can notice that the `id` column contains a value 1019.5 that was invisible in the spreadsheet display.  Whether that column is intended as a floating-point or an integer is not obvious at this point.  Moreover, notice that visually the date on that same row looks slightly wrong.  We will come back to this.
+    Other columns pose a similar difficulty.  The values that look identical in the spreadsheet view of the `id` column are actually a mixture of integers, floating-point numbers, and strings.  It is *conceivable* that such was the intention, but in practice it is almost always an accidental result of the ways that spreadsheets hide information from their users.  
 
-    As a first step, we can, with laborious manual intervention, pull out the two separate tables we actually care about.  Pandas is actually a little bit *too smart* here—it will, by default, ignore the data typing actually in the spreadsheet and do inference similar to what it does with a CSV file.  For this purpose, we tell it to use the data type actually stored by Excel.  Pandas' inference is not a panacea, but it *is* a useful option at times (it can fix *some*, but not *all*, of the issues we note below; however, other things are made worse).  For the next few paragraphs, we wish to see the raw data types stored in the spreadsheet itself.
+    By the time these data sets arrive on your data science desk, they are merely messy, and the causes are lost in the sands of time.
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We can read the second implicit table as well by using the `pd.read_excel()` parameter `skiprows`.
+    ### Fragile Human Workflows
+
+    Of course data frame tools can type cast values subsequent to reading them, but we require domain-specific knowledge of the data set to know what casts are appropriate. Below is a very simple example; in practice you are likely to deal with hundreds of columns with varying properties.
     """)
+
+
+@app.cell
+def _(pd, xlsx_5rows):
+    # Cast based on domain and problem knowledge
+    print(
+        xlsx_5rows.astype(
+            {"id": "uint16", "name": "string", "x": float}
+        )
+        .assign(timestamp=lambda df:
+                pd.to_datetime(df["timestamp"]))
+        .dtypes
+    )
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    If we look at the data types read in, we will see they are all Python objects to preserve the various cell types.  But let us look more closely at what we actually have.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    The timestamps in this particular small example are all reasonable to parse with Pandas.  But real-life spreadsheets often provide something much more ambiguous, often impossible to parse as dates.  Look above at the screenshot of a spreadsheet to notice that the data type is invisible in the spreadsheet itself.  We can find the Python data type of the generic object stored in each cell.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    The Pandas `to_datetime()` function is **idempotent** and would have run if we had not specifically disabled it in by using `dtype=object` in the `pd.read_excel() call`.  However, many spreadsheets are far messier, and the conversion will simply not succeed, producing an `object` column in any case.  Particular cells in a column might contain numbers, formulae, or strings looking nothing like dates (or sometimes strings looking just enough like date string that a human, but not a machine, might guess the intent; say 'Decc 23,, 201.9').
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Other columns pose a similar difficulty.  The values that look identical in the spreadsheet view of the `id` column are actually a mixture of integers, floating-point numbers, and strings.  It is *conceivable* that such was the intention, but in practice it is almost always an accidental result of the ways that spreadsheets hide information from their users.  By the time these data sets arrive on your data science desk, they are merely messy, and the causes are lost in the sands of time. Let us look at the data types in the `id` column.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Of course tools like Pandas can type cast values subsequent to reading them, but we require domain-specific knowledge of the data set to know what cast is appropriate.  Let us cast data using the `.astype()` method:
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Putting together the cleanup we mention, we might carefully type our data in a manner similar to the following.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    What makes spreadsheets harmful is not principally their underlying data formats.  Non-ancient versions of Excel (.xlsx), LibreOffice (OpenDocument, .ods), and Gnumeric (.gnm) have all adopted a similar format at the byte level.  That is, they all store their data in XML formats, then compress those to save space.  As I mentioned, this is slower than other approaches, but that concern is secondary.
+    What makes spreadsheets harmful is not principally their underlying data formats.  Non-ancient versions of Excel (`.xlsx`), LibreOffice (OpenDocument, `.ods`), and Gnumeric (`.gnm`) have all adopted a similar format at the byte level.  That is, they all store their data in XML formats, then compress those to save space.  As I mentioned, this is slower than other approaches, but that concern is secondary.
 
     If one of these spreadsheet formats were used purely as an exchange format among structured tools, they would be perfectly suitable to preserve and represent data.  It is instead the social and user interface (UI) elements of spreadsheets that make them dangerous.  The "tabular" format of Excel combines the worst elements of untyped CSV and strongly typed SQL databases.  Rather than assign a data type by column/feature, it allows type assignments per cell.
 
-    Per-cell typing is almost always the wrong thing to do for any data science purpose.  It neither allows flexible decisions by programming tools (either using inference or type declaration APIs) nor does it enforce consistency of different values that should belong to the same feature at the time data is stored.  Moreover, the relatively free-form style of entry in the user interfaces of spreadsheets does nothing to guide users away from numerous kinds of entry errors (not only data typing, but also various misalignments within the grid, accidental deletions or insertions, and so on).  Metaphorically, the danger posed by spreadsheet UIs resembles the concept in tort law of an "attractive nuisance"—they do not directly create the harm, but they make harm exceedingly likely with minor inattention.
-
-    Unfortunately, there do not currently exist any general purpose data entry tools in widespread use.  Database entry forms could serve the purpose of enforcing structure on data entry, but they are limited for non-programmatic data exploration.  Moreover, use of structured forms, whatever the format where the data might be subsequently stored, currently requires at least a modicum of software development effort, and many general users of spreadsheets lack this ability.  Something similar to a spreadsheet, but that allowed locking data type constraints on columns, would be a welcome addition to the world. Perhaps one or several of my readers will create and popularize such tools.
-
-    For now, the reality is that many users will create spreadsheets that you will need to extract data from as a data scientist.  This will inevitably be more work for you than if you were provided a different format.  But think carefully about the block regions and tabs/sheets that are of actual relevance, to the problem-required data types for casts, and about how to clean unprocessable values. With effort the data will enter your data pipelines.
-
-    We can turn now to well structured and carefully date typed formats; those stored in relational databases.
-
-    ## SQL RDBMS
-
-    At the time, Nixon was normalizing relations with China.
-    I figured that if he could normalize relations,
-    then so could I. <br/>–E. F. Codd (inventor of relational database theory)
-
-    **Concepts**:
-    * Python DB-API and SQL drivers
-    * Data type impedence mismatches
-    * Manually casting to exact data types
-    * Truncation and overflow
-    * Wrapping versus clipping
-
-    Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific RDBMS's vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
-
-    Working with relational databases requires some knowledge of Structured Query Language (SQL).  For small data, and perhaps for medium-sized data, you can get by with reading entire tables into memory as data frames.  Operations like filtering, sorting, grouping, and even joins can be performed with data frame libraries.  However, it is much more efficient if you are able to do these kinds of operations directly at the database level; it is an absolute necessity when working with *big data*.  A database that has millions or billions of records, distributed across tens or hundreds of related tables, can itself quickly produce the hundreds of thousands of rows (tuples) that you need for the task at hand.  But loading all of these rows into memory is either unnecessary or simply impossible.
-
-    There are many excellent books and tutorials on SQL.  I do not have a specific one to recommend over others, but finding a suitable text to get up to speed—if you are not already—is not difficult.  The general concepts of `GROUP BY`, `JOIN`, and `WHERE` clauses are the main things you should know as a data scientist.  If you have a bit more control over the database you pull data from, knowing something about how to intelligently index tables, and optimize slow queries by reformulation and looking at `EXPLAIN` output, is helpful.  However, it is quite likely that you, as a data scientist, will not have full access to database administration. If you do have such access: be careful!
-
-    For this book, I use a local **PostgreSQL** server to illustrate APIs.  I find that PostgreSQL is vastly better at query optimization than is its main open source competitor, **MySQL**.  Both behave equally well with careful index tuning, but generally PostgreSQL is much faster for queries that must be optimized on an ad hoc basis by the query planner.  In general, almost all of the APIs I show will be nearly identical across drivers in Python or in R (and in most other languages) whether you use PostgreSQL, MySQL, Oracle DB, DB2, SQL Server, or any other RDBMS.  The Python DB-API, in particular, is well standardized across drivers.  Even the single-file RDBMS, **SQLite3**, which is included in the Python standard library is almost DB-API compliant (and `.sqlite` is a very good storage format).
+    Per-cell typing is almost always the wrong thing to do for any data science purpose.  It neither allows flexible decisions by programming tools (either using inference or type declaration APIs) nor does it enforce consistency of different values that should belong to the same feature at the time data is stored.  Moreover, the relatively free-form style of entry in the user interfaces of spreadsheets does nothing to guide users away from numerous kinds of entry errors (not only data typing, but also various misalignments within the grid, accidental deletions or insertions, and so on).
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Within the `setup.py` module that is loaded by each chapter and is available within the source code repository, some database setup is performed.  If you run some of the functions contained therein, you will be able to create generally the same configuration on your system as I have on the one where I am writing this.  Actual installation of an RDBMS is not addressed in this book; see the instructions accompanying your database software.  But a key, and simple step, is creating a *connection* to the DB.
-    ```python
-    # Similar with adapter other than psycopg2
-    con = psycopg2.connect(database=db, host=host,
-    user=user, password=pwd)
+    ### Using AI Assistants
+
+    Many users will create messy spreadsheets that you will need to extract data from. Happily, this is also a case where AI coding assistants (agents) will often do a remarkably good job at cleanup of the kind this section has discussed.
+
+    For example, I currently run the model qwen4:35b-a3b on a local machine, using Claude Code 2.1.358 as a CLI harness.  By the time you read this, other models and other CLI tools and/or code editors will be current, and these specific versions will feel out-of-date.  I asked my AI assistant a fairly simple question:
+
+    > Let's do an exercise independent of the notebook we've been working on. If we simply received Excel-Pitfalls.xlsx "in the wild", what could you do to clean it up for use in data science workflows?
+
+    I suspect that, notwithstanding my instruction, the model took some advantage of the context of this chapter. Nonetheless, with only that instruction, it was able to produce the script `clean_excel_pitfalls.py` (included in the repository for this book).  The generated code is verbose—as AI code tends to be—but generally clean and easy to follow. This initial script presumably will not generalize fully to other inputs, but it is relatively flexible as a starting point.
+
+    The docstring of the generated script is informative:
+
+    ```
+    Clean a messy "in the wild" spreadsheet for
+    data science use.
+
+    Implements the workflow analyzed for
+    data/Excel-Pitfalls.xlsx:
+
+      1. inspect   — read the raw cell grid (values
+                     *and* stored Python types) with
+                     openpyxl, before any "smart"
+                     reader guesses at structure or
+                     types;
+      2. segment   — find the implicit tables: blocks
+                     of consecutive non-empty rows
+                     whose first all-string row is a
+                     header; whitespace-only rows are
+                     separators, not data (and are
+                     reported as anomalies);
+      3. extract   — build one object-dtype DataFrame
+                     per table, using the original
+                     sheet row numbers as the index so
+                     anomalies can cite exact cell
+                     coordinates;
+      4. repair    — per column: parse timestamps with
+                     pd.to_datetime, convert
+                     numeric-looking strings with
+                     pd.to_numeric, strip stray
+                     whitespace from text; every
+                     conversion or judgment is logged
+                     as an anomaly record;
+      5. reconcile — if the tables share key columns
+                     and have disjoint value columns,
+                     outer-merge them; rows with no
+                     counterpart in another table are
+                     reported;
+      6. persist   — write the cleaned tables, the
+                     merged table, and the anomaly
+                     report as CSV.  The source
+                     workbook is never modified; this
+                     script (under version control)
+                     is the record of every decision.
     ```
 
-    This connection object will be used in subsequent code in this book.  We also create an `engine` object that is an **SQLAlchemy** wrapper around a connection that adds some enhancements.  Some libraries like Pandas require using an engine rather than only a connection.  We can create that as follows:
-    ```python
-    engine = create_engine(
-    f'postgresql://{user}:{pwd}@{host}:{port}/{db}')
-    ```
+    Running the script against our problem child of this section produces four outputs.
+
+    1. data/Excel-Pitfalls-anomalies.csv
+    2. data/Excel-Pitfalls-clean-table1.csv
+    3. data/Excel-Pitfalls-clean-table2.csv
+    4. data/Excel-Pitfalls-merged.csv
+
+    The most interesting of these are the documentation of anomalies and the merged records.
+    """)
+
+
+@app.cell
+def _(pl):
+    print(
+        pl.read_csv(
+            "data/Excel-Pitfalls-merged.csv"
+        ).with_columns(
+            timestamp=pl.col("timestamp").str.to_datetime()
+        )
+    )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The data types identified are good (but a manual step to get the datetime). More interestingly, the AI generated code correctly identified the implicit joinability of the to implicit sub-tables in the spreadsheet. The identification of anomalies is even more interesting.
+    """)
+
+
+@app.cell
+def _(pl):
+    print(
+        pl.read_csv(
+            "data/Excel-Pitfalls-anomalies.csv"
+        ).select(
+            ["coordinate", "action"]
+        )
+    )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Additional anomaly diagnosis is in the columns `table`, `sheet_row`, `issue`, `detail` and `column`. Showing the `action` gives the best sense of the tool's analysis.
+    """)
+
+    ## SQL RDBMS
+
+    Relational databases management systems (RDBMS) are enormously powerful and versatile.  For the most part, their requirement of strict column typing and frequent use of formal foreign keys and constraints is a great boon for data science.  While specific databases vary greatly in how well normalized, indexed, and designed they are—not every organization has or utilizes a database engineer specifically—even somewhat informally assembled databases have many desirable properties for data science.  Not all relational databases are *tidy*, but they all take you several large steps in that direction.
+
+    Working with relational databases requires some knowledge of Structured Query Language (SQL).  For small data, and perhaps for medium-sized data, you can get by with reading entire tables into memory as data frames.  Operations like filtering, sorting, grouping, and even joins can be performed with data frame libraries.  However, it is much more efficient if you are able to do these kinds of operations directly at the database level; it is an absolute necessity when working with *big data*.  A database that has millions or billions of records, distributed across tens or hundreds of related tables, can itself quickly produce the hundreds of thousands of rows (tuples) that you need for the task at hand.  But loading all of these rows into memory is either unnecessary or simply impossible.
+
+    There are many excellent books and tutorials on SQL.  I do not have a specific one to recommend over others, but finding a suitable text to get up to speed—if you are not already—is not difficult.  The general concepts of `GROUP BY`, `JOIN`, and `WHERE` clauses are the main things you should know in working with data.  If you have a bit more control over the database you pull data from, knowing something about how to intelligently index tables, and optimize slow queries by reformulation and looking at `EXPLAIN` output, is helpful.  However, it is quite likely that you will not have full access to database administration. If you do have such access: be careful!
+
+    For this book, I use a local **PostgreSQL** server to illustrate APIs.  I find that PostgreSQL is vastly better at query optimization than is its main open source competitor, **MySQL**.  Both behave equally well with careful index tuning, but generally PostgreSQL is much faster for queries that must be optimized on an ad hoc basis by the query planner.  In general, almost all of the APIs I show will be nearly identical across drivers in Python or in R (and in most other languages) whether you use PostgreSQL, MySQL, Oracle DB, DB2, SQL Server, or any other RDBMS.  The Python DB-API, in particular, is well standardized across drivers.  
+
+    Even the single-file RDBMS, **SQLite3**, which is included in the Python standard library is almost DB-API compliant (and `.sqlite` is a very good storage format).
+
+    The script `src/db_setup.py` in the repository for this book automates setting up the same database configuration on your system we reference in this book. Installation of an RDBMS is not addressed in this book; see the instructions accompanying your database software. If you use a system other than PostgreSQL (or host it somewhere other than on your local machine, such as on a cloud pro) you'll need to make small changes to the setup script.
+
+    A key step in working with a database from Python is creating a *connection* to the DB.
+    """)
+
+
+@app.cell
+def _():
+    import psycopg
+
+    user = "cleaning"
+    pwd = "data"
+    host = "localhost"
+    port = "5432"
+    db = "dirty"
+    conn = psycopg.connect(
+        f"""
+        user={user} 
+        password={pwd}
+        host={host}
+        port={port}
+        dbname={db} 
+        """
+    )
+    print(
+        [t[0] for t in conn.execute("""
+        SELECT table_name 
+        FROM information_schema.tables
+        WHERE table_schema = 'public';""")
+        ]
+    )
+    return conn, db, host, port, pwd, user
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    This connection object will be used in subsequent code in this book.
+    """)
 
     ### Massaging Data Types
 
-    I used the Dask data created earlier in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
+    I used the mutlicsv data discussed in this chapter to populate a table with the following schema.  These metadata values are defined in the RDBMS itself.  Within this section, we will work with the elaborate and precise data types that relational databases provide.
 
     | Column    | Data Type | Data Width
     |----------:|:----------|------------
     | index     | integer   | 32
-    | timestamp | timestamp without time zone | None
+    | timestamp | timestamp without time zone | 8
     | id        | smallint  | 16
     | name      | character | 10
-    | x         | numeric   | 6
+    | x         | numeric   |  6
     | y         | real      | 24
 
-    This is the same data structure created in the previous Dask discussion, but I have somewhat arbitrarily imposed more specific data types on the fields.  The PostgreSQL "data width" shown is a bit odd; it mixes bit length with byte length depending on the type.  Moreover, for the floating-point `y` it shows the bit length of the mantissa, not of the entire 32-bit memory word.  But in general we can see that different columns have different specific types.
+    This data is the based on the multicsv files we saw earlier, but I have added more specific data types on the fields.  The PostgreSQL "data width" shown is a bit odd; it mixes bit length with byte length depending on the type.  Moreover, for the floating-point `y` it shows the bit length of the mantissa, not of the entire 32-bit memory word.  But in general we can see that different columns have different specific types.
 
-    When designing tables, database engineers generally try to choose data widths that are sufficient for the purpose, but also as small as the requirement allows.  If you need to store billions of person ages, for example, a 256-bit integer could certainly hold those numbers, but an 8-bit integer can also hold all the values that can occur using 1/32nd as much storage space.
+    When designing tables, database engineers generally try to choose data widths that are sufficient for a purpose, but also as small as the requirement allows.  If you need to store billions of person ages, for example, a 128-bit integer could certainly hold those numbers, but an 8-bit integer can also hold all the values that can occur using 1/16th as much storage space.
 
-    Using the Python DB-API loses some data type information.  It does *pretty well*, but Python does not have a full range of native types.  The fractional numbers are accurately stored as either `Decimal` or native floating-point, but the specific bit lengths are lost.  Likewise, the integer is a Python integer of unbounded size.  The `name` strings are always 10 characters long, but for most purposes we probably want to apply `str.rstrip()` (strip whitespace at right end) to take off the surrounding whitespace.
+    Using the Python DB-API loses some data type information.  It does *pretty well*, but Python does not have a full range of native types.  The fractional numbers are accurately stored as either `Decimal` or native floating-point, but the specific bit lengths are lost.  Likewise, the integer is a Python integer of unbounded size.  The `name` strings are always 10 characters long, but for most purposes we probably want to take off the trailing whitespace.
     """)
+
+
+@app.cell
+def _(conn):
+    query = "SELECT * FROM multicsv"
+    with conn.cursor() as _cur:
+        _cur.execute(query)
+        for val in _cur.fetchone():
+            print(f"{str(val):>20} {type(val)}")
+    return (query,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Unfortunately, we lose even more data type information using Pandas (at least as of Pandas 1.0.1 and SQLAlchemy 1.3.13, current as of this writing).  Pandas is able to use the full type system of NumPy, and even adds a few more custom types of its own.  This richness is comparable to—but not necessarily identical with—the type systems provided by RDBMS's (which, in fact, vary from each other as well, especially in extension types).  However, the translation layer only casts to basic string, float, int, and date types.
-
-    Let us read a PostgreSQL table into Pandas, and then examine what native data types were utilized to approximate that SQL data.
+    In the last few years, and with newer data frame library versions, the preservation of type information in data frames has improved greatly.  Polars, for example, keeps all the data type information provided by PostgreSQL (at least in our data).  For example, integer bitwidths are preserved, as is the distinction between float and decimal fractional numbers.
     """)
+
+
+@app.cell
+def _(db, host, pl, port, pwd, query, user):
+    pg_uri = f"postgresql://{user}:{pwd}@{host}:{port}/{db}"
+    multi_sql = pl.read_database_uri(query, pg_uri)
+    for col in multi_sql.columns:
+        print(f"{col:>10} {multi_sql[col].dtype}")
+    return (pg_uri,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The specific dtypes within the DataFrame are:
+    Pandas currently remains more approximate in its preservation of database column data types. There is only one type if integer it preserves and one type of fractional numbr.
     """)
+
+
+@app.cell
+def _(pd, pg_uri, query):
+    # Pandas wishes to rely on sqlalchemy
+    from sqlalchemy import create_engine
+    engine = create_engine(pg_uri)
+    print(pd.read_sql(query, engine).dtypes)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Although it is a bit more laborious, we can combine these techniques and still work with our data within a friendly data frame, but using more closely matched types (albeit not perfectly matched to the DB).  The two drawbacks here are:
-    * We need to make manual decisions about the best type for each column.
-    * Operations in Pandas will be much slower with `object` columns
-    Let us endeavor to choose better data types for our data frame.  We probably need to determine the precise types from the documentation of our RDBMS, since few people have the PostgreSQL type codes memorized.  The DB-API cursor object has a `.description` attribute that contains column type codes.
+    The underlying connection library, `psycopg` does provide full SQL data type information.  This includes the PostgreSQL type codes.  Those are thoroughly obscure but can be looked up; AI assistants will certainly be able to help you figure them out as well. There is a bit of nuance around the sized "numeric" type that database systems provide and that specify configurable "digits after the decimal point." This will never be fully numerically equivalent to IEEE-754 floating point numbers.<sup>decimal</sup>
     """)
+
+
+@app.cell
+def _(conn, query):
+    with conn.cursor() as _cur:
+        _cur.execute(query)
+        for col_info in _cur.description:
+            print(col_info)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    We can introspect to see the Python types used in the results.  Of course, these do not carry the bit lengths of the DB with them, so we will need to manually choose these.  Datetime is straightforward enough to put into Pandas's `datetime64[ns]` type.
-    """)
+    <div id="decimal" class="footnote">
+    <span class="footnote-label">decimal</span>
+    Working with Decimal numbers is tricker than other types.  Python's standard library <code>decimal</code> module complies with IBM’s General Decimal Arithmetic Specification (http://speleotrove.com/decimal/); databases, however, do not.<br/>  
 
+    In particular, the IBM 1981 spec (with numerous updates) allows each <i>operation</i> to be performed within some chosen "decimal context" that gives precision, rounding rules, and other things.  This is simply <i>different</i> from having a decimal precision <i>per column</i>, with no specific control of rounding rules.<br/>
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Working with Decimal numbers is tricker than other types.  Python's standard library `decimal` module complies with [IBM’s General Decimal Arithmetic Specification](http://speleotrove.com/decimal/); unfortunately, databases do not.  In particular, the IBM 1981 spec (with numerous updates) allows each *operation* to be performed within some chosen "decimal context" that gives precision, rounding rules, and other things.  This is simply *different* from having a decimal precision *per column*, with no specific control of rounding rules.  We can usually ignore these nuances; but when they bite us, they can bite hard.  The issues arise more in civil engineering and banking/finance than they do with data science as such, but these are concerns to be aware of.
-
-    In the next cell, we cast several columns to specific numeric data types with specific bit widths.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    We can verify those data types are used.
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Panda's "object" type hides the differences of the underlying classes of the Python objects stored.  We can look at those more specifically.
+    We can usually ignore these nuances; however, they mean that some operations may produce subtly different results working in Python versus working in SQL.  The issues arise most often in civil engineering and banking/finance rather than in general data analysis.
+    </div>
     """)
 
 
@@ -663,14 +1017,57 @@ def _(mo):
     mo.md(r"""
     ### Repeating in R
 
-    For the most part, the steps for reading in SQL data in R are similar to those in Python.  And so are the pitfalls around getting data types just right.  We can see that the data types are the same rough approximations of the actual database types as Pandas produced.  Obviously, in real code you should not specify passwords as literal values in the source code, but use some tool for secrets management.
+    For the most part, the steps for reading in SQL data in R are similar to those in Python.  And so are the pitfalls around getting data types just right.  We can see that the data types are the roughly the same approximations of the database types as Pandas provides.
     """)
+
+
+@app.cell
+def _(db, host, port, pwd, user):
+    # Some re-used R prelude code for SQL
+    r_setup = f"""
+      library(tibble)
+      library(RPostgres)
+      con <- dbConnect(
+        dbDriver("Postgres"),
+        dbname = "{db}",
+        host = "{host}",
+        port = {port},
+        user = "{user}",
+        password = "{pwd}"
+      )
+    """
+    return (r_setup,)
+
+
+@app.cell
+def _(R, query, r_setup):
+    R(f"""
+      {r_setup}
+      tibble(dbGetQuery(con, "{query}"))
+    """)
+
+    return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    What is interesting to look at is that we might produce data frames that are not directly database tables (nor simply the first few rows, as in examples here), but rather some more complex manipulation or combination of that data.  Joins are probably the most interesting case here since they take data from multiple tables.  But grouping and aggregation is also frequently useful, and might reduce a million rows to a thousand summary descriptions, for example, which might be our goal.
+    Working with SQL databases, we often produce data frames that are not directly database tables (nor simply the first few rows, as in examples here), but rather some more complex manipulation or combination of that data.  Joins are probably the most interesting case here since they take data from multiple tables.  But grouping and aggregation is also frequently useful, and might reduce a million rows to a thousand summary descriptions, for example, which might be our goal.
+    """)
+
+
+@app.cell
+def _(R, r_setup):
+    R(f"""
+      {r_setup}
+      sql <- "SELECT max(x) AS max_x, max(y) AS max_y,
+          name, count(name)
+          FROM multicsv
+          WHERE id > 1050
+          GROUP BY name
+          ORDER BY count(name) DESC;"
+  
+      tibble(dbGetQuery(con, sql))
     """)
 
 
@@ -733,13 +1130,14 @@ def _(mo):
 
     A possibly more difficult issue to address is when values wrap instead.  Depending on the tools you use, large positive integers might wrap around to negative integers.  Many RDBMS's—including PostgreSQL—will simply refuse transactions with unacceptable values rather than allow them to occur.  But different systems vary.  Wrapping on sign is obvious in the case of counts that are non-zero by their nature, but for values where both positive and negative numbers make sense, detection is harder.
 
-    For example, in this Pandas Series example, which is cast to a short integer type, we see values around positive and negative 15 thousand, both as genuine elements and as artifacts of a type cast.
+    For example, in this Polars Series example, which is cast to a short integer type, we see values around positive and negative 15 thousand, both as genuine elements and as artifacts of a type cast. For Polars, this value wrapping is disabled by default, and with no `wrap_numerical` argument, the `.cast()` will simply raise an exception. Other libraries are less strict.
     """)
 
 
 @app.cell(hide_code=True)
-def _(mo, np, pd):
-    mo.md(r"""In a case like this, we simply need to acquire enough domain expertise to know whether the out of bounds values that might wrap can ever be sensible measurements.  I.e. is 50,000 reasonable for this hypothetical measure? If all reasonable observations are of numbers in the hundreds, wrapping at 32 thousand is not a large concern.  It is *conceivable* that some reasonable value got there as a wrap from an unreasonable one; but wrong values can occur for a vast array of reasons, and this would not be an unduly large concern.
+def _(mo):
+    mo.md(r"""
+    In a case like this, we simply need to acquire enough domain expertise to know whether the out of bounds values that might wrap can ever be sensible measurements.  I.e. is 50,000 reasonable for this hypothetical measure? If all reasonable observations are of numbers in the hundreds, wrapping at 32 thousand is not a large concern.  It is *conceivable* that some reasonable value got there as a wrap from an unreasonable one; but wrong values can occur for a vast array of reasons, and this would not be an unduly large concern.
 
     Note that integers and floating-point numbers only come, on widespread computer architectures, in sizes of 8, 16, 32, 64, and 128-bits.  For integers those might be signed or unsigned, which would halve or double the maximum number representable.  These maximum values representable within these different bit widths are starkly different from each other.  A rule of thumb, if you can choose the integer representation, is to leave an order-of-magnitude padding from the largest magnitude you *expect* to occur.  However, sometimes even an order-of-magnitude does not set a good bound on unexpected (but accurate) values.
 
@@ -749,14 +1147,6 @@ def _(mo, np, pd):
 
     ## Other Formats
 
-    Let a hundred flowers bloom; let a hundred schools of thought contend.<br/>
-    –Confucian saying
-
-    **Concepts**:
-    * Binary columnar data files
-    * Hierarchical array data
-    * Single-file RDBMS
-
     A variety of data formats that you may encounter can be used for holding tabular data.  For the most part these do not introduce any special new cleanliness concerns that we have not addressed in earlier sections.  Properties of the data themselves are discussed in later chapters.  The data type options vary between storage formats, but the same kinds of general concerns that we discussed with RDBMS's apply to all of them.  In the main, from the perspective of this book, these formats simply require somewhat different APIs to get at their underlying data, but all provide data types per column.  The formats addressed herein are not an exhaustive list, and clearly new ones may arise or increase in significance after the time of this writing.  But the principles of access should be similar for formats not discussed.
 
     The closely related formats **HDF5** and **NetCDF** (discussed below) are largely interoperable, and both provide ways of storing multiple arrays, each with metadata associated and also allowing highly dimensional data, not simply tabular 2-D arrays.  Unlike with the data frame model, arrays within these scientific formats are of homogeneous type throughout.  That is, there is no mechanism (by design) to store a text column and a numeric column within the same object, nor even numeric columns of different bit-widths.  However, since they allow multiple arrays in the same file, full generality is available, just in a different way than within the SQL or data frame model.
@@ -765,9 +1155,8 @@ def _(mo, np, pd):
 
     **Apache Parquet** (discussed below) is a column-oriented data store.  What this amounts to is simply a way to store data frames or tables to disk, but in a manner that optimizes common operations that typically vectorize along columns rather than along rows.  A similar philosophy motivates columnar RDBMS's like **Apache Cassandra** and **MonetDB**, both of which are SQL databases, simply with different query optimization possibilities.  **kdb+** is an older, and non-SQL, approach to a similar problem.  PostgreSQL and **MariaDB**<sup><i>mariadb</i></sup> also both have optional storage formats that use column organization.  Generally these internal optimizations are not direct concerns for data science, but Parquet requires its own non-SQL APIs.
 
-    <div id="mariadb"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>mariadb</i><br/>
+    <div id="mariadb" class="footnote">
+    <span class="footnote-label">mariadb</span>
     MariaDB is a fork of MySQL, created by MySQL creator Monty Widenius.  It was motivated by intellectual property freedom concerns after Oracle acquired MySQL in 2009.  For the most part, the design and features are similar to those of MySQL, although some advanced features have diverged since that split.  You may be using MariaDB, in fact, even if you are unaware of doing so, since the shell tool and drivers still generally retain the name <code>mysql</code> for compatibility.
     </div>
 
@@ -799,8 +1188,7 @@ def _(mo, np, pd):
 
     A view of a small portion of the data using the open source viewer **[HDF Compass](https://hdf-compass.readthedocs.io/en/latest/index.html)** illustrates some of the structure.  The particular dataset viewed is one of 16 in the file.  This DELP dataset is about *pressure thickness*, and contains both an array of 32-bit values and 8 attributes describing the dataset.  You can see in the screenshot below that this particular GUI tool presents the 3rd dimension as a selection widget, and the first two dimensions in a tabular view.
 
-    <img src="img/HDFCompass.png" alt="HDF Compass NASA data" width="65%"/>
-    __Image: HDF Compass NASA Data__
+    mo.image("img/HDFCompass.png", alt="HDF Compass NASA data", width="65%", caption="HDF Compass NASA Data")
 
     Within Python, there are two popular open source libraries for working with HDF5, **PyTables** and **h5py**.  For working with NetCDF specifically, there is a library **netcdf4-python** as well.  If you wish to read data from HDF5 files, and not to add NetCDF specific metadata, one of the general HDF5 tools is fine (h5py handles special metadata better than PyTables).
 
@@ -808,9 +1196,14 @@ def _(mo, np, pd):
 
     In libraries for working with HDF5 data, a degree of laziness is allowed when dealing with large data sets.  In the Python interfaces, data sets are virtualized NumPy arrays; importantly you can perform slice operations into these arrays, and only actually read into memory the indicated data.  You may be dealing with terabytes of underlying information, but process or modify only megabytes at a time (or at all), with efficient reading and writing from regions of on disk arrays.
 
-    The names for data files used by NASA are verbose but contain detailed indication in the names themselves of the nature of the data sets within them.  Let us open one file, and take a look at a summary of its data sets.  We will show the data set name, its dimensions, its data type, its shape, and the 'units' attribute that these all happen to have.  In general, attributes may have any names, but NASA has conventions about which to use.""")
-    ints = pd.Series([100, 200, 15_000, 50_000, -15_000, -50_000])
-    ints.astype(np.int16)
+    The names for data files used by NASA are verbose but contain detailed indication in the names themselves of the nature of the data sets within them.  Let us open one file, and take a look at a summary of its data sets.  We will show the data set name, its dimensions, its data type, its shape, and the 'units' attribute that these all happen to have.  In general, attributes may have any names, but NASA has conventions about which to use.
+    """)
+
+
+@app.cell
+def _(pl):
+    int_series = pl.Series([100, 200, 15_000, 50_000, -15_000, -50_000])
+    int_series.cast(pl.Int16, wrap_numerical=True)
 
 
 @app.cell(hide_code=True)
@@ -982,9 +1375,8 @@ def _(mo):
 
     As a starting point, I would like to illustrate a pipeline of steps using the distributed computing framework, Spark, and its native programming language, Scala.  Bindings into Spark from Python, R, and other languages also exist, but incur a certain degree of translation overhead that slow operations.  This pipeline takes the sample Dask data set shown in other examples in this chapter, and performs all of the basic operations mentioned on the data set.<sup><i>setup</i></sup>
 
-    <div id="setup"
-    style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-    <i>setup</i><br/>
+    <div id="setup" class="footnote">
+    <span class="footnote-label">setup</span>
     Configuring and replicating the environment used by this book for the Python and R code is described in the accompanying repository.  However, configuring Hadoop and Spark are separate steps that are not quite so easy to encapsulate in a few configuration files.  The steps are not <i>difficult</i>, but you will need to follow the official documentation accompanying these tools, or other tutorials available online.
     </div>
 

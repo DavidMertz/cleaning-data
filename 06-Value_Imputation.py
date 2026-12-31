@@ -33,9 +33,8 @@ The decision to impute values versus discard records need not be all or nothing.
 * Do your records have many or few features? A record with five features and two of them missing is unlikely to retain much useful weight for good models.  A record with one feature missing out of fifty or a thousand is much more likely to be worth remediating.
 * What is the role of the missing value? If the target feature is missing from a supervised learning training set—i.e. for a classification or regression problem—imputation is very unlikely to do you much good.  If it is much more likely to be useful to impute an input feature.  However, even there, the role of that input feature in the problem or domain  can vary; a particular feature can be pivotal from a "business purpose" perspective, whether or not it is actually the most predictive feature.  Imputing a feature of central task importance is generally unwise.
 
-<div id="partnum"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>effectiveness</i><br/>
+<div id="partnum" class="footnote">
+<span class="footnote-label">effectiveness</span>
 A well known and compelling essay about  how very large data sets turn out to solve many of our problems for us is <i>The Unreasonable Effectiveness of Data</i>, by Alon Halevy, Peter Norvig, and Fernando Periera.
 </div>
 
@@ -77,9 +76,8 @@ def _():
 def _():
     mo.md(r"""A few other fields fall outside the coding set.  However, one of them is `TARGET` which contains only reasonable names and spellings of the several conditions diagnosed.  Age, for the most part also contains reasonable human ages.  Except one value of `'?'` is also present there.  This is the manner in which this data set encodes missing data.<sup><i>missing</i></sup>
 
-<div id="missing"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>missing</i><br/>
+<div id="missing" class="footnote">
+<span class="footnote-label">missing</span>
 The Pandas library, in particular, by default recognizes a variety of string values as meaning "missing".  You can manually configure, per column, what values count as missing within <code>pandas.read_csv()</code> and other functions that infer data types.  As of this writing, and Pandas 1.0, these defaults are exacly these strings:  <code>''</code>, <code>'#N/A'</code>, <code>'#N/A N/A'</code>, <code>'#NA'</code>, <code>'-1.#IND'</code>, <code>'-1.#QNAN'</code>, <code>'-NaN'</code>, <code>'-nan'</code>, <code>'1.#IND'</code>, <code>'1.#QNAN'</code>, <code>'&lt;NA&gt;'</code>, <code>'N/A'</code>, <code>'NA'</code>, <code>'NULL'</code>, <code>'NaN'</code>, <code>'n/a'</code>, <code>'nan'</code>, <code>'null'</code>.
 <br/>Other libraries may or may not perform similar inference/guessing, and those that do will probably use a different collection of default strings.
 For data formats that directly encode floating-point value, often a NaN ("not a number") value, which is part of the IEEE-754 specification for floating-point numbers, is used to identify missing data.  Philosophical attitudes vary about the correctness of this encoding, but you will definitely see it often.  At other times, "special" values occur, such -1 (hopefully of a measure that must be positive) or 99999 (hopefully for a measure expected to be orders of magnitude lower).
@@ -97,9 +95,8 @@ def _():
 
 Geometric mean is useful when data cover several orders of magnitude.  Often these are the same kinds of data you would plot using a log scale axis.  Measurements concerning exponental growth are often appropriately "averaged" with geometric mean.  Harmonic mean is useful when you are comparing *rates* of action.  For example, if you have a feature that measures the velocity of some objects, the typical value is best measured as harmonic mean.  Keep in mind that these several averages are often numerically close to each other, and since an imputation is a guess to begin with, the choice among them *may* be striving for a *false precision*.<sup><i>precision</i></sup>
 
-<div id="precision"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>precision</i><br/>
+<div id="precision" class="footnote">
+<span class="footnote-label">precision</span>
 False precision (also called overprecision, fake precision, misplaced precision and spurious precision) occurs when numerical data are presented in a manner that implies better precision than is justified; since precision is a limit to accuracy, this often leads to overconfidence in the accuracy, named <i>precision bias</i>.
 </div>
 
@@ -463,9 +460,8 @@ If we are lucky enough to have all those conditions hold, simply selecting a sam
 def _(R):
     mo.md(r"""Here we manually selected the number of rows available per class, and did not use higher level libraries like **DMwR** (Data Mining with R), **caret** (Classification And REgression Training), or **ROSE** (Random Over-Sampling Examples), which would make the sampling somewhat more concise.  These packages each include a variety of more sophisticated sampling techniques, some of which we will use shortly.  In the Python world, the package **imbalanced-learn** is the go-to choice, and includes most of the techniques in the mentioned R packages.<sup><i>packages</i></sup>
 
-<div id="packages"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>packages</i><br/>
+<div id="packages" class="footnote">
+<span class="footnote-label">packages</span>
 While there is much overlap between the tools available in R and Python, there are some differences in culture and focus between the languages and communities.  On the one hand, R is most certainly more focused on statistics, and the breadth of libraries available in that area run deeper; the libraries for other areas are shallower in R, correspondingly.<br/>
 Beyond the technical focus though, there is a notable philosophical difference in the programming language communities.  Python tends to coalesce around common libraries with many contributors, or at least common APIs between libraries covering similar areas.  R tends to grow many packages, each with relatively fewer contributors, with only partial overlap in functionality and less insistence on shared APIs among packages.  NumPy, Pandas, scikit-learn, and much more narrowly imbalanced-learn, are "standard" APIs.  In contrast, in R, data.table, data.frame, and tibble compete with varying APIs and advantages; more narrowly, DMwR, caret, and ROSE likewise compete.
 </div>
@@ -490,9 +486,8 @@ When data is plentiful, undersampling is a quick way of producing more balanced 
 
 We have already seen how to perform the simplest kind of oversampling.  In the car evaluation data set, for example, we could simply sample with replacement up to the count of the most common class.  Exactly that technique would create some noise in that most common class since some samples would be repeated and others omitted.<sup><i>sampling</i></sup>
 
-<div id="sampling"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>sampling</i><br/>
+<div id="sampling" class="footnote">
+<span class="footnote-label">sampling</span>
 The most straightforward approach to resampling per class does not differentiate the most common class from other classes.  This means that if the most common class has 100 items, resampling with replacement will omit approximately 36 of them in the resampled version, and duplicate other items.  In contrast, resampling to 100 items from a class that has only 10 initial items will with near certainty represent each item at least once.<br/><br/>
 In concept, we could use extra code to do something somewhat more "fair".  We would create a copy of the original data. Then we would sample only `max_class_size-current_class_size` items from each other class. Then we would combine the untouched original with the new samples.  This at least would make sure that every original appears at least once in the resulting data.  While this approach might be an improvement, it remains less nuanced than approaches like SMOTE, discussed below.
 </div>

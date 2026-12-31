@@ -619,9 +619,8 @@ The wonderful thing about standards is that there are
 so many of them to choose from.<br/>
 –Grace Murray Hopper<sup><i>attrib</i></sup>
 
-<div id="attrib"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>attrib</i><br/>
+<div id="attrib" class="footnote">
+<span class="footnote-label">attrib</span>
 The provenance of this quote is uncertain, though widely attributed to Admiral Hopper.  It is sometimes also credited as Andrew Tanenbaum, Patricia Seybold, or Ken Olsen.  The first of these did, indeed, use it in his <u>Computer Networks</u> (1981), but perhaps not as an original comment.
 </div>
 
@@ -834,9 +833,8 @@ def _():
 Das ist nicht nur nicht richtig; es ist nicht einmal falsch!<br/>
 –Wolfgang Pauli<sup><i>notwrong</i></sup>
 
-<div id="notwrong"
-style="display: inline-block; margin: 0 5% 0 5%; border-style: solid; border-width: 1px">
-<i>notwrong</i><br/>
+<div id="notwrong" class="footnote">
+<span class="footnote-label">notwrong</span>
 In English: "That is not only not right; it is not even wrong."  Pauli's colorful phrase is usually circulated simply as the description "not even wrong."  In general understanding, his intent is taken as meaning "unfalsifiable."
 </div>
 
@@ -857,7 +855,7 @@ Beyond mentioning here that they exist, I will not discus in this book anything 
 In broad concept, graph databases consist of nodes, and edges that connect nodes; both nodes and edges can usually hold attributes or properties, either free form per object, or defined by a schema.  For example, the node representing me might contain my name ("David"), my occupation ("Data Scientist"), and my current home state ("Maine").  In turn, I have a "social graph" that inclues my connection/edge labeled "Friend" (that perhaps contains other properties) to the node "Brad."  I also have a connection labeled "Publisher" to the node "Packt."  A complete social graph may consist of millions of nodes and edges, with various attributes attached to each.
 
 A small illustration in the public domain was created by uer Ahzf for the Wikimedia Commons:
-<img src="img/GraphDatabase_PropertyGraph.png" alt="Graph Database Illustration" width="500px"/>
+mo.image("img/GraphDatabase_PropertyGraph.png", alt="Graph Database Illustration", width="500px", caption="Graph Database Illustration")
 
 ### Document-Oriented Databases
 

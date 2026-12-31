@@ -25,7 +25,7 @@
               tidyverse
               tibble
               fs
-              RPostgreSQL
+              RPostgres
               smotefamily
               imager
               gridExtra
